@@ -33,7 +33,11 @@ export function degradeStep(profile: Profile, step: number): Profile | null {
   switch (step) {
     case 1: p.council.maxRounds = 0; return p;
     case 2:
-      for (const k of Object.keys(p.models.tiers) as (keyof Profile['models']['tiers'])[]) p.models.tiers[k] = DOWN[p.models.tiers[k]];
+      // Downgrade only to an allowlisted model; with an all-Opus allowlist this step is a no-op.
+      for (const k of Object.keys(p.models.tiers) as (keyof Profile['models']['tiers'])[]) {
+        const down = DOWN[p.models.tiers[k]];
+        if (p.models.allowlist.includes(down)) p.models.tiers[k] = down;
+      }
       return p;
     case 3: p.qos.reviewers = 'risk'; return p;
     default: return null;

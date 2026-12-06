@@ -11,11 +11,17 @@ export function modelFor(profile: Profile, seat: string, complexity?: Complexity
 
 const REVIEWER_PREFERENCE: ModelAlias[] = ['opus', 'sonnet', 'haiku', 'fable'];
 
-/** P8: an allowlisted model that differs from the builder's (prefer opus, then sonnet). */
+/**
+ * P8: the reviewer must not share the author's model *and* seat lineage (doc 04 §4).
+ * Prefer a different allowlisted model. With a single-model allowlist (all-Opus profiles), the reviewer
+ * keeps the model, and segregation rests on seat lineage: a different seat prompt in a fresh process.
+ */
 export function reviewerModel(profile: Profile, builderModel: ModelAlias | string): ModelAlias {
   const override = profile.models.seatOverrides.reviewer;
-  if (override && override !== builderModel && profile.models.allowlist.includes(override)) return override;
+  if (override && profile.models.allowlist.includes(override)) return override;
   const pick = REVIEWER_PREFERENCE.find((m) => m !== builderModel && profile.models.allowlist.includes(m));
-  if (!pick) throw new Error(`P8: no allowlisted reviewer model differs from builder model '${builderModel}'`);
-  return pick;
+  if (pick) return pick;
+  const same = REVIEWER_PREFERENCE.find((m) => m === builderModel && profile.models.allowlist.includes(m));
+  if (!same) throw new Error(`P8: no allowlisted reviewer model for builder model '${builderModel}'`);
+  return same;
 }

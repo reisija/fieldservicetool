@@ -24,18 +24,15 @@
   },
   "models": {
     "tiers": {
-      "low": "haiku",
-      "medium": "sonnet",
+      "low": "opus",
+      "medium": "opus",
       "high": "opus",
       "critical": "opus"
     },
     "seatOverrides": {},
     "allowlist": [
-      "haiku",
-      "sonnet",
       "opus"
-    ],
-    "fallback": "sonnet"
+    ]
   },
   "qos": {
     "readinessThreshold": 80,

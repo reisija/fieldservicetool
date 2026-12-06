@@ -97,6 +97,6 @@ test('pause profile blocks at threshold; degrade profile degrades instead', () =
   saveChange(root2, { ...loadChange(root2, 'c1'), state: 'council' });
   const d = debitCall(root2, 'c1', 2.5, { projectedUsd: 1 });
   assert.equal(d.change.state, 'council');
-  assert.equal(d.change.profile.models.tiers.medium, 'haiku');
+  assert.equal(d.change.profile.models.tiers.medium, 'opus', 'all-Opus allowlist: the model step is a no-op');
   assert.equal(readAudit(root2, 'c1').filter((r) => r.type === 'budget.degraded').length, 3);
 });

@@ -3,8 +3,7 @@ template: intent@1
 target: demo-app
 profile: thorough
 labels: [tenancy]
-overrides:
-  budget: { maxUsd: 10 }
+overrides: {"budget": {"maxUsd": 10}}
 ---
 # Tenant hierarchy and isolation
 

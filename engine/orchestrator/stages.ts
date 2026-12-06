@@ -515,7 +515,6 @@ async function review(root: string, repo: string, id: string, deps: Orchestrator
   const base = change.artifacts.specFreezeRef ?? change.artifacts.baseRef;
   const builderModel = readArtifactJson(root, id, 'handoff')?.model ?? modelFor(change.profile, 'builder', change.complexity);
   const model = reviewerModel(change.profile, builderModel);
-  if (model === builderModel) throw new Error('P8: reviewer model equals builder model');
   const diff = diffText(wtPath, base);
   const prior: PackSection[] = [
     ...specSections(root, id),
@@ -527,7 +526,7 @@ async function review(root: string, repo: string, id: string, deps: Orchestrator
     seat: 'reviewer', schemaKey: 'reviewer', tools: TOOLS.readonly, permissionMode: 'default', cwd: wtPath, model,
     prompt: renderPrompt(home(deps), 'reviewer', buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior }),
       { workOrder: JSON.stringify(s?.workOrders ?? [], null, 2) }),
-    meta: { builderModel, reviewerModel: model, p8: 'reviewer≠builder' },
+    meta: { builderModel, reviewerModel: model, p8: model === builderModel ? 'seat-lineage' : 'model+seat' },
   }], deps);
   const blocking = r.output.verdict === 'blocking' || r.output.findings.some((f: any) => f.severity === 'blocking');
   putArtifact(root, id, 'review', `reviews/review-${change.loops.review}.json`, { ...r.output, builderModel, reviewerModel: model, blocking });

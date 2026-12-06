@@ -145,7 +145,7 @@ test('(d) abstain → blocked with the question', async () => {
   } finally { sb.cleanup(); }
 });
 
-test('(e) reviewer model differs from builder model (P8) and both are audited', async () => {
+test('(e) P8: reviewer runs as a separate seat, both models and the P8 basis are audited', async () => {
   const sb = makeSandbox();
   try {
     const fake = makeFakeExecutor(baseScript());
@@ -153,10 +153,12 @@ test('(e) reviewer model differs from builder model (P8) and both are audited', 
     assert.equal(r.state, 'G4_acceptance');
     const b = fake.calls.find((x) => x.seat === 'builder')!;
     const rv = fake.calls.find((x) => x.seat === 'reviewer')!;
-    assert.notEqual(b.model, rv.model);
+    assert.notEqual(b.seat, rv.seat);
+    const basis = b.model === rv.model ? 'seat-lineage' : 'model+seat';
     const debit = readAudit(sb.root, ID).find((a) => a.type === 'budget.debit' && a.data.seat === 'reviewer')!;
     assert.equal(debit.data.builderModel, b.model);
     assert.equal(debit.data.reviewerModel, rv.model);
+    assert.equal(debit.data.p8, basis);
   } finally { sb.cleanup(); }
 });
 
@@ -262,5 +264,5 @@ test('models: modelFor and reviewerModel', () => {
   const bad = { models: { ...p.models, tiers: { ...p.models.tiers, medium: 'fable' } } } as unknown as Profile;
   assert.throws(() => modelFor(bad, 'builder'), /allowlist/);
   const solo = { models: { ...p.models, allowlist: ['sonnet'] } } as unknown as Profile;
-  assert.throws(() => reviewerModel(solo, 'sonnet'), /P8/);
+  assert.equal(reviewerModel(solo, 'sonnet'), 'sonnet', 'single-model allowlist: P8 rests on seat lineage');
 });

@@ -37,6 +37,8 @@ test('canAfford compares against remaining budget', () => {
 test('degrade ladder steps 1–3, then null', () => {
   const p = resolveProfile(ROOT, 'thorough');
   p.models.seatOverrides = { skeptic: 'opus' };
+  p.models.tiers = { low: 'sonnet', medium: 'sonnet', high: 'opus', critical: 'fable' };
+  p.models.allowlist = ['haiku', 'sonnet', 'opus', 'fable'];
   const s1 = degradeStep(p, 1)!;
   assert.equal(s1.council.maxRounds, 0);
   const s2 = degradeStep(s1, 2)!;
@@ -44,5 +46,7 @@ test('degrade ladder steps 1–3, then null', () => {
   assert.deepEqual(s2.models.seatOverrides, { skeptic: 'opus' }, 'pinned seats untouched');
   assert.equal(degradeStep(s2, 3)!.qos.reviewers, 'risk');
   assert.equal(degradeStep(p, 4), null);
+  const opusOnly = resolveProfile(ROOT, 'thorough');
+  assert.deepEqual(degradeStep(opusOnly, 2)!.models.tiers, opusOnly.models.tiers, 'never downgrades outside the allowlist');
   assert.equal(p.council.maxRounds, 2, 'input not mutated');
 });
