@@ -28,7 +28,7 @@ traces_to: [R-3.1, R-3.2, D-0004]
 acceptance_criteria: [S-3.1.1, S-3.1.2, S-3.2.1]
 dependencies: [WO-3-01]
 out_of_scope: [ACH collection, tax on royalties]
-owner: builder@sonnet          # agent seat + model; human owner = PM of the change
+owner: builder@opus            # agent seat + model; human owner = PM of the change
 allowed_paths: [demo-app/src/royalty/**, demo-app/test/royalty/**]
 protected_paths: [demo-app/legacy/**]
 policies: [money, tenancy, owasp-api]
@@ -99,6 +99,8 @@ Lines of code per week is deliberately **not** tracked.
 ## 9. Non-functional review
 
 Privacy, security, accessibility, performance, and resilience reuse the money and tenancy pattern: **label → council seat + mandatory reviewer + policy pack → deterministic check**. There are no new states or gates. Triage sets the label and G1 confirms it. Readiness checks the spec sections (P24) before G3, `verify` runs the pack checks, and reviewer findings reach G4. P23 (doc 04 §4) makes each row mandatory for its label, and no profile can relax it.
+
+**K0 status.** The label → seat step is designed and deferred: P23 is not wired ([DEFERRED](DEFERRED.md) §1). In K0 a council seat runs when the profile's `council.seats` lists it, and an intent can add one through `overrides`, as A9 did with `privacy` for its `pii` label. The table below is the design target.
 
 | Label (set at triage, confirmed at G1) | Seat (council) | Mandatory reviewer | Policy pack | Deterministic checks (verify) | Spec must contain |
 |---|---|---|---|---|---|

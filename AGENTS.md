@@ -6,7 +6,7 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, and others) worki
 
 **Intent-to-Ship**: a local proof of concept of an AI-native PM workflow, written as a proposal for ServiceMinder. A deterministic engine moves a change from intent to shipped code through agent stages and human gates (G1–G5).
 
-**Current state: the K0 kernel exists.** It was hand-built by design (doc 18 §1): the engine (`engine/`), seat prompts (`seats/`), the benchmark and negative controls (`bench/`, `engine/negative-controls.test.ts`), profile presets (`profiles/`), and the demo-app seed with its parity oracle (`demo-app/`). The control plane, Tier B, and most of the factory backlog are still design only. The first live change (A1) runs under `work/A1-tenancy/`. [IMPLEMENTATION-STATUS](docs/IMPLEMENTATION-STATUS.md) is the source of truth for what exists, and [DEFERRED](docs/DEFERRED.md) for what was intentionally left out. There is no git history yet.
+**Current state: the K0 kernel exists.** It was hand-built by design (doc 18 §1): the engine (`engine/`), seat prompts (`seats/`), the benchmark and negative controls (`bench/`, `engine/negative-controls.test.ts`), profile presets (`profiles/`), and the demo-app seed with its parity oracle (`demo-app/`). The control plane, Tier B, and most of the factory backlog are still design only. The first live change (A1) is done and merged; its record is under `work/A1-tenancy/`. Git is local only (no remote, no push). [IMPLEMENTATION-STATUS](docs/IMPLEMENTATION-STATUS.md) is the source of truth for what exists, and [DEFERRED](docs/DEFERRED.md) for what was intentionally left out.
 
 ## Layout
 
@@ -40,10 +40,10 @@ Several facts are repeated across docs. Edit the owning doc first, then update e
 | Fact | Owner | Copies to keep in sync |
 |---|---|---|
 | States, transitions, policy rules P1–P28 | doc 04 | README, doc 00, GLOSSARY, doc 09 |
-| Backlog order (K0, F1–F18, A0–A7) | doc 18 §4 | doc 09, IMPLEMENTATION-STATUS |
+| Backlog order (K0, F1–F18, A0–A9) | doc 18 §4 | doc 09, IMPLEMENTATION-STATUS |
 | Profiles and presets | doc 05 | README "Configurable per intent", doc 00 |
 | Metrics (M1–M12, north star) | doc 13 | README "Metrics", doc 00, deck |
-| Demo-app domain and backlog A0–A7 | doc 08 | doc 18 |
+| Demo-app domain and backlog A0–A9 | doc 08 | doc 18 |
 | Templates list | `templates/` folder | doc 06, README template list |
 | Design system versions (`DESIGN.md`, `demo-app/DESIGN.md`, brand overlays) | doc 06 §4.1 | doc 05 (profile `templates.design`), doc 08 §1.1, doc 12 §9, `profiles/*.json` |
 | Org chart, gate owners, twin consent | `company-os/org/people.json` | `company-os/org/ORG.md`, doc 10 §2.2, GLOSSARY |
