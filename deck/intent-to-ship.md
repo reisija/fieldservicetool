@@ -32,7 +32,7 @@ A proposal and working prototype, written for ServiceMinder
 <span class="small">Not affiliated with or endorsed by ServiceMinder. Public sources only. Everything runs on one laptop.</span>
 
 <!--
-Say: this is a proposal from a PM candidate, plus a working prototype of its core. It is not a ServiceMinder project and doesn't speak for the company. The deck goes from simple to complex: the problem, the idea, why you can trust it, what it covers beyond code, and finally what is real today and how I'd start.
+Say: this is a proposal from a PM candidate, plus a working prototype of its core. It is not a ServiceMinder project and doesn't speak for the company. The deck goes from simple to complex in six acts: the problem, the idea, why you can trust it, how the PM runs the work, what it covers beyond code, and finally what is real today and how I'd start.
 Note for reviewers: deck/intent-to-ship.pptx is pending regeneration from this Markdown; the previous deck is in deck/archive/.
 Source: README, docs/00-factory-design-spec.md.
 -->
@@ -125,29 +125,30 @@ Source: README "What it is", doc 00, doc 03 (DesDcsn1, DesDcsn2), doc 04 §3.
 
 ---
 
-## The factory has six layers, and each one rests on the one below it
+## The factory has seven layers, and each one rests on the one below it
 
 ```mermaid
 flowchart BT
-    L1["1 · Company context<br/>strategy, customers, business rules, metric definitions, people"]
+    L1["1 · Company context<br/>Company OS (the facts) → semantic layer (shared definitions) → context packs (who reads what)"]
     L2["2 · Rules and state<br/>engine, policy rules, profiles, budgets, templates"]
-    L3["3 · Work<br/>AI roles, discussion, spec, tests, build, checks, review"]
-    L4["4 · Human decisions<br/>five gates, questions from agents, gate owners, digital twins, autonomy"]
-    L5["5 · Release and learning<br/>flags, canary, experiments, outcome review, incidents, retro"]
-    L6["6 · Visibility<br/>audit trail, telemetry, cost ledger, metrics, control plane"]
-    L1 --> L2 --> L3 --> L4 --> L5 --> L6
+    L3["3 · Planning and portfolio<br/>where work comes from, work hierarchy, sizing, ranking, the weekly rhythm"]
+    L4["4 · Work<br/>AI roles, discussion, spec, tests, build, checks, review"]
+    L5["5 · Human decisions<br/>five gates, questions from agents, gate owners, digital twins, autonomy"]
+    L6["6 · Release and learning<br/>flags, canary, experiments, outcome review, incidents, retro"]
+    L7["7 · Visibility<br/>audit trail, telemetry, cost ledger, metrics, control plane (planned)"]
+    L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> L7
 ```
 
 <!--
-Say: this is the map for the rest of the deck. Read it bottom up. The AI work in layer 3 is only as good as the company context under it and the rules that constrain it. Human decisions sit on top of the work, release and learning on top of decisions, and visibility on top of everything. Each slide from here on shows a small "you are here" strip with this map.
-Source: doc 00, doc 03 §1, doc 17 §2 (foundation → semantic → context).
+Say: this is the map for the rest of the deck. Read it bottom up. Layer 1 is what the factory knows about the company, in three parts: the Company OS holds the facts, the semantic layer gives each business number one definition, and context packs decide which AI role reads what. Layer 2 is the rules that constrain everything. Layer 3 is the PM's portfolio work: deciding what enters the factory, how big it is, and in what order. The AI work in layer 4 is only as good as the three layers under it. Human decisions sit on top of the work, release and learning on top of decisions, and visibility on top of everything. Each slide from here on shows a small "you are here" strip with this map.
+Source: doc 00, doc 03 §1, doc 10 §1, doc 17 §2 (foundation → semantic → context), doc 19, doc 20, doc 22 §1–§2.
 -->
 
 ---
 
 ## Every change follows the same path, with five named human decisions
 
-<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Work</b> › <b>4 Decisions</b> › <b>5 Release</b> › 6 Visibility</span>
+<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › 7 Visibility</span>
 
 ```mermaid
 flowchart LR
@@ -173,7 +174,7 @@ Source: doc 04 §1–§3 (states G1_framing … G5_outcome), P5 (G3/G4 never aut
 
 ## Everyone has one clear job, and the process itself is run by code
 
-<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Work</b> › <b>4 Decisions</b> › 5 Release › 6 Visibility</span>
+<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 | Who | Does | Never does |
 |---|---|---|
@@ -194,7 +195,7 @@ Source: doc 03 (DesDcsn2, seats table), doc 11 §1, P1 (agents never transition 
 
 ## Several AI roles debate each change; only real disagreements reach a human
 
-<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Work</b> › <b>4 Decisions</b> › 5 Release › 6 Visibility</span>
+<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 - **Round 1:** each role writes its position alone, so nobody anchors on whoever spoke first
 - **Synthesis:** the product role merges them into "agreed" and "still open"
@@ -213,7 +214,7 @@ Source: doc 03 §council protocol, doc 01 §3 (fan-out, group chat with manager)
 
 ## A small example: a status page, from a one-page intent to tested code
 
-<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Work</b> › <b>4 Decisions</b> › 5 Release › 6 Visibility</span>
+<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 | Step | What happens |
 |---|---|
@@ -231,9 +232,85 @@ Source: backlog/A0-app-shell.md (intent, fast profile, $3 cap, forecast $1–3),
 
 ---
 
+## Trust starts with what the AI reads: one written source of company truth, the Company OS
+
+<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
+
+| Area | What it holds | Example |
+|---|---|---|
+| **Principles** | A one-page constitution every AI prompt starts with, plus product facts, constraints, speed and safety baselines | "Integer cents everywhere. One rounding point per calculation." |
+| **Strategy and customers** | Vision, non-goals, 5 personas, 5 jobs to be done (what each persona is trying to get done) | Non-goal: "Payments are recorded, never processed" |
+| **Domain rules** | Royalty math, tenancy, money handling, a glossary | "One rounding point per location per period. Never round per line, then sum." |
+| **Policies and process** | Privacy, security, accessibility, performance, recovery; definitions of ready and done | "Every new column is tagged with its data class" |
+| **Decisions and people** | Past decision records, an org chart that says who owns which gate | "The security lead owns tenancy specs" |
+
+- **Why:** every AI role reads the same version of the truth, so it cites a rule instead of guessing one, and asks the PM when the rule is missing
+- **Who keeps it true:** each file names an owner, a source, a review date, and a confidence label. Agents can only *propose* edits, through a normal change that the owner approves.
+
+<span class="small">Plain files in git, about 40 today, drafted from public pages only and not yet reviewed. Personas and job maps are labelled hypotheses, never evidence.</span>
+
+<!--
+Say: this is layer 1, the foundation. ServiceMinder's own blog says "AI is only as good as the data underneath it", and the factory's agents fail mostly by guessing domain rules. The Company OS is the company's written memory: an Obsidian-style vault in the repo, so people can read it and git can version it. Every file carries owner, source, reviewBy, status, and a confidence of sourced, inferred, or hypothesis. A weekly job flags stale files to their owner. A file past its review date is flagged when it is served, and a role that depends on a stale critical rule must stop and ask. The PM owns most of it today; at a real company the owners would be the people who hold the knowledge, which is why the 90-day plan starts by writing it down with them.
+Source: doc 10 §1–§4 (form, elements, hygiene rules, seed), doc 10 §2.1 (job maps), doc 10 §2.2 (org chart), doc 16 §4 (constitution), company-os/INDEX.md, company-os/constitution.md, company-os/strategy/non-goals.md, company-os/domain/rules/royalty.md R3, docs/IMPLEMENTATION-STATUS.md (Company OS seed: in progress, 38 files at last count, draft and unreviewed), doc 01 §1 (pain point 8).
+-->
+
+---
+
+## The semantic layer gives every business number one definition, so "conversion" means the same thing everywhere
+
+<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
+
+- **Three small files:** metrics (8 today), entities such as location, invoice, and royalty period (14), and the dimensions you can slice by, such as brand, territory, and month (6)
+- Each definition has a **stable ID**. Intents, specs, experiments, dashboards, and the outcome review all point at the ID, never at their own formula.
+
+```yaml
+id: m.lead_conversion
+label: Lead conversion rate
+description: Share of leads in the period that became at least one job
+measure: count(distinct job.lead_id) / count(lead)
+grain: [franchisee, week]
+caveats: [Cohort by lead created date, so recent weeks rise as leads convert later.]
+```
+
+- So a spec that says "raise lead conversion" and the outcome review that checks it later compute **the same number**
+- Royalty math is defined here too, with its rounding rule, so the spec, the code, and the reports cannot disagree
+
+<!--
+Say: network-wide benchmarking only works when every location measures the same things the same way. That is ServiceMinder's own point, and it is a semantic-layer problem. The format follows dbt MetricFlow and Cube, kept as plain YAML. The example is copied from company-os/semantic/metrics.yaml, abridged; its confidence is "inferred", because the formula is reasoned from public pages, not from the real product. "Active locations" is marked a hypothesis: the activity threshold is a guess. Today the files are drafted, and the product, money, and analytics role prompts point at them (those roles read files with read-only tools). Serving them through context packs, and a check that rollups match these definitions, are designed, not built.
+Source: doc 17 §1, §3 (semantic layer, S1, S2), seats/pm.md, seats/money.md, seats/analytics.md, company-os/semantic/metrics.yaml (8 metrics, m.lead_conversion, m.royalty_base, m.royalty_due), entities.yaml (14), dimensions.yaml (6), doc 11 §3.1 (outcome review uses semantic IDs), doc 13. Broker and checks are F5.
+-->
+
+---
+
+## Context packs decide which AI role reads what, and the stack ends at the role
+
+<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
+
+```mermaid
+flowchart LR
+    OS["Company OS<br/>the facts"] --> SEM["Semantic layer<br/>shared definitions"] --> CP["Context pack<br/>this role, this step only"] --> R["AI role"]
+    OS --> CP
+```
+
+| Rule | What it means |
+|---|---|
+| **Least context** | Each role gets only what its job needs: the money reviewer gets royalty rules and metrics, the UX role gets personas and the design system |
+| **Deny wins** | The builder can never read the old system's stored answers, whatever else it is given |
+| **Same start every time** | Every pack opens with the constitution, so the shared part is cached and cheaper on each call |
+| **Every source recorded** | The pack lists each file it used, so any answer can be traced to its source |
+
+<span class="small">**Built:** the engine assembles each call's pack (constitution first, product facts, the intent, the prior step's output), records its sources, and refuses any oracle file. **Planned:** a context service that serves the per-role lists with freshness and lineage. The per-role lists are written today but not yet enforced by code.</span>
+
+<!--
+Say: this is how the bottom layer reaches the work. The Company OS holds the facts, the semantic layer defines the numbers, and a context pack picks the few items a given role needs at a given step. Small packs mean fewer distractions and lower cost, and least privilege keeps the builder blind to the parity oracle. The docs call the planned piece a "context broker" serving a "context graph": a compiled map of rules, metrics, specs, code, and tests with typed links, which also powers traceability. Today the per-seat manifest in company-os/context/packs.yaml is a static list that the broker will enforce; the engine's own pack builder is what runs now. Each pack has a 60,000-token budget.
+Source: doc 17 §2 (three layers), §4 (context broker, rules C1–C4), §5 (context graph), company-os/context/packs.yaml (per-seat include and deny, denyByDefault demo-app/legacy/**, always: constitution), engine/orchestrator/context.ts (buildContextPack, constitution-first prompt, sources list, OracleLeakError), doc 16 §4, P9, P11. Broker is F5; graph swap is in docs/DEFERRED.md.
+-->
+
+---
+
 ## A rule engine, not an AI, owns the workflow, so no agent can skip a step
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Work › 4 Decisions › 5 Release › 6 Visibility</span>
+<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
 
 - The engine is a **state machine**: a fixed list of steps and the allowed moves between them
 - AI roles only hand back documents. Only the engine moves a change forward.
@@ -250,7 +327,7 @@ Source: doc 04 §1–§4 (P1, P5, P6), doc 06 §1–§4, doc 14 §8 (audit store
 
 ## What "correct" means is written, tested, and frozen before any code exists
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Work</b> › <b>4 Decisions</b> › 5 Release › 6 Visibility</span>
+<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 - **Spec:** plain scenarios ("a franchisee asks for another location's data and gets nothing"), in an open spec format
 - **Readiness check:** a separate AI scores the spec; below the bar, it goes back
@@ -269,7 +346,7 @@ Source: doc 16 (OpenSpec, clarify §3), doc 14 §1 (validation contract), P11 (a
 
 ## The builder works in a sandbox, and the engine re-runs every check itself
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Work</b> › 4 Decisions › 5 Release › 6 Visibility</span>
+<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
 
 ```mermaid
 flowchart LR
@@ -291,7 +368,7 @@ Source: doc 12 §3 (work orders), doc 14 §3 (handoffs are evidence, not proof),
 
 ## The builder never sees the answers, so it cannot fake the royalty math
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Work</b> › 4 Decisions › 5 Release › 6 Visibility</span>
+<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
 
 - A rewrite must match the old system. So we keep the old system's answers as a **parity oracle**: 12 royalty cases with known results.
 - The builder is **blocked from reading** the oracle files
@@ -309,7 +386,7 @@ Source: P9 (oracle blindness), doc 08, demo-app/legacy/ (12 fixtures, RULES.md),
 
 ## A different AI reviews the work, and a human accepts it against evidence
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Work</b> › <b>4 Decisions</b> › 5 Release › 6 Visibility</span>
+<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 - The reviewer is a separate role in a fresh process. It never reviews its own code.
 - Risky labels add mandatory reviewers: money, tenancy, privacy, security
@@ -326,7 +403,7 @@ Source: P8 (segregation of duties), P15 (unexercised = unverified), doc 14 §2, 
 
 ## The factory itself is tested: it must catch five planted defects
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › <b>3 Work</b> › 4 Decisions › 5 Release › 6 Visibility</span>
+<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
 
 | Planted defect | Caught by |
 |---|---|
@@ -346,28 +423,9 @@ Source: bench/ (5 fixtures), bench/bench.test.ts (5/5), engine/negative-controls
 
 ---
 
-## Every change has a budget, and spending pauses for a human at a threshold
-
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Work › <b>4 Decisions</b> › 5 Release › 6 Visibility</span>
-
-- At intake, the factory **forecasts** the cost; the PM sees it at Framing
-- Every AI call is charged to the change's ledger, by role
-- At 80% of the budget the change **pauses** for a human (or, in the lightweight mode, trims optional work)
-- There is a hard ceiling no one can pass silently
-- Running out of budget is a signal: **simplify the spec**, don't just retry. Raising it needs a written reason.
-
-<span class="small">Real example: the first live feature paused at 80% of its $10 cap; the PM raised it to $20 with a written reason, recorded in the audit trail.</span>
-
-<!--
-Say: cost is a first-class number, not a surprise at the end of the month. The ledger records every call's cost, role, and model. Budget exhaustion usually means the spec is unclear or the code too complex, so the default response is to fix that. The raise on the first live feature is in the audit trail as a waiver with the reason "spec missed readiness 88/90; one more spec loop plus build and review need headroom".
-Source: doc 05 §1–§3 (budget, threshold, degrade ladder), P4 (hard ceiling ×1.25), P14 (budget exhaustion is a signal), work/A1-tenancy/audit.jsonl (waiver, budget-raise $10 → $20, ceiling $25).
--->
-
----
-
 ## Rigor matches risk: labels like money or tenancy turn on stricter rules
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Work › <b>4 Decisions</b> › 5 Release › 6 Visibility</span>
+<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 | Profile | Budget cap | AI roles discussing | Spec bar | Typical use |
 |---|---|---|---|---|
@@ -385,28 +443,130 @@ Source: doc 05 §2 presets, profiles/*.json (budget 3/10/30, readiness 70/80/90)
 
 ---
 
-## The factory knows the company: one shared source of strategy, customers, and rules
+## Work starts where people already are, and nothing enters the factory without the PM's Framing
 
-<span class="here">Act 4 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Work › 4 Decisions › 5 Release › 6 Visibility</span>
+<span class="here">Act 4 · How the PM runs the work &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
-- **Company OS:** a folder of plain documents in git, each with an owner, a source, and a review date
-- **Strategy and customers:** vision, non-goals, 5 personas, and **jobs to be done** (what each persona is trying to get done, and the outcomes they want)
-- **Business rules and policies:** royalty math, tenancy, privacy, security, accessibility, performance
-- **Metric definitions:** one definition per number ("royalty base", "conversion"), so specs, reports, and experiments agree
-- Each AI role gets a small **context pack**: only the documents it needs, and it stops if a critical one is stale
+| Where it starts | What it becomes |
+|---|---|
+| **The PM writes an intent** (today: a one-page file, submitted from the command line) | A draft change |
+| **A Slack message:** "@factory bug: royalty total off for location 12" | A draft bug, with the message as evidence and the reporter recorded |
+| **A Jira or Linear issue** labelled for the factory | A draft feature or bug, placed under its parent initiative |
+| **A GitHub comment** from an allowed user | A draft, or an answer to an open question from an agent |
 
-<span class="small">Seeded from public pages only. Personas and job maps are labelled hypotheses, never evidence.</span>
+- Every draft goes through intake: an AI triage role adds risk labels, a size, and a cost forecast, and **sends thin intents back** for more evidence
+- **Nothing skips Framing.** A draft from any tool waits for the PM to approve, revise, or reject it.
+- Support, design, and franchisor-facing staff can start work the same way. They don't need a new tool.
+
+<span class="small">Today: the first live feature started as an intent file in the backlog folder. The Slack, Jira, Linear, and GitHub triggers are designed, not built.</span>
 
 <!--
-Say: AI output is only as good as the context it gets, which matches ServiceMinder's own line, "AI is only as good as the data underneath it". The Company OS is the company's written memory. The semantic layer gives each metric one calculation. Context packs keep each role's input small and current. Today packs are a static list; a context broker that serves them with freshness and provenance is designed.
-Source: doc 10 §1–§4, doc 10 §2.1 (job maps), doc 17 §2–§4 (semantic layer, context broker F5), company-os/context/packs.yaml, doc 01 §1 (pain point 8).
+Say: developers and support staff don't want another dashboard, so the factory should listen where they already talk. Adapters turn messages into drafts, never into running work. Light decisions (Framing, Trade-offs, a clarifying question) could later be answered from Slack or Linear; Spec freeze and Acceptance stay in the control plane because they need the full evidence view. Incident follow-ups arrive the same way, as drafts with a required parent.
+Source: doc 22 §1 (inbound triggers, guardrails), doc 03 §6 (adapter interface; only local-kanban built), doc 11 §1 (triage rejects thin intents), backlog/A0-app-shell.md, backlog/A1-tenancy.md, engine/cli.ts (new, submit). Inbound triggers are F13.
+-->
+
+---
+
+## Big goals break down into changes the factory can build, and every piece traces back up
+
+<span class="here">Act 4 · How the PM runs the work &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › <b>3 Plan</b> › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
+
+```mermaid
+flowchart LR
+    T["Theme<br/>'Trustworthy money'"] --> E["Initiative<br/>'Royalties from recorded work'"] --> F["Feature = one change<br/>'Royalty calculation with parity'"]
+    F --> S["Story and scenarios<br/>inside the spec"]
+    F --> W["Tasks<br/>= work orders"]
+```
+
+| Level | Who decides | Example from the demo backlog |
+|---|---|---|
+| **Theme** | PM sets a share of capacity, reviewed each quarter | Trustworthy money · Tenant-safe platform · Network visibility · Factory capability |
+| **Initiative** | PM approves the split at Framing | "Royalties from recorded work" → jobs and invoices, royalty parity, period close |
+| **Feature** | Five gates | Tenant isolation was one feature, one change |
+| **Bug, spike** | Bugs take the fast lane with a test that fails first; spikes are time-boxed research with no merged code | |
+
+- **No orphans:** every task traces to a story, every story to a feature, up to a theme. A gap blocks Spec freeze.
+- Maps to Jira, Linear, or Azure DevOps names by configuration, so changing tools doesn't change the factory
+
+<!--
+Say: this is the portfolio view a PM already knows: themes, epics, features, stories, tasks. The difference is that each level has a factory meaning. A feature is exactly one change with the full lifecycle. A story is a requirement inside the spec, and its acceptance criteria are the testable scenarios. A task is a work order. The capacity split per theme (for example 40% money, 25% tenancy, 15% network, 20% factory) is the doc's illustration, not a decision. Today the kernel supports a flat parent field and the bug type, which is enough for the first features; the full tree and rollups are designed.
+Source: doc 20 §1–§9 (hierarchy, per-type rules, capacity allocation §4, P20 no orphans, adapter mapping §8, example §9), templates/theme.md, epic.md, bug.md. Work hierarchy is F11. Examples map to A2, A3, A4 (TH-1, E-2).
+-->
+
+---
+
+## Sizing: the factory forecasts cost up front, and the budget pauses for a human when it runs hot
+
+<span class="here">Act 4 · How the PM runs the work &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+
+| Step | What happens | Real example: tenant isolation |
+|---|---|---|
+| **Intake** | Triage rates complexity and forecasts a cost range | Complexity **high**, forecast **$6 expected, $10 max** |
+| **Framing** | The PM sees the forecast next to the budget and can change either | Approved on the thorough profile with a **$10 cap** |
+| **Planning** | Big work is sliced into small, ordered pieces; each task is small or medium | Kept as a single slice |
+| **During the run** | Every AI call is charged to the change's ledger. At 80% the change **pauses** for a human. | Paused; the PM raised the cap to $20 with a written reason |
+| **After** | Forecast vs actual is compared, so the next forecast improves | Actual **$13.28**: over the forecast, under the hard ceiling |
+
+- **Appetite instead of estimate (optional):** the PM decides what a problem is *worth*, and the scope is cut to fit. When the appetite runs out, ship what's accepted, re-shape, or drop it.
+- Running out of budget is a signal to **simplify the spec**, not to retry. No one can pass the hard ceiling silently.
+
+<!--
+Say: in an AI-native team, effort moves from typing code to specifying, reviewing, and deciding, so sizing counts AI cost, human minutes, and lead time, not developer days. The first live feature overran its forecast by more than double. That is a real finding: the spec missed the readiness bar once and needed another loop, which is exactly what the pause is for. The raise is in the audit trail as a waiver with the reason "spec missed readiness 88/90; one more spec loop plus build and review need headroom". The hard ceiling is 1.25 times the cap ($25 here). Other sizing models (t-shirt, points, person-weeks, slice counts with throughput forecasts) are configurable.
+Source: doc 05 §1–§4 (complexity, budget, threshold, forecast), doc 19 §4 (sizing models, appetite §4.1, NoEstimates §4.2, re-sizing after Spec freeze), templates/plan.md, P4 (ceiling), P14 (exhaustion is a signal), work/A1-tenancy/triage.json (complexity high, forecast 6/10), intent-meta.json (cap override $10), plan.md (single slice), audit.jsonl (waiver, $10 → $20, ceiling $25), state.json (spent $13.28).
+-->
+
+---
+
+## Prioritization: AI proposes the inputs with evidence, the PM confirms them, and code computes the rank
+
+<span class="here">Act 4 · How the PM runs the work &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+
+| Scoring model | Good for | Here |
+|---|---|---|
+| **RICE** (reach, impact, confidence, effort) | Many customer requests | Default for the demo app. Reach can be pre-filled from the company's data, such as locations using invoicing. |
+| **WSJF** (cost of delay over job size) | Platform and enabler work | Default for the factory's own backlog |
+| **MoSCoW, then RICE** | Scoping one release | Must / Should / Could first, then score within each |
+| **Kano, opportunity score** | Delight; under-served customer outcomes | Need real interviews or surveys. Disabled until they exist. |
+
+- **The AI never sets the score.** It proposes each input with evidence and a confidence; synthetic-persona evidence caps confidence at low.
+- **Hard rules beat scores:** dependencies, risk labels, and work-in-progress limits. A manual pin needs a written reason.
+- Switching models re-ranks the backlog with no code change, and every ranking records which model produced it
+
+<span class="small">Today the order is fixed by dependency: tenant isolation first, because every later feature stores data per location; then the status page; then the board and gate pages; then jobs and invoices; then the royalty showcase.</span>
+
+<!--
+Say: prioritization is configuration, not opinion hidden in a spreadsheet. A model file names its inputs, scales, and formula; the formula is parsed, never executed as code. The outcome review later compares predicted impact with the measured outcome, so the estimates get calibrated over time. A compare view can show RICE and WSJF side by side, which is useful with stakeholders. All designed; until it ships, the backlog uses the static order in doc 18 §4.
+Source: doc 19 §1–§9 (P19 scores computed not asserted, built-in models §3, opportunity score disabled §3.1, ranking policy §5, input sources §6, calibration §8), doc 18 §4 (static order K0, A1, A0, F1, F2, A2, … A3). Pluggable scoring is F10.
+-->
+
+---
+
+## The PM's week: the factory works overnight, and humans clear one sorted decision queue in the morning
+
+<span class="here">Act 4 · How the PM runs the work &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › <b>7 Visibility</b></span>
+
+| When | The factory | The PM |
+|---|---|---|
+| **Night** | Runs every ready step up to the next gate, under its own spending cap. Never merges or releases. | Nothing |
+| **Morning** | One queue, sorted: urgent production issues, then Acceptance, Spec freeze, Trade-offs, Framing | Clears it in one sitting |
+| **Day** | Re-runs what the decisions unblocked | Customer interviews, discovery, framing new intents |
+| **Weekly** | A digest: backlog rank changes, capacity per theme, metric trends, proposed process tweaks | Weekly planning: approve tweaks, adjust capacity |
+
+- **Integrations:** state is mirrored to Jira, Linear, or Slack, and a gate opening can post to Slack. Spec freeze and Acceptance stay in the control plane, which shows the full evidence.
+- **Control plane (planned):** a local web app with a board of every change, cost bars, and one page per gate. Today gates are decided from the command line.
+
+<span class="small">Why it matters: on the first live feature, **124 of 168 minutes** from intent to Acceptance were spent waiting on a human.</span>
+
+<!--
+Say: the PM's job shifts from writing tickets to framing problems, setting acceptance criteria, and owning outcomes. The week is built around that. The factory does the slow agent work in the background; the human's time goes to decisions and to customers. Weekly planning replaces a quarterly ritual because changes are small. A monthly review covers factory health and any autonomy promotions. The wait time is real: gate waits plus two pauses, one of them the budget raise.
+Source: doc 11 §1–§2, §5 (PM operating model, PM dashboard), doc 22 §1–§2 (cadence, night budget, gate decisions from tools), doc 07 §1 (board, gate pages, integrations), doc 05 §5 (Slack escalation), work/A1-tenancy/audit.jsonl (created 10:57:25, accepted 13:45:39; gate and blocked intervals sum to 124 min). Cadence is F14; board and gate pages are F1 and F2; adapters are F13.
 -->
 
 ---
 
 ## Privacy, security, accessibility, speed, and recovery get the same treatment as money
 
-<span class="here">Act 4 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › <b>3 Work</b> › 4 Decisions › 5 Release › 6 Visibility</span>
+<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
 
 | Label | Extra AI role and reviewer | Automatic check |
 |---|---|---|
@@ -427,7 +587,7 @@ Source: doc 12 §9 (table, §9.1 backup and DR, §9.2 control map), P23, P24, do
 
 ## Features ship behind a switch, to a few locations first, and roll back on their own
 
-<span class="here">Act 4 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Work › 4 Decisions › <b>5 Release</b> › 6 Visibility</span>
+<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › 5 Decisions › <b>6 Release</b> › 7 Visibility</span>
 
 ```mermaid
 flowchart LR
@@ -438,34 +598,37 @@ flowchart LR
 - **Feature flag:** every feature ships behind a switch with an owner and an expiry date
 - **Canary:** it widens step by step; each step is checked automatically
 - **Experiments (optional):** the metric and sample size are fixed **before** the build; code, not AI, computes the result
+- **Local delivery stack (planned, optional):** a git server, CI, a small cluster with canary rollouts, and monitoring, all on one machine, so deploy and recovery numbers come from real events
 
 <!--
-Say: the canary covers the deploy, the flag covers the feature. Experiments randomize by location, never by individual user, which respects tenancy. Old flags automatically create a cleanup change, so they don't pile up. On one laptop the "traffic" is synthetic and labelled as such. An optional local cluster setup (Tier B) makes real rollouts and production metrics possible. Designed, not built.
-Source: doc 12 §10.1–§10.3, P25 (flags), P26 (pre-registered experiments), P27 (canary), doc 15 (Tier B). Backlog F18.
+Say: the canary covers the deploy, the flag covers the feature. Experiments randomize by location, never by individual user, which respects tenancy. Old flags automatically create a cleanup change, so they don't pile up. On one laptop the "traffic" is synthetic and labelled as such. The optional local delivery stack (Tier B: Forgejo with CI, k3d, Argo CD and Argo Rollouts, Prometheus) makes real rollouts, restore drills, and production metrics possible; the default Tier A just merges to main on the laptop. Designed, not built.
+Source: doc 12 §10.1–§10.3, P25 (flags), P26 (pre-registered experiments), P27 (canary), doc 15 §2–§4, §10 (tiers, components, emulated path, backup and restore). Release control is F18; Tier B is F8.
 -->
 
 ---
 
 ## A feature counts only once its outcome is measured, and incidents become new work
 
-<span class="here">Act 4 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Work › <b>4 Decisions</b> › <b>5 Release</b> › 6 Visibility</span>
+<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › <b>5 Decisions</b> › <b>6 Release</b> › 7 Visibility</span>
 
 - **Outcome review:** after a set window, the engine computes metric vs target, guardrails, adoption, defects, and cost
 - The PM decides at the **Outcome** gate: keep, iterate, roll back, or cancel
 - Job-to-be-done outcomes named in the intent are measured here, closing the loop from customer to code
-- **When something breaks:** a human incident commander owns it, rollback comes first, and the postmortem's actions become new changes
-- **Production metrics** (deploy frequency, time to restore, customer-reported defects) are measured once the optional local cluster setup runs real deploys
+- **When something breaks:** a human incident commander owns it, and agents only investigate and draft. Turning the flag off or rolling back comes first.
+- **Severity sets the response:** wrong money, a possible tenant leak, or an outage freezes releases in that area until it is fixed, and needs a postmortem
+- **The postmortem asks which gate should have caught it.** Its actions become new changes, including a new benchmark case for every serious escape.
+- **Production metrics** (deploy frequency, time to restore, customer-reported defects) are measured once the planned local delivery stack runs real deploys
 
 <!--
-Say: acceptance means "it meets the spec"; outcome means "it helped". A feature only counts toward the north star after its outcome review exists. Incidents use their own small lifecycle: detect, mitigate, resolve, postmortem. Agents investigate and draft, but humans approve every action that changes production. Designed, not built.
-Source: doc 11 §3.1 (post-release assessment), doc 04 §3 (G5), P27, doc 21 §1–§2 (incidents, P21, P22), doc 13 (O1–O5).
+Say: acceptance means "it meets the spec"; outcome means "it helped". A feature only counts toward the north star after its outcome review exists. Incidents use their own small lifecycle: detect, triage, mitigate, resolve, postmortem. Detection comes from failed canary steps, alerts, nightly checks on main, manual reports, and the factory's own self-checks (stuck change, runaway spend, broken audit chain). Agents investigate and draft, but humans approve every action that changes production. The same machinery covers the factory itself, for example a bad factory release is rolled back with one command. Designed, not built.
+Source: doc 11 §3.1 (post-release assessment), doc 04 §3 (G5), P27, doc 21 §1–§7 (lifecycle, types, severity, detection, roles, runbooks, P21, P22 freeze, PM1 postmortem gate), doc 13 (O1–O5). Incident management is F12.
 -->
 
 ---
 
 ## The factory knows who decides, and digital twins suggest but never decide
 
-<span class="here">Act 4 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Work › <b>4 Decisions</b> › 5 Release › 6 Visibility</span>
+<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 - An **org chart** in the Company OS says who owns which gate, by area: e.g. the security lead for tenancy specs
 - A **digital twin** predicts what one person would decide, from their own past gate decisions only
@@ -484,7 +647,7 @@ Source: doc 04 §3.1, P28 (twins advise, never decide), doc 10 §2.2, doc 12 §9
 
 ## Humans step back only where the numbers prove it is safe, never for money
 
-<span class="here">Act 4 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Work › <b>4 Decisions</b> › 5 Release › 6 Visibility</span>
+<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 | Level | What the human stops doing | Earned when (last 5+ changes in that area) |
 |---|---|---|
@@ -502,9 +665,35 @@ Source: doc 14 §7 (autonomy ladder L0–L3), P5, P23, doc 13 (M2f, M7b, M9). Ba
 
 ---
 
+## Everything is pluggable, and each change pins its versions, so nothing shifts under a running change
+
+<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
+
+| Swappable part | What you change | Example |
+|---|---|---|
+| **Templates** | The shape of every document: intent, spec, triage, retro | "Specs must now include a rollback plan" is one template edit, a new version |
+| **Design systems and brand overlays** | The app's colors, type, and components; per-brand colors and fonts | See the two brands below |
+| **Profiles and AI roles** | Cost, depth, and strictness; which roles sit at the table | A bug fix runs light; a money change gets the money reviewer |
+| **Company OS packs** | Policy packs (privacy, security, …) and per-role context lists | A new accessibility rule lands as one pack edit |
+| **Scoring and hierarchy** | The prioritization model; the names of the levels | RICE to WSJF re-ranks the backlog; Jira names are a label change |
+| **Models** | Which AI model each complexity level uses, and the allowlist | Today one model (Opus) everywhere, by choice |
+
+| Same app, two looks | Base design system | A franchisor's brand overlay (synthetic "Sample Brand") |
+|---|---|---|
+| Primary color · accent | slate #334155 · indigo #4338CA | burgundy #7A1F3D · amber #8A4B00 |
+| Font | system font | Source Sans 3 |
+| Paid, overdue, void colors | fixed | **cannot change**: overlays may set only color and type tokens |
+
+<!--
+Say: the process lives in versioned files, not in the engine. When a change passes Framing, the engine snapshots its profile and pins the exact version of every template and design system it uses, so a later edit never shifts a change mid-flight. Editing a design system is its own UI change, reviewed by the UX role, never folded into a feature. A franchisor's overlay is one file that names the base version it extends; each location inherits its franchisor's overlay at request time. An automatic check fails any overlay that touches a token outside the allowed set, or drops text contrast below the accessibility bar in light or dark mode. A second brand is one more file. Profiles can still name cheaper models per tier; the shipped presets map every tier to Opus. Of these, profiles, templates, and model allowlists are built; the editors, scoring models, and hierarchy config are designed.
+Source: doc 06 §1–§5 (templates, versioning, design systems §4.1, template sets), doc 05 §1–§2 (profiles, models.tiers, allowlist, snapshot at G1), doc 08 §1.1 (overlays, accessibility.overlay), demo-app/DESIGN.md@1 (brand tokens, overridable color.brand-* and font.*), company-os/brands/sample-brand.design.md (synthetic, extends demo-app/DESIGN.md@1), doc 12 §4 (policy packs), company-os/context/packs.yaml, doc 19 §2, doc 20 §2, profiles/*.json (allowlist [opus]), AGENTS.md. Editors are F7; brand templates to locations are A7.
+-->
+
+---
+
 ## The factory improves itself through the factory, and cannot weaken its own judge
 
-<span class="here">Act 4 · Beyond code &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Work › 4 Decisions › <b>5 Release</b> › 6 Visibility</span>
+<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › 4 Work › 5 Decisions › <b>6 Release</b> › 7 Visibility</span>
 
 - Only a small **kernel** was built by hand: the engine, the roles, the checks, and the benchmark
 - Every improvement after that is a change through the same factory, on the same board as product work
@@ -519,29 +708,11 @@ Source: doc 18 §1–§3, doc 11 §1 (retro), P18 (kernel changes), doc 14 §9 (
 
 ---
 
-## Every decision, AI call, and dollar is recorded, so the process can be audited
+## Every decision, AI call, and dollar is recorded, and success is computed from those records
 
-<span class="here">Act 5 · Proof and plan &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Work › 4 Decisions › 5 Release › <b>6 Visibility</b></span>
+<span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › 5 Decisions › 6 Release › <b>7 Visibility</b></span>
 
-| Record | Answers |
-|---|---|
-| **Audit trail** (tamper-evident) | Who decided what, when, under which rule? |
-| **Telemetry** | How is the factory performing: time, loops, cost? |
-| **Traces** | What exactly did each AI call see and produce? |
-| **Cost ledger** | What did each change cost, by role? |
-
-- **Control plane (designed):** a local web app with a board of every change, gate pages, and cost bars. Today the same is done from the command line.
-
-<!--
-Say: three stores answer three different questions, and none of them is self-reported by an agent. These records are what make the metrics on the next slide computable. The control plane UI is the first planned factory change; until then, gates are decided at the command line, which is how the first live feature ran.
-Source: doc 14 §8 (audit, telemetry, traces), doc 07 (control plane), engine/budget/ledger.ts, DESIGN.md (control plane design system). Board is F1, gate pages F2.
--->
-
----
-
-## Success means changes that still hold after 30 days, not more code
-
-<span class="here">Act 5 · Proof and plan &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Work › 4 Decisions › 5 Release › <b>6 Visibility</b></span>
+**Records:** a tamper-evident **audit trail** (who decided what, under which rule), **telemetry** (time, loops, cost), **traces** (what each AI call saw and produced), and a **cost ledger** by role. None of it is self-reported by an agent.
 
 **North star:** accepted changes per week that, 30 days later, have no revert, no hotfix, and no escaped defect.
 
@@ -552,62 +723,63 @@ Source: doc 14 §8 (audit, telemetry, traces), doc 07 (control plane), engine/bu
 | Lead time, intent to acceptance (median) | ≤ 8 hours | 30-day rework |
 | Cost per accepted change | ≤ $15 (thorough), ≤ $8 (standard) | Escaped defects |
 
-<span class="small">Targets, not results. Every metric is computed from the records, never self-reported. No lines of code, PR counts, or tool usage.</span>
+<span class="small">Targets, not results. No lines of code, PR counts, or tool usage. A metrics dashboard in the control plane is planned; today the numbers are read from the records.</span>
 
 <!--
-Say: each metric is paired with a counter-metric so speed can't be bought with quality. The north star counts a feature only after its outcome review exists. We deliberately don't measure lines of code or PR volume, because agents can inflate both for free.
-Source: doc 13 §1 (north star), §2 (M1, M7b, M4, M11 with POC targets and counter-metrics), doc 13 rules 1–4.
+Say: three stores answer three different questions: audit for decisions, telemetry for performance, traces for what an AI call actually did. The audit trail is hash-chained, so edits are detectable. Each metric is paired with a counter-metric so speed can't be bought with quality. The north star counts a feature only after its outcome review exists. We deliberately don't measure lines of code or PR volume, because agents can inflate both for free.
+Source: doc 14 §8 (audit, telemetry, traces), engine/budget/ledger.ts, doc 13 §1 (north star), §2 (M1, M7b, M4, M11 with POC targets and counter-metrics), doc 13 rules 1–4, §7 (where metrics are shown), doc 07 (control plane, DESIGN.md). Dashboard is F6; board and gate pages are F1 and F2.
 -->
 
 ---
 
 ## Today: a tested kernel, a benchmark, a demo app, and one live feature
 
-<span class="here">Act 5 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Work</b> › <b>4 Decisions</b> › <b>5 Release</b> › <b>6 Visibility</b></span>
+<span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
 
 | Built and tested (by hand, not yet through its own gates) | Designed only |
 |---|---|
-| Engine, policy rules, budget ledger, audit trail | Control plane web app |
+| Engine, policy rules, budget ledger, audit trail | Control plane web app, inbound triggers, night shift |
 | 14 AI role prompts, command-line gates, twins (suggest only) | Full council, non-functional checks |
 | Checks: tests, tenancy, protected files, secret scan, scope | Flags, canary, experiments, outcome review |
-| Benchmark 5/5, negative controls, **172 tests passing** | Incidents, autonomy levels, context broker |
-| Demo franchise app with tenant isolation and a 12-case royalty oracle | Metrics dashboard, optional local cluster |
+| Benchmark 5/5, negative controls, **172 tests passing** | Incidents, autonomy levels, context broker, scoring, work hierarchy |
+| Demo franchise app with tenant isolation and a 12-case royalty oracle | Metrics dashboard, optional local delivery stack |
 
 <span class="small">Spend: about $27 for the design and kernel build session (session reading, not the factory ledger). Factory runs so far: see the next slide.</span>
 
 <!--
-Say: be precise about what is real. The kernel is hand-built by design, because a factory needs a first factory, so its rows are test-evidenced, not gate-evidenced. Everything on the right will be built as changes through the factory itself. The Company OS (38 documents) is drafted from public pages and not reviewed.
+Say: be precise about what is real. The kernel is hand-built by design, because a factory needs a first factory, so its rows are test-evidenced, not gate-evidenced. Everything on the right will be built as changes through the factory itself. Also built: per-call context packs, versioned templates and design systems pinned per change, and profiles snapshotted at Framing. The Company OS (about 40 files) is drafted from public pages and not reviewed.
 Source: docs/IMPLEMENTATION-STATUS.md §1–§3 (cost ledger: $27.03 session /cost reading), npm run check:factory on 2026-12-06 (172 pass, 0 fail), seats/*.md (14), doc 18 §1 (K0), docs/DEFERRED.md.
 -->
 
 ---
 
-## The first live feature is running now, and the controls are already working
+## The first live feature is accepted and merged, and every control fired on a real change
 
-<span class="here">Act 5 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Work</b> › <b>4 Decisions</b> › <b>5 Release</b> › <b>6 Visibility</b></span>
+<span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
 
-**Tenant hierarchy and isolation** (thorough profile) · **in progress, waiting at Acceptance**
+**Tenant hierarchy and isolation** (thorough profile) · **accepted at Acceptance and merged, 2026-12-06**
 
 | What happened | Real number |
 |---|---|
-| Spent so far, 33 AI calls | **$13.28** (forecast at intake: $6 expected, $10 max) |
+| Total cost, 33 AI calls | **$13.28** (forecast at intake: $6 expected, $10 max) |
 | Spec sent back by the readiness check | 88 → **92** (bar: 90) |
 | Tests that failed on old code, as required | **18 of 18** |
 | Build attempts until all checks passed | **3** |
-| Time waiting on a human, up to Acceptance (gates, budget pauses) | **108 of 152 minutes** |
+| Lead time, intent to acceptance | **2 h 48 min** |
+| Time of that spent waiting on a human (gates, pauses) | **124 of 168 minutes** |
 
-<span class="todo">TO FILL after Acceptance: final decision, final cost, total loops, lead time.</span>
+<span class="small">No outcome review yet: the kernel has no release stage, so the outcome step was switched off for this run.</span>
 
 <!--
-Say: these are real ledger and audit numbers, as of 2026-12-06 13:30 UTC. The cost overran the intake forecast but is inside the plan's $8–15 estimate for this item and under the $15 thorough target. The interesting thing isn't the code: it's that the readiness check, the must-fail tests, the budget pause, and the re-run checks all fired on a real change. Most elapsed time was waiting for a human, which is exactly what a gate queue and the planned UI should reduce.
-Source: work/A1-tenancy/state.json (spentUsd 13.28, state G4_acceptance, loops spec 2 / build 2), audit.jsonl (33 budget.debit, transitions, waiver), triage.json (forecast 6/10), spec.json, doc 09 cost estimate (8–15). By role: council $5.14, spec writer $5.06, builder $2.17, reviewer $0.27, twin $0.59, triage $0.05. Backlog A1.
+Say: these are real ledger and audit numbers; the PM accepted at 13:45 UTC on 2026-12-06 and the change was merged. The cost overran the intake forecast but is inside the plan's $8–15 estimate for this item and under the $15 thorough target. The interesting thing isn't the code: it's that the readiness check, the must-fail tests, the budget pause, and the re-run checks all fired on a real change. Most elapsed time was waiting for a human, which is exactly what a gate queue and the planned UI should reduce. One build loop was lost to a flaky test that hung at database startup, not to the feature's logic; the acceptance note files that as a follow-up, and proposes that the checks re-run a timed-out test and flag it flaky instead of spending a loop.
+Source: work/A1-tenancy/state.json (spentUsd 13.28, state done, loops spec 2 / build 2), gates/G4.json (accept, Alex ze PM, flaky-test note), intent-meta.json (learn disabled in K0), audit.jsonl (33 budget.debit, transitions, waiver; created 10:57:25, G4 accept 13:45:39), retro.md, decision-record.md, triage.json (forecast 6/10), spec.json, doc 09 cost estimate (8–15). By role: council $5.14, spec writer $5.06, builder $2.17, reviewer $0.27, twin $0.59, triage $0.05. Backlog A1.
 -->
 
 ---
 
 ## A new PM could introduce this in 90 days, starting with one team and low-risk work
 
-<span class="here">Act 5 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Work</b> › <b>4 Decisions</b> › 5 Release › <b>6 Visibility</b></span>
+<span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › <b>7 Visibility</b></span>
 
 | Days | Focus | Done when |
 |---|---|---|
@@ -624,7 +796,7 @@ Source: doc 09 (phases), doc 18 §4 (order: small changes before money), doc 14 
 
 ## The risks are real, and each one has a specific counter
 
-<span class="here">Act 5 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Work</b> › <b>4 Decisions</b> › <b>5 Release</b> › <b>6 Visibility</b></span>
+<span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
 
 | Risk | Counter |
 |---|---|
@@ -643,7 +815,7 @@ Source: doc 09 risks, doc 18 §5, doc 22 §2 (morning gate queue), doc 10 §3 (h
 
 ## What I'd do first: one team, one quarter, one low-risk feature, measured
 
-<span class="here">Act 5 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Work</b> › <b>4 Decisions</b> › <b>5 Release</b> › <b>6 Visibility</b></span>
+<span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
 
 - **Pick one team** and one area with low risk and frequent small changes
 - **Write the context first:** the business rules and definitions the team already argues about
@@ -662,7 +834,7 @@ Source: doc 09, doc 13 §1–§2, doc 14 §7.
 
 # What it taught me
 
-<span class="todo">PLACEHOLDER. TO FILL after the first live feature reaches Acceptance:</span> two sentences on what actually happened.
+<span class="todo">PLACEHOLDER. The first live feature is accepted; TO FILL by the author:</span> two sentences on what actually happened.
 
 <span class="small">Not written yet on purpose. No lessons are claimed before the run ends.</span>
 
@@ -685,30 +857,56 @@ Reference material for questions. Internal IDs (policy rules P1–P28, backlog i
 
 ---
 
-## Appendix A. Concept map: every concept, its layer, and where it is introduced
+## Appendix A. Concept map: company context and rules
 
 | Concept | Layer | Depends on | Slide | Doc |
 |---|---|---|---|---|
-| Company OS | 1 Context | (foundation) | 6, 20 | doc 10 |
-| Strategy, non-goals | 1 Context | Company OS | 20 | doc 10 §2 |
-| Personas | 1 Context | Company OS | 20 | doc 10 §2 |
-| Jobs to be done (job maps, desired outcomes) | 1 Context | Personas, metric definitions | 20 | doc 10 §2.1 |
-| Business rules (royalty, tenancy) | 1 Context | Company OS | 5, 13 | doc 10 §2, demo-app/legacy |
-| Policies and NFR baseline | 1 Context | Company OS | 20, 21 | doc 12 §9 |
-| Metric definitions (semantic layer) | 1 Context | Company OS | 20 | doc 17 §3 |
-| Context packs (and context broker) | 1 Context | Company OS, AI roles | 20 | doc 17 §4 |
-| Design systems, brand overlays | 1 Context | Templates, Company OS | 11, 21 | doc 06 §4.1 |
-| Org chart, gate owners | 1 Context | Company OS, gates | 24 | doc 10 §2.2 |
-| Workflow engine, state machine | 2 Rules | (foundation) | 6, 12 | doc 04 §1–§2 |
-| Policy rules | 2 Rules | Engine | 12 | doc 04 §4 |
-| Templates | 2 Rules | Engine | 12 | doc 06 |
-| Labels (money, tenancy, …) | 2 Rules | Intake | 8, 19 | doc 05 §1 |
-| Profiles | 2 Rules | Engine, labels | 19 | doc 05 |
-| Budgets, cost forecast, cost ledger | 2 Rules | Engine, profiles | 18 | doc 05 §3–§4 |
-| Kernel (hand-built core) | 2 Rules | (bootstrap) | 26, 29 | doc 18 §1 |
+| Company OS (vault, owners, review dates, confidence labels) | 1 Context | (foundation) | 6, 12 | doc 10 §1–§3 |
+| Constitution | 1 Context | Company OS | 12, 14 | doc 16 §4 |
+| Strategy, non-goals, personas | 1 Context | Company OS | 12 | doc 10 §2 |
+| Jobs to be done (job maps, desired outcomes) | 1 Context | Personas | 12, 29 | doc 10 §2.1 |
+| Business rules (royalty, tenancy, money) | 1 Context | Company OS | 5, 12 | doc 10 §2, demo-app/legacy |
+| Policies and NFR baseline | 1 Context | Company OS | 12, 27 | doc 12 §9 |
+| Org chart, gate owners | 1 Context | Company OS | 12, 30 | doc 10 §2.2 |
+| Semantic layer (metrics, entities, dimensions) | 1 Context | Company OS | 13 | doc 17 §3 |
+| Context packs (least context, deny rules, constitution first, sources) | 1 Context | Company OS, semantic layer, AI roles | 14 | doc 17 §4 |
+| Context broker and context graph (planned) | 1 Context | Context packs | 14 | doc 17 §4–§5 |
+| Design systems, brand overlays | 1 Context | Company OS | 11, 32 | doc 06 §4.1, doc 08 §1.1 |
+| Workflow engine, state machine | 2 Rules | (foundation) | 6, 15 | doc 04 §1–§2 |
+| Policy rules | 2 Rules | Engine | 15 | doc 04 §4 |
+| Templates (versioned, pinned per change) | 2 Rules | Engine | 15, 32 | doc 06 |
+| Labels (money, tenancy, …) | 2 Rules | Intake | 8, 21 | doc 05 §1 |
+| Profiles (snapshotted at Framing) | 2 Rules | Engine, labels | 21, 32 | doc 05 |
+| Model allowlist and tiers | 2 Rules | Profiles | 21, 32 | doc 05 §1 |
+| Budgets, cost ledger, pause, hard ceiling | 2 Rules | Engine, profiles | 24 | doc 05 §1–§3 |
+| Kernel (hand-built core) | 2 Rules | (bootstrap) | 33, 35 | doc 18 §1 |
 
 <!--
-Check rule: every concept has a slide number, and its slide is not later than any slide that relies on it. Continued on the next slide. Internal IDs: Company OS doc 10; semantic layer and context broker F5; design systems DESIGN.md@1, demo-app/DESIGN.md@1; kernel K0.
+Check rule: every concept has a main-slide number, and its first slide is not later than any slide that relies on it. Continued on the next three slides. Internal IDs: Company OS doc 10; semantic layer and context broker F5; design systems DESIGN.md@1, demo-app/DESIGN.md@1, overlay company-os/brands/sample-brand.design.md; kernel K0; budgets P4, P14.
+-->
+
+---
+
+## Appendix A (continued). Planning and portfolio
+
+| Concept | Layer | Depends on | Slide | Doc |
+|---|---|---|---|---|
+| Intent | 3 Plan | Company OS | 6, 22 | doc 06, templates/intent.md |
+| Intake (triage: labels, complexity, forecast) | 3 Plan | AI roles, labels | 8, 22, 24 | doc 04 §1 |
+| Inbound triggers and adapters (Slack, Jira, Linear, GitHub) | 3 Plan | Intent, intake, gates | 22, 26 | doc 22 §1, doc 03 §6 |
+| Work hierarchy (theme, initiative, feature, story, task, bug, spike) | 3 Plan | Intent, spec, work orders | 23 | doc 20 §1–§3 |
+| No orphans (traceability up to the theme) | 3 Plan | Work hierarchy | 23 | doc 20 §5, P20 |
+| Capacity allocation per theme | 3 Plan | Work hierarchy | 23 | doc 20 §4 |
+| Planning and slicing | 3 Plan | Work hierarchy, intake | 23, 24 | doc 04 §1, templates/plan.md |
+| Cost forecast | 3 Plan | Intake | 8, 24 | doc 05 §4 |
+| Sizing models, appetite | 3 Plan | Intake, profiles | 24 | doc 19 §4 |
+| Scoring models (RICE, WSJF, MoSCoW, Kano, …) | 3 Plan | Sizing, Company OS | 25 | doc 19 §1–§3 |
+| Ranking policy (hard constraints, pins) | 3 Plan | Scoring models | 25 | doc 19 §5 |
+| Operating cadence (night shift, morning queue, weekly planning) | 3 Plan | Gates, ranking | 26 | doc 22 §2 |
+| PM operating model | 3 Plan | Gates, cadence | 9, 26 | doc 11 |
+
+<!--
+Internal IDs: inbound triggers F13; work hierarchy F11 (TH-1 … TH-F themes); scoring F10 (P19, scores computed not asserted); cadence F14. Until F10 ships, the backlog uses the static order in doc 18 §4.
 -->
 
 ---
@@ -717,25 +915,23 @@ Check rule: every concept has a slide number, and its slide is not later than an
 
 | Concept | Layer | Depends on | Slide | Doc |
 |---|---|---|---|---|
-| Intent | 3 Work | Templates, Company OS | 6 | doc 06, templates/intent.md |
-| Intake (triage) | 3 Work | AI roles, labels | 8 | doc 04 §1 |
-| AI roles (seats) | 3 Work | Context packs, templates | 6, 9 | doc 03 |
-| Council (discussion) | 3 Work | AI roles, engine | 10 | doc 03 |
-| Spec (open spec format, scenarios) | 3 Work | Council, templates | 13 | doc 16 |
-| Readiness check | 3 Work | Spec, profiles | 13 | doc 14 |
-| Ask, don't guess (clarify, abstain) | 3 Work | Company OS, gates | 13 | doc 16 §3, P11 |
-| Tests first (validation contract) | 3 Work | Spec | 13 | doc 14 §1, P16 |
-| Work orders | 3 Work | Spec | 14 | doc 12 §3 |
-| Sandbox copy (worktree) | 3 Work | Engine | 14 | doc 03 |
-| Builder report (handoff), re-verified | 3 Work | Work orders, checks | 14 | doc 14 §3, P17 |
-| Checks (gate runner): tests, tenancy, protected files, secret scan, scope | 3 Work | Engine, tests first | 14 | doc 12, P6 |
-| Parity oracle, oracle blindness | 3 Work | Checks, business rules | 15 | doc 08, P9 |
-| Separate reviewer | 3 Work | AI roles | 16 | P8 |
-| Non-functional review | 3 Work | Labels, policies, AI roles | 21 | doc 12 §9, P23 |
-| Five gates | 4 Decisions | Engine | 6, 8 | doc 04 §3 |
-| UNVERIFIED scenarios | 4 Decisions | Tests first, checks | 16 | doc 14 §2, P15 |
-| Digital twins | 4 Decisions | Org chart, gate records | 24 | doc 04 §3.1, P28 |
-| Autonomy levels | 4 Decisions | Metrics, labels | 25 | doc 14 §7 |
+| AI roles (seats) | 4 Work | Context packs, templates | 6, 9 | doc 03 |
+| Council (discussion) | 4 Work | AI roles, engine | 10 | doc 03 |
+| Spec (open spec format, scenarios) | 4 Work | Council | 16 | doc 16 |
+| Readiness check | 4 Work | Spec, profiles | 16 | doc 14 |
+| Ask, don't guess (clarify, abstain) | 4 Work | Company OS, gates | 16 | doc 16 §3, P11 |
+| Tests first (validation contract) | 4 Work | Spec | 16 | doc 14 §1, P16 |
+| Work orders | 4 Work | Spec | 17 | doc 12 §3 |
+| Sandbox copy (worktree) | 4 Work | Engine | 17 | doc 03 |
+| Builder report (handoff), re-verified | 4 Work | Work orders, checks | 17 | doc 14 §3, P17 |
+| Checks: tests, tenancy, protected files, secret scan, scope | 4 Work | Engine, tests first | 17 | doc 12, P6 |
+| Parity oracle, oracle blindness | 4 Work | Checks, business rules, context packs | 18 | doc 08, P9 |
+| Separate reviewer | 4 Work | AI roles | 19 | P8 |
+| Non-functional review | 4 Work | Labels, policies, AI roles | 27 | doc 12 §9, P23 |
+| Five gates | 5 Decisions | Engine | 6, 8 | doc 04 §3 |
+| UNVERIFIED scenarios | 5 Decisions | Tests first, checks | 19 | doc 14 §2, P15 |
+| Digital twins | 5 Decisions | Org chart, gate records | 30 | doc 04 §3.1, P28 |
+| Autonomy levels | 5 Decisions | Gates, labels, audit trail | 31 | doc 14 §7 |
 
 <!--
 Internal IDs: seats are files in seats/*.md; full council is F3; clarify and validation contract tooling is F4; non-functional review is F17; twin delegation is F19; autonomy automation is F9.
@@ -747,23 +943,24 @@ Internal IDs: seats are files in seats/*.md; full council is F3; clarify and val
 
 | Concept | Layer | Depends on | Slide | Doc |
 |---|---|---|---|---|
-| Benchmark, negative controls | 5 Learning | Checks | 17 | doc 14 §9 |
-| Feature flags | 5 Release | Engine, spec | 22 | doc 12 §10.1, P25 |
-| Canary | 5 Release | Flags, NFR baseline | 22 | doc 12 §10.2, P27 |
-| Experiments | 5 Release | Flags, metric definitions | 22 | doc 12 §10.3, P26 |
-| Delivery tiers (laptop, optional local cluster) | 5 Release | (none) | 23 | doc 15 |
-| Outcome review (Outcome gate) | 5 Release | Canary, metric definitions, jobs to be done | 23 | doc 11 §3.1 |
-| Incidents | 5 Release | Canary, audit trail, org chart | 23 | doc 21 |
-| Production metrics | 5 Release | Telemetry, delivery tiers | 23 | doc 13 (O1–O5) |
-| Retro | 5 Learning | Benchmark, audit trail | 26 | doc 11 §1 |
-| Self-improving factory (build N, ship N+1) | 5 Learning | Kernel, benchmark, engine | 26 | doc 18 §2 |
-| Audit trail | 6 Visibility | Engine | 12, 27 | doc 14 §8 |
-| Telemetry, traces | 6 Visibility | Engine, AI roles | 27 | doc 14 §8 |
-| Metrics, north star | 6 Visibility | Telemetry, outcome review | 28 | doc 13 |
-| Control plane UI | 6 Visibility | Engine, design system | 27 | doc 07 |
+| Benchmark, negative controls | 6 Learning | Checks | 20 | doc 14 §9 |
+| Feature flags | 6 Release | Engine, spec | 28 | doc 12 §10.1, P25 |
+| Canary | 6 Release | Flags, NFR baseline | 28 | doc 12 §10.2, P27 |
+| Experiments | 6 Release | Flags, metric definitions | 28 | doc 12 §10.3, P26 |
+| Local delivery stack, Tier A and planned Tier B | 6 Release | Canary | 28, 29 | doc 15 |
+| Outcome review (Outcome gate) | 6 Release | Canary, semantic layer, jobs to be done | 29 | doc 11 §3.1 |
+| Incidents (severity, freeze, postmortem) | 6 Release | Canary, audit trail, org chart | 29 | doc 21 |
+| Production metrics | 6 Release | Delivery stack, audit trail | 29 | doc 13 (O1–O5) |
+| Everything pluggable (versioned, pinned per change) | 2 Rules | Templates, profiles, design systems, policy packs, scoring | 32 | doc 05, doc 06, doc 19, doc 20 |
+| Retro | 6 Learning | Benchmark, audit trail | 33 | doc 11 §1 |
+| Self-improving factory (build N, ship N+1) | 6 Learning | Kernel, benchmark, engine | 33 | doc 18 §2 |
+| Audit trail | 7 Visibility | Engine | 15, 34 | doc 14 §8 |
+| Telemetry, traces | 7 Visibility | Engine, AI roles | 34 | doc 14 §8 |
+| Metrics, north star | 7 Visibility | Telemetry, outcome review | 34 | doc 13 |
+| Control plane UI (planned: board, gate pages, dashboard) | 7 Visibility | Engine, design system | 26, 34 | doc 07 |
 
 <!--
-Internal IDs: release control is F18; incident management is F12; Tier B delivery is F8; metrics dashboard is F6; control plane board and gate pages are F1 and F2.
+Internal IDs: release control is F18; incident management is F12 (P21, P22, PM1); Tier B delivery is F8; metrics dashboard is F6; control plane board and gate pages are F1 and F2; profile and template editors are F7.
 -->
 
 ---
@@ -895,16 +1092,17 @@ Source: doc 08 §3, doc 18 §4, backlog/A0-app-shell.md.
 
 | Area | One line |
 |---|---|
-| **Scoring and prioritization** | Pluggable models (RICE, WSJF, Kano, …). AI proposes inputs with evidence; code computes the score. |
-| **Work hierarchy** | Theme → epic → feature → story → task, plus bugs. No orphans. |
-| **Inbound triggers** | Work can start from Slack, Linear, or GitHub as a draft. Nothing skips Framing. |
-| **Night shift and morning gate queue** | The factory works overnight up to the next gate; humans clear one sorted queue in the morning. |
-| **Backups and disaster recovery** | Recovery targets, a restore runbook, and monthly restore drills (with the local cluster) |
-| **Local delivery stack (Tier B)** | Optional local git server, CI, cluster, and monitoring, so deploy and recovery metrics are real |
+| **Legacy intent recovery** | For a rewrite: a recovery role reads the old system and writes down the rules it really implements, quirks included, reviewed before the discussion starts |
+| **Backups and disaster recovery** | Recovery targets, a restore runbook, and monthly restore drills (with the local delivery stack) |
+| **Live context** | Context tools for live health, recent incidents, production metrics, and dependency maps, each with an "as of" time |
+| **Curated capabilities** | A small catalog of tools each role may use, each with a negative-control test |
+| **Traceability matrix and compliance map** | Intent → requirement → scenario → work order → test → deploy, and which records an auditor could sample for SOC 2 or ISO 27001 |
+| **Trace scorers and quality diagnostics** | AI judges that score sampled traces, plus manufacturing-style yields (defects per million scenarios) |
+| **Timeouts and gate SLAs** | A slow gate is highlighted and pinged again, never auto-approved |
 
 <!--
-All design only. They ship through the factory when retro evidence asks for them.
-Source: doc 19 (F10), doc 20 (F11), doc 22 §1–§2 (F13–F16), doc 12 §9.1, doc 15 (F8). Deferred items and triggers: docs/DEFERRED.md.
+All design only. They ship through the factory when retro evidence asks for them. Scoring, work hierarchy, inbound triggers, cadence, the local delivery stack, and the Company OS, semantic, and context layers moved to the main deck (slides 12–14, 22–26, 28).
+Source: doc 12 §6 (legacy recovery), §7 (traceability), §9.1 (backup and DR), §9.2 (control map), doc 22 §3–§6 (live context F15, capability catalog F16, Six Sigma diagnostics), doc 13 §6 (trace scorers), doc 04 §5 (SLAs), doc 15 §10. Deferred items and triggers: docs/DEFERRED.md.
 -->
 
 ---
@@ -921,6 +1119,11 @@ Source: doc 19 (F10), doc 20 (F11), doc 22 §1–§2 (F13–F16), doc 12 §9.1, 
 | **Oracle blindness** | The builder can't read those answers, only learn which case failed |
 | **Profile** | A preset for cost, depth, and strictness, chosen per change |
 | **Company OS** | The company's shared written knowledge, in plain files with owners |
+| **Semantic layer** | One definition per business number, with a stable ID everyone points at |
+| **Context pack** | The few files one AI role may read at one step, with every source recorded |
+| **Appetite** | How much a problem is worth, set by the PM; the scope is cut to fit it |
+| **Theme** | A strategic goal with a share of capacity; changes trace up to one |
+| **Brand overlay** | One franchisor's colors and fonts, layered on the app's design system |
 | **Digital twin** | A prediction of one person's gate decision, shown as a suggestion |
 | **Canary** | Releasing to a few locations first and widening step by step |
 

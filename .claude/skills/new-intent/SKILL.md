@@ -21,7 +21,7 @@ You help the PM turn an idea into an intent file and run it through the K0 facto
 ```bash
 npm run factory -- new backlog/<file>.md --by "<PM name>"
 npm run factory -- submit <id> --by "<PM name>"
-npm run factory -- run <id> --dry-run      # optional, $0
+npm run factory -- run <id> --dry-run      # optional, free (canned outputs)
 npm run factory -- run <id>                # real model calls; costs money
 ```
 Before the real run, tell the PM the profile budget (`profiles/<profile>.json` `budget.maxUsd`) and the triage forecast once it exists.
