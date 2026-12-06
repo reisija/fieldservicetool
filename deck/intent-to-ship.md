@@ -1,5 +1,5 @@
 ---
-# NOTE: v2 pitch deck, Markdown only for review. deck/intent-to-ship.pptx is pending regeneration from this file; the previous version (v1) is in deck/archive/.
+# NOTE: v2 pitch deck. deck/intent-to-ship.pptx is generated from this file by deck/tools/build_v2.py (python-pptx); keep both in sync. The previous version (v1) is in deck/archive/.
 marp: true
 theme: default
 paginate: true

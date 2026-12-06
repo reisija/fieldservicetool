@@ -1,0 +1,279 @@
+"""Native-shape primitives for the v2 deck. Theme and text helpers follow helpers.py (v1)."""
+import re
+from pptx import Presentation
+from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.oxml.ns import qn
+from lxml import etree
+
+# DESIGN.md@1 tokens (light)
+PRIMARY, ACCENT, SURFACE, BORDER, HDR = '0B3D5C', '0B7A75', 'F4F6F8', 'C9D3DB', 'E8EEF3'
+TEXT, TEXT2, WHITE = '1A1A1A', '555555', 'FFFFFF'
+SUCCESS, WARNING, DANGER, UNVERIFIED = '1F7A3A', 'A15C00', 'B42318', '6B4FA0'
+TODO = '8A4B00'
+FONT, MONO = 'Arial', 'Courier New'
+
+rgb = RGBColor.from_string
+SW, SH = 13.333, 7.5
+LM, CW = 0.6, 12.133
+BOT = 7.12
+
+def new_prs():
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(SW), Inches(SH)
+    return prs
+
+# ------------------------------------------------------------- text measuring (Arial metrics, em units)
+_W = {}
+for c in 'ijl': _W[c] = .222
+for c in "ft": _W[c] = .278
+for c in ' .,:;!|/\\': _W[c] = .278
+_W["'"] = .191; _W['"'] = .355; _W['r'] = .333
+for c in '()[]-{}': _W[c] = .333
+for c in 'cksvxyz': _W[c] = .5
+for c in 'mM': _W[c] = .833
+_W['w'] = .722; _W['W'] = .944; _W['I'] = .278; _W['J'] = .5
+for c in '0123456789$#?_': _W[c] = .556
+_W['%'] = .889; _W['—'] = 1.0; _W['→'] = 1.0; _W['›'] = .333; _W['·'] = .278; _W['–'] = .556
+_W['≤'] = .55; _W['≥'] = .55; _W['×'] = .584; _W['÷'] = .584; _W['≠'] = .584; _W['@'] = 1.015
+_W['&'] = .667; _W['+'] = .584; _W['='] = .584; _W['<'] = .584; _W['>'] = .584; _W['…'] = 1.0
+
+def cwid(ch):
+    if ch in _W: return _W[ch]
+    if ch.isupper(): return .667
+    if ch.islower(): return .556
+    return .6
+
+def plain(t):
+    t = re.sub(r'</?b>|<span[^>]*>|</span>', '', t)
+    return re.sub(r'\*\*\*|\*\*|`|(?<![\w*])\*(?=\S)|(?<=\S)\*(?![\w*])', '', t)
+
+def text_w(t, size, bold=False, mono=False):
+    if mono: return len(t) * .6 * size / 72
+    w = sum(cwid(c) for c in t) * size / 72
+    return w * (1.06 if bold else 1.0) * 1.03
+
+def n_lines(text, size, width, bold=False, mono=False):
+    total = 0
+    for para in plain(text).split('\n'):
+        words = para.split(' ')
+        lines, cur = 1, 0.0
+        sp = text_w(' ', size, bold, mono)
+        for w in words:
+            ww = text_w(w, size, bold, mono)
+            if cur == 0: cur = ww
+            elif cur + sp + ww <= width: cur += sp + ww
+            else: lines += 1; cur = ww
+        total += lines
+    return total
+
+LH = 1.2  # line height factor
+
+# ------------------------------------------------------------- rich runs
+_TOK = re.compile(r'(<span class="todo">.*?</span>|<b>.*?</b>|\*\*\*.+?\*\*\*|\*\*.+?\*\*|`.+?`|(?<![\w*])\*[^*\s][^*]*?\*(?![\w*]))')
+
+def runs(p, text, size, color=TEXT, bold=False, italic=False, font=FONT):
+    text = re.sub(r'<span class="[a-z]+">(?!.*todo)', '', text) if 'todo' not in text else text
+    for tok in _TOK.split(text):
+        if not tok: continue
+        b, i, mono, col = bold, italic, False, color
+        if tok.startswith('<span class="todo">'): tok = tok[19:-7]; b = True; col = TODO
+        elif tok.startswith('<b>'): tok = tok[3:-4]; b = True
+        elif tok.startswith('***'): tok = tok[3:-3]; b = True; i = True
+        elif tok.startswith('**'): tok = tok[2:-2]; b = True
+        elif tok.startswith('`'): tok = tok[1:-1]; mono = True
+        elif tok.startswith('*') and tok.endswith('*') and len(tok) > 2: tok = tok[1:-1]; i = True
+        tok = tok.replace('</span>', '')
+        r = p.add_run(); r.text = tok
+        f = r.font; f.size = Pt(size - 1 if mono else size); f.bold = b; f.italic = i
+        f.name = MONO if mono else font; f.color.rgb = rgb(col)
+
+def _frame(tf, margin=0.0, anchor=MSO_ANCHOR.TOP):
+    tf.word_wrap = True; tf.vertical_anchor = anchor
+    tf.margin_left = tf.margin_right = Inches(margin); tf.margin_top = tf.margin_bottom = Inches(0)
+    tf.auto_size = None
+
+def bullet_ppr(p, level=0, char='•', color=ACCENT):
+    pPr = p._p.get_or_add_pPr()
+    ind = 0.3
+    pPr.set('marL', str(int(Inches(ind * (level + 1))))); pPr.set('indent', str(int(-Inches(ind))))
+    bc_ = etree.SubElement(pPr, qn('a:buClr')); c = etree.SubElement(bc_, qn('a:srgbClr')); c.set('val', color)
+    bf = etree.SubElement(pPr, qn('a:buFont')); bf.set('typeface', FONT)
+    bc = etree.SubElement(pPr, qn('a:buChar')); bc.set('char', char)
+
+def textbox(s, x, y, w, h, paras, size=18, color=TEXT, anchor=MSO_ANCHOR.TOP, after=8):
+    """paras: list of str | dict(text, bullet, size, color, bold, italic, align, after, font)"""
+    tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = tb.text_frame; _frame(tf, 0, anchor)
+    for k, pr in enumerate(paras):
+        if isinstance(pr, str): pr = {'text': pr}
+        p = tf.paragraphs[0] if k == 0 else tf.add_paragraph()
+        runs(p, pr['text'], pr.get('size', size), pr.get('color', color), pr.get('bold', False),
+             pr.get('italic', False), pr.get('font', FONT))
+        p.space_after = Pt(pr.get('after', after))
+        p.line_spacing = LH * 0.83  # pptx line spacing multiple: 1.0 ≈ 1.2 em
+        al = pr.get('align')
+        if al == 'c': p.alignment = PP_ALIGN.CENTER
+        elif al == 'r': p.alignment = PP_ALIGN.RIGHT
+        if pr.get('bullet'): bullet_ppr(p)
+    return tb
+
+def paras_h(paras, size, w, after=8):
+    h = 0
+    for pr in paras:
+        if isinstance(pr, str): pr = {'text': pr}
+        sz = pr.get('size', size)
+        ww = w - (0.3 if pr.get('bullet') else 0)
+        h += n_lines(pr['text'], sz, ww, pr.get('bold', False)) * sz * LH / 72 + pr.get('after', after) / 72
+    return h
+
+# ------------------------------------------------------------- shapes
+def rect(s, x, y, w, h, fill=SURFACE, line=BORDER, shape=MSO_SHAPE.RECTANGLE, lw=0.75):
+    r = s.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+    if fill: r.fill.solid(); r.fill.fore_color.rgb = rgb(fill)
+    else: r.fill.background()
+    if line: r.line.color.rgb = rgb(line); r.line.width = Pt(lw)
+    else: r.line.fill.background()
+    st = r._element.find(qn('p:style'))
+    if st is not None: r._element.remove(st)   # no theme shadow or theme colors
+    return r
+
+def shape_text(r, lines, size, color, bold_first=True, all_bold=False, align='c', margin=0.08, anchor=MSO_ANCHOR.MIDDLE, sizes=None):
+    tf = r.text_frame; _frame(tf, margin, anchor)
+    tf.margin_top = tf.margin_bottom = Inches(0.03)
+    for k, l in enumerate(lines):
+        p = tf.paragraphs[0] if k == 0 else tf.add_paragraph()
+        p.alignment = {'c': PP_ALIGN.CENTER, 'l': PP_ALIGN.LEFT}[align]
+        p.line_spacing = LH * 0.83
+        sz = sizes[k] if sizes else size
+        runs(p, l, sz, color, bold=all_bold or (bold_first and k == 0))
+
+def node(s, x, y, w, h, label, kind='box', size=14):
+    lines = label.split('\n')
+    if kind == 'gate':
+        r = rect(s, x, y, w, h, ACCENT, ACCENT, MSO_SHAPE.HEXAGON, 1)
+        r.adjustments[0] = 0.18
+        shape_text(r, lines, size, WHITE, all_bold=True, margin=0.04)
+    elif kind == 'danger':
+        r = rect(s, x, y, w, h, 'FBE9E7', DANGER, MSO_SHAPE.ROUNDED_RECTANGLE, 1.25)
+        r.adjustments[0] = 0.12
+        shape_text(r, lines, size, DANGER)
+    elif kind == 'dark':
+        r = rect(s, x, y, w, h, PRIMARY, PRIMARY, MSO_SHAPE.ROUNDED_RECTANGLE, 1)
+        r.adjustments[0] = 0.12
+        shape_text(r, lines, size, WHITE)
+    else:
+        r = rect(s, x, y, w, h, HDR, PRIMARY, MSO_SHAPE.ROUNDED_RECTANGLE, 1)
+        r.adjustments[0] = 0.12
+        shape_text(r, lines, size, TEXT)
+    return (x, y, w, h)
+
+def seg(s, x1, y1, x2, y2, arrow=True, color=PRIMARY, dashed=False, w=1.5):
+    c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+    c.line.color.rgb = rgb(color); c.line.width = Pt(w)
+    st = c._element.find(qn('p:style'))
+    if st is not None: c._element.remove(st)
+    ln = c.line._get_or_add_ln()
+    if dashed:
+        d = etree.SubElement(ln, qn('a:prstDash')); d.set('val', 'dash')
+    if arrow:
+        t = etree.SubElement(ln, qn('a:tailEnd')); t.set('type', 'triangle'); t.set('w', 'med'); t.set('len', 'med')
+    return c
+
+def path(s, pts, color=PRIMARY):
+    """Polyline with an arrowhead on the last segment."""
+    for k in range(len(pts) - 1):
+        seg(s, *pts[k], *pts[k + 1], arrow=(k == len(pts) - 2), color=color)
+
+def R(b): return (b[0] + b[2], b[1] + b[3] / 2)
+def L(b): return (b[0], b[1] + b[3] / 2)
+def T(b): return (b[0] + b[2] / 2, b[1])
+def B(b): return (b[0] + b[2] / 2, b[1] + b[3])
+
+def label(s, x, y, w, text, size=14, color=TEXT2, align='c', h=0.3, bold=False, italic=True):
+    textbox(s, x, y, w, h, [{'text': text, 'size': size, 'color': color, 'after': 0, 'align': align,
+                             'bold': bold, 'italic': italic}], size)
+
+# ------------------------------------------------------------- tables
+def set_border(cell):
+    tcPr = cell._tc.get_or_add_tcPr()
+    for tag in ('a:lnL', 'a:lnR', 'a:lnT', 'a:lnB'):
+        ln = etree.SubElement(tcPr, qn(tag)); ln.set('w', '9525')
+        sf = etree.SubElement(ln, qn('a:solidFill')); c = etree.SubElement(sf, qn('a:srgbClr')); c.set('val', BORDER)
+    fills = [e for e in tcPr if e.tag in (qn('a:solidFill'), qn('a:noFill'))]
+    for f in fills: tcPr.remove(f); tcPr.append(f)
+
+PAD = {'y': 0.035, 'extra': 0.04, 'x': 0.09}
+
+def table_layout(rows, total, size):
+    """Choose column widths minimising estimated height. Returns (widths, row_heights)."""
+    nc = len(rows[0])
+    def minw(ci):
+        return max(max(text_w(wd, size, ri == 0) for wd in plain(r[ci]).split(' ') or ['']) for ri, r in enumerate(rows)) + 2 * PAD['x'] + 0.02
+    mins = [minw(ci) for ci in range(nc)]
+    best = None
+    lens = [[text_w(plain(r[ci]), size, ri == 0) for ri, r in enumerate(rows)] for ci in range(nc)]
+    for p in (0.4, 0.55, 0.7, 0.85, 1.0):
+        for agg in ('max', 'mean'):
+            wts = []
+            for ci in range(nc):
+                v = max(lens[ci]) if agg == 'max' else sum(lens[ci]) / len(lens[ci])
+                wts.append(max(v, 0.01) ** p)
+            ws = [total * w / sum(wts) for w in wts]
+            # enforce minimums
+            for _ in range(5):
+                short = [ci for ci in range(nc) if ws[ci] < mins[ci]]
+                if not short: break
+                need = sum(mins[ci] - ws[ci] for ci in short)
+                free = [ci for ci in range(nc) if ci not in short]
+                fsum = sum(ws[ci] for ci in free) or 1
+                for ci in short: ws[ci] = mins[ci]
+                for ci in free: ws[ci] -= need * ws[ci] / fsum
+            hs = row_heights(rows, ws, size)
+            if best is None or sum(hs) < best[0] - 1e-6: best = (sum(hs), ws, hs)
+    # local search: shift width between columns while it lowers the total height
+    ws = list(best[1]); cur = best[0]
+    for _ in range(60):
+        improved = False
+        for a in range(nc):
+            for b in range(nc):
+                if a == b or ws[b] - 0.1 < mins[b]: continue
+                tw = list(ws); tw[a] += 0.1; tw[b] -= 0.1
+                h = sum(row_heights(rows, tw, size))
+                if h < cur - 1e-6: ws, cur, improved = tw, h, True
+        if not improved: break
+    return ws, row_heights(rows, ws, size)
+
+def row_heights(rows, ws, size):
+    hs = []
+    for ri, r in enumerate(rows):
+        n = max(n_lines(c, size, ws[ci] - 2 * PAD['x'] - 0.03, bold=(ri == 0 or c.startswith('**'))) for ci, c in enumerate(r))
+        hs.append(n * size * LH / 72 + 2 * PAD['y'] + PAD['extra'])
+    return hs
+
+def table(s, x, y, w, rows, size=14, widths=None, first_col_bold=False):
+    if widths:
+        ws = [w * k / sum(widths) for k in widths]; hs = row_heights(rows, ws, size)
+    else:
+        ws, hs = table_layout(rows, w, size)
+    gf = s.shapes.add_table(len(rows), len(ws), Inches(x), Inches(y), Inches(w), Inches(sum(hs)))
+    t = gf.table
+    tblPr = t._tbl.tblPr
+    for a in ('bandRow', 'firstRow'): tblPr.set(a, '0')
+    sid = tblPr.find(qn('a:tableStyleId'))
+    if sid is not None: sid.text = '{2D5ABB26-0587-4C30-8999-92F81FD0307C}'
+    for ci, cw_ in enumerate(ws): t.columns[ci].width = Inches(cw_)
+    for ri, r in enumerate(rows):
+        t.rows[ri].height = Inches(hs[ri])
+        for ci, txt in enumerate(r):
+            c = t.cell(ri, ci)
+            c.margin_left = c.margin_right = Inches(PAD['x']); c.margin_top = c.margin_bottom = Inches(PAD['y'])
+            c.vertical_anchor = MSO_ANCHOR.MIDDLE
+            c.fill.solid(); c.fill.fore_color.rgb = rgb(HDR if ri == 0 else WHITE)
+            p = c.text_frame.paragraphs[0]; c.text_frame.word_wrap = True
+            p.line_spacing = LH * 0.83
+            runs(p, txt, size, PRIMARY if ri == 0 else TEXT, bold=(ri == 0))
+            set_border(c)
+    return sum(hs)
