@@ -33,6 +33,7 @@ erDiagram
     FRANCHISOR ||--o{ BRAND_TEMPLATE : defines
     BRAND_TEMPLATE }o--o{ FRANCHISEE : "pushed to"
     LEAD }o--|| TERRITORY : "routed by postal code"
+    FEATURE_FLAG }o--o{ FRANCHISEE : "targets (or franchisor, portfolio)"
 
     TERRITORY {
         string contract_id "contract-linked"
@@ -40,6 +41,12 @@ erDiagram
     }
     ROYALTY_PERIOD {
         string status "open or closed"
+    }
+    FEATURE_FLAG {
+        string flag_key "registered, owner and expiry"
+        string targeting "portfolio, franchisor, franchisee"
+        int percent "hash of flag key and location id"
+        string variants "experiment arms (doc 12 §10.3)"
     }
 ```
 

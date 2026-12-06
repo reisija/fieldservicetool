@@ -28,7 +28,7 @@
 ```mermaid
 flowchart LR
   intent --> intake --> G1 --> planning["planning (optional)"] --> council --> G2 --> spec["clarify/spec"] --> G3
-  G3 --> build --> verify --> review --> G4 --> retro --> release --> learn["learn (optional)"] --> G5["G5 (optional)"] --> done
+  G3 --> build --> verify --> review --> G4 --> retro --> release["release (canary)"] --> learn["learn (always for features)"] --> G5["G5 (always for features)"] --> done
   verify -- "fail (capped loop)" --> build
   review -- "blocking (capped loop)" --> build
   build -. "budget/loop cap" .-> blocked
@@ -50,7 +50,7 @@ flowchart LR
 | **G4 Acceptance** | The human checks each scenario against its evidence. Unexercised scenarios show as UNVERIFIED. |
 | **Retro** | Proposes tuning edits to context, templates, seats, and evals, and each proposal must pass the factory benchmark. |
 | **Release** | Tier A merges to `main`. Tier B rolls out locally through CI to staging and then prod. |
-| **Learn / G5** (optional) | Checks the success metric after release. The human decides to keep, iterate, or cancel. |
+| **Release / learn / G5** | Feature changes release through a canary behind a flag. After the learn window the engine computes a post-release assessment, and the human decides to keep, iterate, roll back, or cancel. Optional for bug fixes and chores. |
 
 ## What makes it different
 
@@ -63,7 +63,8 @@ flowchart LR
 7. **Semantic and context layer.** Each business metric has one definition, and agents get context packs scoped to their seat, with freshness, provenance, and policy attached.
 8. **Autonomy ladder.** Human involvement drops per area only on evidence, demotes automatically on escaped defects, and is never relaxed for money or tenancy.
 9. **Metrics with counter-metrics.** Every core metric is computed from events and paired with a guardrail, so speed can't be bought with quality.
-10. **Full delivery path, locally.** Optional Tier B uses Forgejo, Actions CI, k3d, Argo CD, Prometheus, and Alertmanager, so DORA lead time, change failure rate, and MTTR are real numbers.
+10. **Non-functional review and release control.** Privacy, security, accessibility, performance, and resilience get the same label → seat → reviewer → deterministic check treatment as money. Every feature change ships behind a flag, releases through a canary, and is judged by a post-release assessment at G5.
+11. **Full delivery path, locally.** Optional Tier B uses Forgejo, Actions CI, k3d, Argo CD, Prometheus, and Alertmanager, so DORA lead time, change failure rate, and MTTR are real numbers.
 
 ## Configurable per intent
 
@@ -76,9 +77,10 @@ flowchart LR
 | Complexity → models | low→haiku, medium→sonnet, high→opus, critical→fable, plus per-seat overrides |
 | QoS | readiness threshold, loop caps, reviewer breadth, G2 policy |
 | Templates | `id@version` per artifact, or template sets |
-| Learning loop / delivery | retro, learn window, delivery tier A or B |
+| Learning loop / delivery | retro, learn window (on by default in `standard` and `thorough`), delivery tier A or B |
+| Release | flag required or optional, flag max age, experiments on or off |
 
-Presets are `fast`, `standard`, and `thorough`, with per-field overrides. Policy rules P1–P22 always win over profile settings ([doc 04](docs/04-workflow-state-machine.md), [doc 05](docs/05-work-profiles.md)).
+Presets are `fast`, `standard`, and `thorough`, with per-field overrides. Policy rules P1–P27 always win over profile settings ([doc 04](docs/04-workflow-state-machine.md), [doc 05](docs/05-work-profiles.md)).
 
 ## Metrics
 
@@ -119,7 +121,7 @@ Model calls go to Anthropic through headless `claude -p`. Everything else (state
 | 01 | [Context and research](docs/01-context-research.md) | ServiceMinder's challenges and the sources and patterns we borrow from |
 | 02 | [Product spec](docs/02-product-spec.md) | Problem, users, scope, functional requirements and NFRs, acceptance |
 | 03 | [Architecture and design](docs/03-architecture-design.md) | Components, design decisions, agent runner, seats, council protocol |
-| 04 | [Workflow state machine](docs/04-workflow-state-machine.md) | States, transitions, gates, policy rules P1–P22 |
+| 04 | [Workflow state machine](docs/04-workflow-state-machine.md) | States, transitions, gates, policy rules P1–P27 |
 | 05 | [Work profiles](docs/05-work-profiles.md) | Per-intent configuration, presets, degrade ladder, cost forecast |
 | 06 | [Templates](docs/06-templates.md) | Configurable, versioned intent and artifact templates |
 | 07 | [Control plane UI](docs/07-control-plane-ui.md) | Board, gate pages, editors, integrations, API |
@@ -127,7 +129,7 @@ Model calls go to Anthropic through headless `claude -p`. Everything else (state
 | 09 | [Implementation plan](docs/09-implementation-plan.md) | Phases, cost estimate, risks, submission package |
 | 10 | [Company OS](docs/10-company-os.md) | Obsidian vault in git: elements, hygiene, POC seed |
 | 11 | [PM operating model](docs/11-pm-operating-model.md) | Outcome over throughput, retro and learn, evidence requirements |
-| 12 | [Governance and traceability](docs/12-governance-traceability.md) | Work orders, policy packs, legacy intent recovery, traceability matrix |
+| 12 | [Governance and traceability](docs/12-governance-traceability.md) | Work orders, policy packs, legacy intent recovery, traceability matrix, non-functional review, release control (flags, canary, experiments) |
 | 13 | [Metrics catalog](docs/13-metrics.md) | Metric hierarchy, core metrics, reporting rules, playbook, trace scorers |
 | 14 | [Validation, handoffs, autonomy](docs/14-validation-handoffs-autonomy.md) | Validation contract, handoffs, parallelism, autonomy ladder, self-tests |
 | 15 | [Local delivery stack](docs/15-local-delivery-stack.md) | Tier B: commit → CI → staging → prod → incident → recovery |
@@ -166,7 +168,9 @@ Model calls go to Anthropic through headless `claude -p`. Everything else (state
 [bug](templates/bug.md) ·
 [incident](templates/incident.md) ·
 [postmortem](templates/postmortem.md) ·
-[runbook](templates/runbook.md)
+[runbook](templates/runbook.md) ·
+[experiment](templates/experiment.md) ·
+[outcome-review](templates/outcome-review.md)
 
 ## Sources
 

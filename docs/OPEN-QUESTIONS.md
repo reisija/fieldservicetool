@@ -41,7 +41,7 @@ Question IDs are prefixed `Q-` (for example `Q-B1`) so they don't read like back
 |---|---|---|
 | Q-D1 | Does **PGlite** support role switching and RLS policies well enough for tenant-leak tests? If not, fall back to Docker Postgres. | answered 2026-12-06: yes, with a non-superuser `app` role and `SET LOCAL ROLE app` plus `set_config('app.tenant_id', …, true)` per transaction. The default superuser bypasses RLS even when it is forced, so the app never queries as superuser. |
 | Q-D2 | Where do realistic parity fixtures come from without proprietary data? Hand-authored from public royalty rules, plus edge cases. | answered: hand-authored, public sources only |
-| Q-D3 | How do the learn stage and G5 get outcome data without real users? A synthetic traffic and event generator? | open |
+| Q-D3 | How do the learn stage and G5 get outcome data without real users? A synthetic traffic and event generator? | answered 2026-12-06 (user decision): yes. A synthetic traffic and event generator is a **POC requirement**, built in F18. It drives the Tier A canary, experiments, and the post-release assessment (doc 12 §10, doc 11 §3.1). Its output is labelled synthetic and never counted as evidence. |
 | Q-D4 | What seed data size is needed to make the seeded performance defect realistic (doc 15 §7)? | open |
 
 ## E. Self-hosting (doc 18)
@@ -87,3 +87,20 @@ Question IDs are prefixed `Q-` (for example `Q-B1`) so they don't read like back
 |---|---|---|
 | Q-H1 | Is a Linear workspace available for a real adapter demo? The posting says "if it's not in Linear, it doesn't exist." | open |
 | Q-H2 | Would ServiceMinder rather see GraphQL than REST in the demo app? (Their stack is GraphQL.) | open |
+
+## I. Non-functional review (doc 12 §9)
+
+| # | Question | Status |
+|---|---|---|
+| Q-I1 | Which privacy jurisdictions apply: GDPR, PIPEDA, CCPA/CPRA, Quebec Law 25? This needs legal confirmation. Until then the `privacy` pack treats all four as hypotheses. | open |
+| Q-I2 | What are the real RPO and RTO values per data class? `company-os/nfr-baseline.md#rpo-rto` holds hypotheses only. | open |
+| Q-I3 | Does git count as a backup for factory state (`work/`, `factory/releases/`)? Today it is one copy on one laptop. Is a bare mirror on another disk or remote enough? | open. Leaning no: git is history, not a backup. |
+| Q-I4 | Should we add an axe check in verify, which needs a headless browser? Until then accessibility relies on token lint and the ux reviewer. | deferred until the QA validator has a headless browser |
+
+## J. Release control: flags, canary, experiments (doc 12 §10)
+
+| # | Question | Status |
+|---|---|---|
+| Q-J1 | Statistical method: fixed horizon only, or also a sequential method (for example mSPRT or group sequential) that allows early stopping? | open. Fixed horizon is the default. |
+| Q-J2 | Do franchisor contracts allow experiments across their locations, and is franchisor consent needed before a location is randomized? | open |
+| Q-J3 | How many locations give meaningful power at ServiceMinder's public scale (55+ brands, 2,300+ locations, company-os/PRODUCT.md), when the unit is the location and many brands are small? | open |

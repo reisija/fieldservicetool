@@ -35,10 +35,30 @@ flowchart LR
 |---|---|---|
 | `retro` | agent | Compares the forecast with actual cost, counts loops, gate catches, and spec defects (builder questions), and **proposes tuning edits** to company-os, templates, seats, or evals. The proposals become their own small changes, under the `fast` profile with `G3` and `G4` kept. |
 | `released` | holding | The change is merged. Its events are emitted by the demo app. |
-| `learn` | agent | Reads the change's metrics after `profile.learn.windowDays`. In the POC this runs on simulated or seeded data. It compares the result against the success criteria defined in the spec. |
-| `G5_outcome` | **gate** | The human decides **keep / iterate / cancel**. Iterate creates a linked follow-up intent, and cancel creates a removal intent. |
+| `learn` | agent | After `profile.learn.windowDays`, the engine computes the **post-release assessment** (§3.1). The learn seat explains it in plain language and never changes a number. In the POC the data comes from the synthetic traffic generator (Q-D3), labelled synthetic. |
+| `G5_outcome` | **gate** | The human decides **keep / iterate / roll back / cancel**, with reasons. Iterate creates a linked follow-up intent. Roll back turns the flag off and files a removal change. Cancel creates a removal intent. |
 
-`learn` and `G5` can be configured per profile (`learn.enabled`, `learn.windowDays`). In the POC demo they run on seeded data to show the loop closing.
+**Defaults (P27).** `learn.enabled` is true in `standard` and `thorough` and optional in `fast`. G5 is mandatory for feature changes. Bug fixes and chores may skip it with a written reason. The window comes from the profile (14 days in the POC). The north star looks at 30 days (doc 13 §1), so a profile may lengthen the window but never skip it for a feature change.
+
+### 3.1 Post-release assessment (owner of the loop)
+
+`templates/outcome-review.md`. **The engine computes the numbers, the learn seat explains them, and the human decides at G5.**
+
+| Section | Content | Source |
+|---|---|---|
+| Success metric | Actual vs target for the spec's semantic metric ID | semantic layer (doc 17 §3), telemetry |
+| Guardrails | The change's counter-metrics (doc 13) and the canary analysis record | canary record (doc 12 §10.2), telemetry |
+| Adoption | Flag exposure (locations in each step) and usage events | flag registry, event taxonomy |
+| Quality since release | Escaped defects and incidents attributed to the change | `defect.escaped`, doc 21 attribution |
+| Cost | Actual vs forecast | ledger (M11, DiagMtrc5) |
+| Qualitative feedback | Quotes and notes, each labelled by source. Synthetic feedback is labelled synthetic and never counted as evidence. | inbox, interviews |
+| Experiment readout | If the intent had an experiment: the engine-computed readout (P26, `templates/experiment.md`) | doc 12 §10.3 |
+| Decision | keep / iterate / roll back / cancel, with reasons | G5 |
+
+Where the outcome goes:
+- **Scoring calibration.** Predicted impact vs the G5 outcome feeds DiagMtrc15 (doc 19 §8).
+- **Retro tuning.** A miss becomes a retro proposal against the gate, template, or context that let it through (§1).
+- **North star and O5.** A change counts toward the north star and the outcome-hit rate only after its assessment exists (P27, doc 13 §1).
 
 ## 4. Evidence requirements (part of acceptance)
 
@@ -66,4 +86,4 @@ Every OpenSpec scenario declares how it will be evidenced. G4 shows the evidence
 | **Escaped defects** (found after G4) | How trustworthy the evals are |
 | Cost per accepted change, and forecast accuracy | Budget predictability |
 | Human wait time per gate | Whether the PM is the bottleneck |
-| Success metrics hit at G5 | Whether we built the right thing |
+| Success metrics hit at G5, and assessments completed within the window (DiagMtrc26) | Whether we built the right thing, and whether we checked |

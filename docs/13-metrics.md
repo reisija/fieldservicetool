@@ -24,7 +24,7 @@ Agents optimize literally and quickly, so a single success metric gets gamed (Go
 
 ## 1. North star
 
-**Accepted changes per week, within guardrails.** An accepted change counts only if, 30 days later, it has no revert or hotfix (M9) and no escaped defect (M7b) attributed to it. Before 30 days have passed, it counts as *provisional*.
+**Accepted changes per week, within guardrails.** An accepted change counts only if, 30 days later, it has no revert or hotfix (M9) and no escaped defect (M7b) attributed to it. Before 30 days have passed, it counts as *provisional*. A feature change counts only after its post-release assessment exists (P27, doc 11 §3.1).
 
 ## 2. Core metrics
 
@@ -32,7 +32,7 @@ Agents optimize literally and quickly, so a single success metric gets gamed (Go
 |---|---|---|---|---|---|---|
 | **Autonomy** |
 | M1 | **Unplanned human touches per accepted change** | (`abstain.answered` + `gate.decided` where decision ∈ {revise, reject} + `action.manual` (rerun, resume, raise-budget) + `edit.manual`) ÷ accepted changes. Mandatory approve decisions at G1, G3, and G4 are *planned* and excluded. | gate.decided, abstain.answered, action.manual, edit.manual | touches / change | ≤ 3 | M7b escape rate |
-| M2 | **Acceptance rate** | accepted ÷ (accepted + rejected) among changes with a **final** decision. Pending and blocked changes are reported separately as counts. | gate.decided (G4, G1 reject) | % (+ pending count) | ≥ 70% | M9 rework |
+| M2 | **Acceptance rate** | accepted ÷ (accepted + rejected) among changes with a **final** decision. Pending and blocked changes are reported separately as counts. | gate.decided (G4, G1 reject) | % (+ pending count) | ≥ 70% | M9 rework, DiagMtrc25 canary rollback rate |
 | M2f | **First-pass acceptance rate** | changes accepted at G4 with zero `reject-to-build` or `reject-to-spec` ÷ changes that reached G4 | gate.decided (G4) | % | ≥ 60% | M7b |
 | M3 | **Discard ratio** | Σ lines added in build attempts that were not the final accepted attempt ÷ Σ lines added in all build attempts | build.attempt.completed (diff stats, `final` flag set at accept) | % | ≤ 40% | M2 |
 | **Flow** |
@@ -67,6 +67,12 @@ Forecast accuracy, `|actual − forecast| ÷ forecast` from doc 05 §4, is a dia
 | DiagMtrc8 | Gate latency | p50 time from `gate.opened` to `gate.decided` | M5 is high |
 | DiagMtrc9 | Policy coverage | applicable rules checked ÷ applicable rules, per pack (doc 12 §4) | Adding a pack |
 | DiagMtrc10 | Test coverage | line and branch coverage of `demo-app/`, plus scenario coverage (scenarios with passing evidence ÷ scenarios) | A coverage dip after a change |
+| DiagMtrc22 | Flag debt | flags past expiry, plus flags at 100% longer than `release.flagMaxAgeDays` (count) | Cleanup changes pile up (doc 12 §10.1) |
+| DiagMtrc23 | Experiment win rate | experiments whose primary metric beat control at the pre-registered alpha ÷ experiments read out | Judging hypothesis quality, read with O5 |
+| DiagMtrc24 | Experiments stopped early | experiments ended before their pre-registered horizon without a configured sequential method ÷ experiments started | Should be 0 (P26) |
+| DiagMtrc25 | Canary rollback rate | releases rolled back at a canary step ÷ releases | M2 rises. High acceptance with frequent canary rollbacks means G4 is too lenient. |
+| DiagMtrc26 | Outcome assessment completion | released feature changes with a post-release assessment inside their learn window ÷ released feature changes | The north star or O5 looks too good (P27) |
+| DiagMtrc27 | Release to G5 decision | p50/p90 time from `released` to `gate.decided(G5)` | Assessments lag the window |
 
 ### Six Sigma-style diagnostics DiagMtrc19–DiagMtrc21 (DPMO per scenario, first-time yield, rolled throughput yield) are defined in doc 22 §6. Scoring diagnostics DiagMtrc14–DiagMtrc18 are in doc 19 §8.
 
@@ -79,7 +85,7 @@ Forecast accuracy, `|actual − forecast| ÷ forecast` from doc 05 §4, is a dia
 | O2 | Lead time for changes (DORA) | commit → running in production, p50 |
 | O3 | MTTR | incident opened → service restored, p50 |
 | O4 | Customer-reported defects | defects reported by customers in the window, attributed to changes |
-| O5 | Outcome hit rate | changes whose success metric met its target at G5 ÷ changes evaluated |
+| O5 | Outcome hit rate | changes whose success metric met its target at G5 ÷ changes evaluated. Only changes with a post-release assessment count (P27). |
 
 ## 4. Required events (the instrumentation contract)
 
@@ -101,6 +107,7 @@ Common properties on every event: `ts`, `change_id`, `parent_id?`, `profile`, `l
 | `edit.manual` | files | git hook on the worktree (should be ~0) |
 | `budget.threshold`, `budget.degraded`, `loop.capped`, `sla.breached`, `policy.violation` | details | engine |
 | `rework.measured` | change_id, lines_reworked, lines_released, window_days | nightly git analysis job |
+| `flag.changed`, `canary.step.completed`, `assessment.completed`, `experiment.readout` | flag key and step; step, metrics, verdict; decision inputs; test, effect, p-value, horizon reached (doc 12 §10, doc 11 §3.1) | engine |
 
 `outcome = discarded` is backfilled when an attempt is superseded or a change is rejected. This makes M3 and M11w exact rather than estimated.
 

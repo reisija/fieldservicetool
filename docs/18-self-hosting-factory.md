@@ -82,18 +82,20 @@ Policy **P18 (kernel changes):**
 | 4 | **A2 Jobs and invoices** | demo-app | v2 | n/a |
 | 5 | **F3 Full council (7 seats, moderated rounds, G2 cards)** | factory | v2 | A2 retro is likely to show missing NFR coverage |
 | 6 | **F4 Clarify + validation contract + oracle blindness (P9, P16)** | factory, `factory-kernel` | v3 | Needed before the money showcase |
-| 7 | **A3 Royalty calculation with parity** | demo-app | v4 | Showcase |
-| 8 | F5 Context broker + semantic layer (doc 17) | factory | v4 | Retro data on spec defects should justify it |
-| 9 | F6 Metrics dashboard (doc 13) + trace scorers | factory | v5 | Enough changes exist to measure |
-| 10 | F7 Profiles and templates editors + forecast | factory | v6 | n/a |
-| 11 | A4–A7 | demo-app | v6+ | Stretch |
-| 12 | F8 Delivery Tier B (doc 15) | factory | v7 | Stretch |
-| 13 | F9 Autonomy ladder, retro → tuning automation | factory | v8 | Stretch |
-| 14 | F10 Pluggable scoring (doc 19) | factory | v9+ | Stretch. Replaces this static order. |
-| 15 | F11 Work hierarchy (doc 20) | factory | v9+ | Stretch |
-| 16 | F12 Incident management (doc 21) | factory | v9+ | Stretch |
+| 6a | **F17 Non-functional review: labels, packs, perf smoke, migration reversibility (doc 12 §9)** | factory | v4 | Cheap Node checks that should guard A3, which adds royalty tables and money endpoints. Deterministic checks first; the privacy and security seats can follow. |
+| 7 | **A3 Royalty calculation with parity** | demo-app | v5 | Showcase |
+| 7a | **F18 Release control: flags, canary, synthetic traffic generator (Q-D3), post-release assessment, experiments (doc 12 §10, doc 11 §3.1)** | factory | v5 | Canary and post-release assessment are the default for every feature change (P25–P27). Landing right after A3 lets A3's learn window and G5 run on it, which closes the north-star loop for the showcase. The experiment readout is the last part and may slip to stretch. |
+| 8 | F5 Context broker + semantic layer (doc 17) | factory | v6 | Retro data on spec defects should justify it |
+| 9 | F6 Metrics dashboard (doc 13) + trace scorers | factory | v7 | Enough changes exist to measure |
+| 10 | F7 Profiles and templates editors + forecast | factory | v8 | n/a |
+| 11 | A4–A7 | demo-app | v8+ | Stretch |
+| 12 | F8 Delivery Tier B (doc 15) | factory | v9 | Stretch |
+| 13 | F9 Autonomy ladder, retro → tuning automation | factory | v10 | Stretch |
+| 14 | F10 Pluggable scoring (doc 19) | factory | v11+ | Stretch. Replaces this static order. |
+| 15 | F11 Work hierarchy (doc 20) | factory | v11+ | Stretch |
+| 16 | F12 Incident management (doc 21) | factory | v11+ | Stretch |
 
-Later factory items: **F11, work hierarchy** (doc 20) and **F12, incident management** (doc 21). Both are under theme TH-F. This static order is used until **F10, pluggable scoring (doc 19)** ships. After that, the backlog is ranked by the configured models: WSJF for `factory` and RICE for `demo-app` by default, combined with the hard constraints. The order is a *proposal*. The planner may re-propose it, and G1 confirms. The rule: **a factory capability is built when the retro evidence from the previous changes asks for it.** That is how "build it when needed" becomes explicit.
+Later factory items: **F11, work hierarchy** (doc 20) and **F12, incident management** (doc 21). F13–F16 are listed in doc 22 §7. **F17** (non-functional review) and **F18** (release control) are must-ship because they guard and assess the A3 showcase. Both are under theme TH-F. This static order is used until **F10, pluggable scoring (doc 19)** ships. After that, the backlog is ranked by the configured models: WSJF for `factory` and RICE for `demo-app` by default, combined with the hard constraints. The order is a *proposal*. The planner may re-propose it, and G1 confirms. The rule: **a factory capability is built when the retro evidence from the previous changes asks for it.** That is how "build it when needed" becomes explicit.
 
 ## 5. Risks specific to self-hosting
 

@@ -11,14 +11,14 @@ _Last updated: 2026-12-06 (manual)._
 
 | Area | Status | Factory version | Evidence |
 |---|---|---|---|
-| Design documentation | **built** | n/a | 26 docs (00–22 plus status, open questions, glossary), 21 templates, 1 deck, README, AGENTS.md, DESIGN.md (51 Markdown files, ~4,650 lines) |
+| Design documentation | **built** | n/a | 26 docs (00–22 plus status, open questions, glossary), 23 templates, 1 deck, README, AGENTS.md, DESIGN.md (53 Markdown files, ~5,050 lines) |
 | K0 kernel (engine, runner, gate, CLI gates) | designed | n/a | doc 18 §1 |
 | Control plane UI | designed | n/a | doc 07, factory backlog F1–F2, F7 |
 | PM factory (council, clarify, spec, readiness) | designed | n/a | docs 03, 14, 16, backlog F3–F4 |
 | Build factory (worktree, work orders, gate, reviewers) | designed | n/a | docs 12, 14, K0 + F4 |
 | Context broker + semantic layer | designed | n/a | doc 17, F5 |
 | Metrics dashboard + trace scorers | designed | n/a | doc 13, F6 |
-| Company OS vault seed | designed | n/a | doc 10 §4 |
+| Company OS vault seed | in progress | n/a | 25 files in `company-os/` (24 drafted plus the constitution, incl. `semantic/` and `context/packs.yaml`), drafted from public site, unreviewed. doc 10 §4 |
 | Demo app seed + parity oracle | designed | n/a | doc 08 |
 | Demo app backlog A1–A7 | designed | n/a | doc 08 §3 |
 | Delivery Tier B | designed | n/a | doc 15, F8 |
@@ -42,8 +42,10 @@ _Last updated: 2026-12-06 (manual)._
 | A2 | Jobs and invoices | demo-app | designed | n/a | n/a | n/a | n/a | n/a |
 | F3 | Full council | factory | designed | n/a | n/a | n/a | n/a | n/a |
 | F4 | Clarify, validation contract, oracle blindness | factory (kernel) | designed | n/a | n/a | n/a | n/a | n/a |
+| F17 | Non-functional review (labels, packs, perf smoke, migration reversibility) | factory | designed | n/a | n/a | n/a | n/a | n/a |
 | A3 | Royalty parity | demo-app | designed | n/a | n/a | n/a | n/a | n/a |
-| F5–F12, A4–A7 | see doc 18 §4 | both | designed | n/a | n/a | n/a | n/a | n/a |
+| F18 | Release control (flags, canary, synthetic traffic, post-release assessment, experiments) | factory | designed | n/a | n/a | n/a | n/a | n/a |
+| F5–F16, A4–A7 | see doc 18 §4 (F13–F16: doc 22 §7) | both | designed | n/a | n/a | n/a | n/a | n/a |
 
 ## 3. Cost ledger
 
@@ -66,8 +68,8 @@ Each accepted change appends one row, computed from telemetry (doc 13: M11, M11w
 ### 3.3 Budget vs plan
 | Scope | Planned (doc 09) | Actual to date |
 |---|---|---|
-| Must-ship (K0 + A1–A3 + F1–F4) | about $25–50 in model spend, plus a K0 build session (estimate pending) | $0 in factory runs, with the design session not yet recorded |
-| Stretch (F5–F12, A4–A7, Tier B) | not estimated | n/a |
+| Must-ship (K0 + A1–A3 + F1–F4 + F17–F18) | about $25–50 in model spend, plus a K0 build session (estimate pending). F17 and F18 not yet estimated. | $0 in factory runs, with the design session not yet recorded |
+| Stretch (F5–F16, A4–A7, Tier B) | not estimated | n/a |
 
 ## 4. How this file stays honest
 - It is generated from the event stores after K0 (`npm run status`), and a diff check in `check:factory` fails if the file was hand-edited.

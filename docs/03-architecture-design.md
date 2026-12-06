@@ -86,12 +86,14 @@ The runner records model, input and output tokens, cost, duration, exit status, 
 | Architect | opus | CONSTRAINTS, decisions, code index | data model, interfaces, cost/ease trade-offs, migration |
 | Performance / NFR | sonnet | nfr-baseline | latency, scale, audit, observability requirements |
 | Money-correctness | sonnet | glossary, parity fixtures | rounding, tax, locked periods, reconciliation cases |
+| Privacy (label `pii`) | opus | nfr-baseline `#privacy`, `policies/privacy.md`, semantic entities | data inventory, purpose and lawful basis, retention, DSAR, consent, residency (doc 12 §9) |
+| Security (label `security`) | opus | `policies/security.md`, `owasp-api`, CONSTRAINTS | STRIDE-lite threat model, authorization, dependency and secret risks (doc 12 §9) |
 | Analytics | sonnet | event-taxonomy | events, properties, naming, success metrics |
 | Skeptic | opus | all positions | failure modes, plausible-but-wrong risks, missing scenarios |
 | Spec writer | opus | council outcome, G2 decisions | OpenSpec change |
 | Readiness verifier | sonnet | spec, rubric | score and gaps |
 | Builder | profile tier (sonnet or opus) | spec, tasks, code | code and tests in a worktree |
-| Reviewers (by risk) | sonnet | diff, spec | findings (blocking or non-blocking) |
+| Reviewers (by risk and label): code, qa, security, privacy, tenancy, money, ux, accessibility, architecture, performance, skeptic | sonnet | diff, spec, the label's policy pack | findings (blocking or non-blocking). P2 and P23 make the label's reviewer mandatory. |
 | Recovery (optional) | opus | legacy notes, legacy code and fixtures | recovered intent and business rules (doc 12 §6) |
 | Clarifier | opus (skeptic seat, clarify brief) | proposal, delta specs, glossary | ambiguities, answered with citations or raised as PM questions (doc 16 §3) |
 | Validator | opus (never the builder's model) | scenarios, API, existing tests | validation contract: acceptance checks that must fail first (doc 14 §1) |

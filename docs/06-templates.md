@@ -26,6 +26,8 @@ Changing the process ("our specs must now include a rollback plan") means editin
 | `review-finding` | reviewers | review | `templates/review-finding.md` |
 | `acceptance` | engine + human | G4 | `templates/acceptance.md` |
 | `decision-record` | PM seat | done | `templates/decision-record.md` |
+| `experiment` | engine (numbers) + analytics seat + PM | spec, G3, learn, G5 | `templates/experiment.md` (doc 12 §10.3). One entry per experiment in `company-os/analytics/experiments.md`. |
+| `outcome-review` | engine (numbers) + learn seat (explanation) + PM (decision) | learn, G5 | `templates/outcome-review.md` (doc 11 §3.1) |
 
 ## 3. Template file format
 
@@ -58,6 +60,7 @@ requiredSections: [Problem, Who is affected, Evidence, Constraints, Out of scope
 - The UI shows a diff between versions.
 - A change records the exact `id@version` it used for every artifact, which is part of the audit trail.
 - Templates are files in git, so they can also be reviewed through normal code review.
+- **Pre-K0 exception.** `intent@1` gained the labels `pii`, `security`, `ui`, and `perf` and the optional `experiment` field, and `review-finding@1` gained the reviewers `privacy` and `accessibility`, without a version bump, because no change had pinned them yet. `openspec-extensions@1` added `conditionalSections` (doc 12 §9, §10) without changing `requiredSections`.
 
 ## 5. Template sets
 A **template set** is a named bundle, such as "ServiceMinder default" or "Lightweight bugfix." Profiles reference a set, and individual entries can still be overridden. A set can later be imported from a team's existing Confluence or Notion templates through an adapter.

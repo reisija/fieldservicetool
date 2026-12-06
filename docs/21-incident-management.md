@@ -54,6 +54,7 @@ The `money` or `tenancy` label raises the severity to at least SEV2 and always r
 
 | Source | Tier | Example |
 |---|---|---|
+| Canary analysis failure (doc 12 §10.2) | A, B | A canary step breaches the error rate, the p95 budget, or a guardrail. Rollback is automatic, and the incident records `defect.escaped`. |
 | Alertmanager webhook (SLO burn, error rate, latency) | B | The p95 rollup latency SLO is breached in prod (the doc 15 §7 seeded scenario) |
 | Post-merge check on `main` (nightly, or after every merge) | A, B | Parity or a tenant-leak test fails on `main` after a merge, which means something escaped the gates |
 | Synthetic probes (QA validator flows run on a schedule against staging or prod) | A, B | Save-reload persistence fails |
@@ -80,8 +81,9 @@ Dedup: alerts with the same fingerprint (area + signal) within 30 minutes join t
 
 | Mitigation | Target | Mechanism |
 |---|---|---|
-| Roll back the app release | demo-app | Argo CD rollback (Tier B), or `git revert` + redeploy (Tier A) |
-| Disable a feature | demo-app | Feature flag per feature ID (doc 20). The factory adds a flag to every feature change by default (`design.md` "Risks and rollback"). |
+| **Turn the flag off (first choice)** | demo-app | Every feature change ships behind a registered flag (P25, doc 12 §10.1), so turning it off stops the feature without a redeploy |
+| Roll back the app release | demo-app | Argo CD or Argo Rollouts rollback (Tier B), or `git revert` + redeploy (Tier A) |
+| Restore from backup | demo-app | `RB-db-backup-restore` (doc 15 §10.2), within the RTO in `company-os/nfr-baseline.md` |
 | Lock money writes | demo-app | A per-tenant read-only mode for invoice and royalty writes (a runbook step) |
 | Roll back the factory release | factory | `factory rollback vN` (doc 18 §2). In-flight changes stay pinned. |
 | Pause the factory | factory | Stop dispatching agent calls. Gates and the UI stay up. |
@@ -139,6 +141,8 @@ Counter-metrics: I2 MTTM is read together with I6 repeat rate, so fast mitigatio
 |---|---|---|
 | **Seeded slow rollup in prod** (doc 15 §7) | demo-app, Tier B | Alert → incident → Argo rollback (MTTM) → bug with perf repro → fix → postmortem → benchmark fixture "prod-size seed data" |
 | **Parity break on `main`** (seeded) | demo-app, Tier A | Post-merge check → SEV1 (money) → freeze E-2 → revert → postmortem. Which gate missed it? A missing fixture becomes a new fixture. |
+| **Data loss in prod** (seeded: a dropped table or deleted volume) | demo-app, Tier B | Incident type `data-loss`, SEV1 if money data is affected, otherwise SEV2 → lock writes → restore from the latest backup with `RB-db-backup-restore` within RTO → measure lost data against RPO → postmortem |
+| **Canary failure** (seeded) | demo-app, A or B | A canary step fails analysis → automatic rollback or flag off → SEV3 incident with `defect.escaped` → bug → postmortem (light) |
 | **Bad factory release** (seeded) | factory | Benchmark regression after activation → SEV2 → `factory rollback v3` → postmortem → P18 tightened |
 
 All seeded incidents are labelled `seeded` in the write-up.

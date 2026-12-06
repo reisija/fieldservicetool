@@ -42,7 +42,7 @@ Terms used across the Intent-to-Ship docs. Domain terms (ServiceMinder / franchi
 | **Gate** | A state where a human decides: G1 framing, G2 trade-offs, G3 spec freeze, G4 acceptance, G5 outcome, R1 release |
 | **Mini-gate** | A small human decision on a card, such as an abstention question or a clarification |
 | **Deterministic gate / verify** | Code-run checks: tests, parity, tenancy, policy, health ratchet, secret scan. Not an LLM. |
-| **Seat** | An agent role with its own prompt, model, tools, and context needs: triage, PM, UX, architect, performance, money, analytics, skeptic, spec writer, validator, builder, reviewers, retro, learn |
+| **Seat** | An agent role with its own prompt, model, tools, and context needs: triage, PM, UX, architect, performance, money, analytics, skeptic, privacy, security, spec writer, validator, builder, reviewers, retro, learn |
 | **Council** | Multi-seat discussion of an intent: a fan-out round, then moderated rounds, with open items escalated to G2 |
 | **Council log** | The PM seat's synthesis: agreed items, open items with options, collected requirements |
 | **Decision card** | A G2 item: a question, options, who holds each option, and the human's decision |
@@ -67,8 +67,8 @@ Terms used across the Intent-to-Ship docs. Domain terms (ServiceMinder / franchi
 | **Validation contract** | Executable acceptance checks written from scenarios by the validator seat *before* the build, then protected (doc 14 §1) |
 | **Vacuous check** | An acceptance check that passes before the build, so it doesn't test the change |
 | **Work order** | A machine-readable build task: `traces_to`, acceptance criteria, dependencies, out of scope, allowed paths, size (doc 12 §3) |
-| **Policy pack** | A versioned rule set (tenancy, money, owasp-api, observability, analytics, coding standards) checked during generation |
-| **Policy rules P1–P22** | Non-overridable engine rules (doc 04 §4) |
+| **Policy pack** | A versioned rule set (tenancy, money, owasp-api, observability, analytics, coding standards, privacy, security, accessibility, performance, resilience) checked during generation |
+| **Policy rules P1–P27** | Non-overridable engine rules (doc 04 §4) |
 | **Parity oracle** | Hand-written legacy fixtures for money logic. The builder can't read them, and they report typed mismatches only (P9). |
 | **Health ratchet** | Lint, type, duplication, and complexity can't get worse than base (P13) |
 | **Traceability matrix** | Intent → requirement → scenario → work order → code → test → gate → review → decision → deploy |
@@ -120,6 +120,23 @@ Terms used across the Intent-to-Ship docs. Domain terms (ServiceMinder / franchi
 | **Pinned factory release (vN)** | The immutable factory version that processes changes. "Build with N, ship N+1." It supports one-command rollback. |
 | **Kernel-protected paths / `factory-kernel`** | Engine state machine, policies, gate runner, budget, benchmark, constitution. Changes fall under P18. |
 | **Target** | `factory` or `demo-app`: which product a change modifies |
+| **Non-functional labels (`pii`, `security`, `ui`, `perf`)** | Labels that, with `data-migration`, bring a council seat, a mandatory reviewer, a policy pack, and deterministic checks (P23, doc 12 §9). `pii`: stores or processes personal data. `security`: auth, payments, integrations, new endpoints, file handling. `ui`: user-facing UI. `perf`: performance-sensitive, added automatically when routes change. |
+| **Data classification** | A tag on every new column: `-- class: pii\|sensitive\|internal\|public`. An untagged column fails verify. |
+| **RPO / RTO** | Recovery point objective (how much data may be lost, as time) and recovery time objective (how long a restore may take). Targets are in `company-os/nfr-baseline.md`. |
+| **BCP / DRP** | Business continuity plan and disaster recovery plan. Here: the backup runbook, restore drills, and the DR incident scenario (doc 15 §10, doc 21 §11). |
+| **Restore drill** | A monthly `fast` change that restores the latest backup into a scratch namespace and records restore time and data age against RTO and RPO |
+| **Ops readiness** | The R1 checklist in Tier B: runbook, alerts, tested rollback, and a restore drill within 30 days |
+| **Control map** | The table linking SOC 2 and ISO 27001:2022 controls to factory evidence (doc 12 §9.2). Evidence support, not certification. |
+| **Feature flag** | A registered switch (key, owner, expiry) that targets portfolio, franchisor, or franchisee, plus a percentage of locations. Every feature change ships behind one (P25). |
+| **Flag debt** | Flags past their expiry, or at 100% longer than `release.flagMaxAgeDays`. Each one creates a cleanup change (DiagMtrc22). |
+| **Canary** | Releasing to a small share first and widening only after automated analysis passes. Argo Rollouts in Tier B, flag-based in Tier A (P27). |
+| **Canary analysis** | The automated check at each canary step: error rate, p95 against budget, and guardrail metrics. Its record is release evidence. |
+| **Experiment (A/B)** | An optional, pre-registered comparison of flag variants across locations, read out by the engine (P26, doc 12 §10.3) |
+| **Pre-registration** | Fixing the primary metric, guardrails, and sample size at G3, before any data is seen |
+| **MDE** | Minimum detectable effect: the smallest change the experiment is sized to detect |
+| **Randomization unit** | What gets assigned to a variant. Default the location (franchisee), never the individual user. |
+| **Post-release assessment** | The engine-computed review of a released change (success metric, guardrails, adoption, escapes, cost, feedback) that G5 decides on (doc 11 §3.1) |
+| **Learn window** | Days after release before the assessment runs (`learn.windowDays`, 14 in the POC; the north star uses 30) |
 | **Seeded defect** | A deliberately planted latent bug used to demonstrate incident handling, labelled as seeded |
 
 ## Metrics shorthand

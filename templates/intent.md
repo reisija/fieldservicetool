@@ -11,9 +11,10 @@ fields:
   - { key: successMetric, type: markdown, required: false, hint: "How we will know it worked. The council refines this." }
   - { key: constraints, type: markdown, required: false }
   - { key: outOfScope, type: markdown, required: true }
-  - { key: labels, type: enum, multi: true, options: [money, tenancy, mobile, data-migration, integration, legacy] }
+  - { key: labels, type: enum, multi: true, options: [money, tenancy, mobile, data-migration, integration, legacy, pii, security, ui, perf] }
   - { key: profile, type: profile-ref, default: standard }
   - { key: overrides, type: yaml, required: false }
+  - { key: experiment, type: yaml, required: false, hint: "Optional A/B test (doc 12 §10.3): hypothesis, primaryMetric (semantic ID, required if set), guardrails[], unit (default location), mde, alpha, power, maxDays" }
 requiredSections: [Problem, Who is affected, Evidence, Out of scope]
 ---
 # {{title}}
@@ -35,3 +36,6 @@ requiredSections: [Problem, Who is affected, Evidence, Out of scope]
 
 ## Out of scope
 {{outOfScope}}
+
+## Experiment (optional)
+{{experiment}}

@@ -9,7 +9,7 @@ const obj = (required: string[], properties: Record<string, unknown>) => ({
   type: 'object', required, additionalProperties: false, properties: { ...properties, abstain },
 });
 
-export const LABELS = ['money', 'tenancy', 'mobile', 'data-migration', 'integration', 'legacy'];
+export const LABELS = ['money', 'tenancy', 'mobile', 'data-migration', 'integration', 'legacy', 'pii', 'security', 'ui', 'perf'];
 
 export const triage = obj(['labels', 'complexity', 'summary', 'forecastUsd'], {
   labels: { type: 'array', items: { type: 'string', enum: LABELS } },
@@ -90,7 +90,7 @@ export const reviewer = obj(['findings', 'verdict'], {
 });
 
 export const SEAT_SCHEMAS: Record<string, object> = {
-  triage, pm: council, architect: council, skeptic: council, synthesis,
+  triage, pm: council, architect: council, skeptic: council, privacy: council, security: council, synthesis,
   'spec-writer': specWriter, builder, reviewer,
 };
 export { council as pm, council as architect, council as skeptic };

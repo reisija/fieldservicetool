@@ -30,7 +30,7 @@ Non-engineers (PM, design, support, franchisor-facing staff) can start work thro
 | **Morning gate queue** | Presents a **sorted queue**: incidents first, then G4 (closest to value), G3, G2, G1, then mini-gates. Each item has a one-screen summary and an estimated decision time. | Clear the queue in one sitting (M12 and DiagMtrc8 show how long it takes) |
 | **Day** | Re-runs stages unblocked by decisions. Handles inbound triggers. | Discovery, interviews, framing new intents, epic and theme work |
 | **Weekly** | Planning digest: ranked backlog deltas (doc 19), theme allocation vs actual, metric trends, retro proposals awaiting decision | **Weekly planning** (instead of quarterly). Approve or deny retro tuning proposals. Adjust allocation. |
-| **Monthly** | Factory health report (doc 13), autonomy ladder promotion proposals (doc 14 §7), benchmark growth | Review autonomy levels and policy changes |
+| **Monthly** | Factory health report (doc 13), autonomy ladder promotion proposals (doc 14 §7), benchmark growth, restore drill as a `fast` change (doc 15 §10.3) | Review autonomy levels and policy changes |
 
 Rules:
 - Night-shift spend has its own cap (`cadence.nightBudgetUsd`), and the runaway self-check (doc 21 §3) applies.

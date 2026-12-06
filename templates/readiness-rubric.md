@@ -26,5 +26,9 @@ fields:
 - **Clarifications closed**: no open clarification questions.
 - **Right-sized**: requirements and scenarios are within the size budget for the complexity tier, and no work order is L-sized.
 - **Functional/technical separation**: `specs/` contains behavior only, with no table names, libraries, or code paths.
+- **NFR targets present (P24)**: every category that the labels or `company-os/nfr-baseline.md` require has a target written as a testable scenario.
+- **Label-required sections (P23)**: Data inventory (`pii`), Threat model (`security`), UX states (`ui`), and Rollback plan (`data-migration` or any schema change) are present and not "n/a".
+- **Rollout present (P25)**: a feature change names its flag key, owner, expiry, and canary steps.
+- **Experiment pre-registered (P26)**: if the intent has an experiment, the primary metric is a semantic ID, its events exist in the event taxonomy, and the engine computed the sample size.
 
 Labels raise the bar: `money` requires criterion 6 to be at full marks, and `tenancy` requires criterion 5 to be at full marks.

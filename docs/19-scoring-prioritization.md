@@ -150,7 +150,7 @@ Order of evaluation:
 | **Semantic layer** | Reach = number of franchisees using invoicing. Cost of delay = estimated royalty leakage per week. | The value carries provenance (metric ID + query + date) |
 | **Sizing model** | Effort, ease, job size | Re-computed after G3 |
 | **Human (PM)** | Confirms or edits any input | Edits that differ from the proposal are recorded with a reason. The diff feeds calibration. |
-| **Outcome data (G5)** | Actual impact vs predicted | Feeds estimator calibration (§8) |
+| **Outcome data (G5)** | Actual impact vs predicted, from the post-release assessment (doc 11 §3.1) | Feeds estimator calibration (§8, DiagMtrc15) |
 
 Inputs flagged `hypothesis` (for example from synthetic personas) cap confidence at `low`, whatever the model.
 

@@ -75,9 +75,11 @@ Autonomy is granted **per area**, where an area is a label or a Company OS domai
 | **L0 Supervised** | All gates G1–G4 | n/a (default) |
 | **L1** | G2 is skipped on consensus | M7b escape rate = 0, M2f ≥ 60% |
 | **L2** | G1 auto-approved when triage confidence is high, plus L1 | the above, and M9 rework ≤ 10% at 30 days |
-| **L3** | G3 spec freeze is sampled at 30%, plus L2 | the above over n ≥ 10 changes. **Never available** for `money` or `tenancy` (P2). |
+| **L3** | G3 spec freeze is sampled at 30%, plus L2 | the above over n ≥ 10 changes. **Never available** for `money`, `tenancy` (P2), or the P23 labels. |
 
 - G4 acceptance is never automatic, at any level (P5).
+- **P23 labels are never eligible for autonomy relaxation**, the same as `money` and `tenancy`. No level skips the seat, reviewer, pack, or checks that `pii`, `security`, `ui`, `perf`, or `data-migration` require (doc 12 §9).
+- **Canary and post-release assessment are never relaxed** for feature changes (P27). Autonomy may automate a canary widening at L2 and above, but never the assessment or G5.
 - **Demotion is automatic:** an escaped defect or a revert in an area drops it one level.
 - Levels are stored in `company-os/autonomy.md`, which is human-edited and versioned. The engine only *proposes* promotions, in the retro.
 
@@ -108,3 +110,18 @@ This splits the single `events.jsonl` from doc 03 §7 into three stores.
 - **Signals become intents.** Besides `backlog/`, an `inbox/` folder of feedback and bug notes can be triaged into draft intents. A human still selects what to build.
 - **Non-determinism.** The same prompt does not produce the same patch. Benchmarks and A/B comparisons report distributions over several runs, never single runs.
 - **Pilot metrics** recommended by Factory are cycle time, review outcomes, and policy violations. These are already covered by M4, M2/M7a, and DiagMtrc9.
+
+## 11. Non-functional checks in verify
+
+The non-functional packs (doc 12 §9) add these deterministic checks to `verify`. Each returns a typed verdict, like the rest of the gate.
+
+| Check | Label | How | Verdict on failure |
+|---|---|---|---|
+| Data-classification tags | `pii` | Every new column in a migration carries `-- class: pii\|sensitive\|internal\|public` | `policy.violation(privacy.classification)` |
+| Dependency audit | `security` | `npm audit --omit=dev --audit-level=high` against the public registry, plus the secret scan (P6) | `policy.violation(security.audit)` |
+| Token conformance | `ui` | No hard-coded colors outside DESIGN.md tokens. An axe check waits for a headless browser (Q-I4). | `policy.violation(accessibility.tokens)` |
+| Load smoke | `perf` (auto when routes change) | A Node script with no dependencies drives each touched endpoint on a scratch database and measures p95 against the `nfr-baseline.md` budget **and** against base. More than 10% worse than base fails, like the P13 ratchet. | `policy.violation(performance.p95)` |
+| Migration reversibility | `data-migration` (auto on any schema change) | Apply up → down → up on a scratch database. Each migration ships a down file or a tested restore. | `policy.violation(resilience.reversible)` |
+| Flag registration | feature changes (P25) | New routes and UI sit behind a registered flag that has an owner and an expiry | `policy.violation(P25)` |
+
+The perf smoke runs on a laptop, so its absolute numbers are indicative. The base comparison is what makes it a fair ratchet. It does not replace the production-size check the doc 15 §7 scenario motivates.

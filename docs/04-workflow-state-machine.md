@@ -20,11 +20,16 @@
 | `retro` | agent | Done | retro seat (proposes factory-tuning changes, doc 11) |
 | `merged` → `staging` → `R1_release` | Tier B only (doc 15 §4) | Released | CI, Argo CD, human/auto release gate |
 | `released` | holding | Released | n/a. With `target: factory`, this means a new pinned release vN+1 (doc 18 §2). |
-| `learn` | agent (optional) | Released | learn seat (reads outcome metrics) |
-| `G5_outcome` | **gate** (optional) | Needs decision | human: keep / iterate / cancel |
+| `learn` | agent (default on in `standard` and `thorough`; always on for feature changes, P27) | Released | learn seat (explains the engine-computed post-release assessment, doc 11 §3) |
+| `G5_outcome` | **gate** (mandatory for feature changes, P27) | Needs decision | human: keep / iterate / roll back / cancel |
 | `done` | terminal | Done | n/a |
 | `blocked` | holding | Blocked | human |
 | `rejected` | terminal | Done (rejected) | n/a |
+
+- **Non-functional checks run in `verify`.** The packs selected by labels (doc 12 §9) add deterministic checks to `verify`: classification tags, `npm audit`, token lint, the load smoke test, and migration up → down → up. No new state.
+- **R1 ops readiness (Tier B).** Before R1 can approve, an ops-readiness checklist must pass: a runbook exists, alerts exist, rollback was tested, and a restore drill passed within the last 30 days (doc 15 §10). Any gap blocks R1, including an automated R1.
+- **Canary before `released`.** In both tiers the release runs as a canary with automated analysis (doc 12 §10.2, P27). In Tier A, `retro → released` waits for the flag-based canary verdict.
+- **Learn and G5 read the assessment.** `learn` runs after the profile's window and explains the post-release assessment (and any experiment readout) that the engine computed. G5 decides from it (doc 11 §3).
 
 ## 2. Transitions
 
@@ -120,7 +125,7 @@ stateDiagram-v2
 | review | blocking findings | build | `loops.review < cap`, otherwise blocked |
 | G4_acceptance | accept | retro | merges worktree, archives OpenSpec change, writes decision record |
 | retro | proposals written | released | each tuning proposal becomes a linked `fast` change in `draft` |
-| released | window elapsed | learn, or done | `profile.learn.enabled` |
+| released | window elapsed | learn, or done | `profile.learn.enabled`. Feature changes always go to learn (P27). Bug fixes and chores may go to done with a written reason. |
 | learn | metrics read | G5_outcome | n/a |
 | G5_outcome | keep / iterate / cancel | done | iterate and cancel create a linked follow-up intent |
 | G4_acceptance | reject | build or spec | the human picks which |
@@ -166,6 +171,11 @@ These rules are enforced by the engine. Profiles cannot relax them, and agent ou
 | P20 Hierarchy integrity | No orphans: task → story → feature → epic → theme. Bugs link to a parent and to the originating change if known. A gap blocks G3 (doc 20 §5). |
 | P21 Human-approved mitigation | Mutating actions on staging, prod, or the active factory release need incident commander approval, except pre-approved `auto: true` runbook steps (doc 21 §5) |
 | P22 Freeze | An open SEV1/SEV2 in an area, or an exhausted error budget, freezes releases there except linked fixes (doc 21 §6) |
+| P23 Non-functional labels | `pii`, `security`, `ui`, `perf`, and `data-migration` make their council seat, mandatory reviewer, policy pack, and deterministic checks mandatory (doc 12 §9). Profiles can't relax them, the same as P2 for `money` and `tenancy`. The engine adds `perf` and `data-migration` itself when work orders touch routes or migrations. |
+| P24 NFR targets required | Readiness fails when a spec lacks NFR targets, written as testable scenarios, for the categories its labels and `company-os/nfr-baseline.md` require. The label-required design.md sections (Data inventory, Threat model, UX states, Rollback plan) are blocking in the same way (doc 12 §9). |
+| P25 Flag discipline | Every feature change ships behind a registered flag with an owner and an expiry. Each prod enablement step needs approval under P21. A flag past its expiry, or at 100% longer than `release.flagMaxAgeDays`, creates a `fast` cleanup change (doc 12 §10.1). |
+| P26 Pre-registered experiments | An experiment's primary metric, guardrails, and sample size are fixed at G3. The engine computes the readout statistics, as it computes scores under P19. Agents never compute or report significance. Changing the metric after G3 requires a new pre-registration (doc 12 §10.3). |
+| P27 Release by canary, judge by outcome | Every feature change is released through a canary with automated analysis (doc 12 §10.2) and gets a post-release assessment at G5 within its learn window (doc 11 §3). Profiles may lengthen the window but can't skip either for feature changes. A change counts toward the north star and O5 only after its assessment exists. |
 
 ## 5. Timeouts and SLAs (optional)
 

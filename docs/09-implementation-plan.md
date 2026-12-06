@@ -6,7 +6,7 @@ The target is about 6–8 working days for the must-ship scope. Each phase ends 
 >
 > The phase tables below still describe *what* gets built. Doc 18 §4 governs *when* and *how*.
 >
-> Items added by later docs are scheduled there too: clarify and the validation contract (F4), the context broker and semantic layer (F5), the metrics dashboard and scorers (F6), and Tier B (F8). The constitution and benchmark seed are part of K0 and Phase 0.
+> Items added by later docs are scheduled there too: clarify and the validation contract (F4), non-functional review (F17: labels, packs, perf smoke, migration reversibility), release control (F18: flags, canary, synthetic traffic, post-release assessment, experiments), the context broker and semantic layer (F5), the metrics dashboard and scorers (F6), and Tier B (F8). The constitution and benchmark seed are part of K0 and Phase 0.
 >
 > Status and actual cost are tracked in [IMPLEMENTATION-STATUS](IMPLEMENTATION-STATUS.md).
 
@@ -58,9 +58,9 @@ The target is about 6–8 working days for the must-ship scope. Each phase ends 
 ## Phase 5: Run the backlog and package (days 6–8)
 | Task | Done when |
 |---|---|
-| Run items 1 → 2 → 3 end to end | All three are done, with no manual edits to the demo app |
+| Run items 1 → 2 → 3 end to end | All three are done, with no manual edits to the demo app. Item 3 passes the F17 checks. |
 | Capture a "caught it" story: a gate that stopped plausible-but-wrong output | Written up with links to events and artifacts |
-| Learn and G5 on seeded data for one change (stretch) | The loop closes on the board |
+| Flag-based canary, learn, and G5 for item 3 on synthetic traffic (F18) | A canary analysis record and a post-release assessment exist, and G5 is decided on the board |
 | Write-up and submission package (below) | Ready to send to the referrer |
 
 ## Phase 6 (stretch): Local delivery stack, Tier B (about 3–3.5 days)
@@ -75,7 +75,7 @@ Forgejo with an Actions runner, k3d, Argo CD, Postgres, Prometheus, and Alertman
 | Development iterations on the engine | n/a | n/a | 5–10 |
 | **Total** | | | **~25–50** |
 
-These are rough estimates. The real numbers come from the ledger and will be reported.
+These are rough estimates. They don't yet include F17 and F18 (forecast pending). The real numbers come from the ledger and will be reported.
 
 ## Risks
 | Risk | Mitigation |

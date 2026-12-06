@@ -49,7 +49,7 @@ Options for later: sync the vault with Notion or Confluence through an adapter. 
 | Constraints and NFR baseline | `CONSTRAINTS.md`, `nfr-baseline.md` | Tenancy, performance budgets, audit, mobile and offline |
 | Definition of Ready / Done | `process/dor.md`, `process/dod.md` | Feeds the readiness rubric and the acceptance template |
 | Event taxonomy and metrics catalog | `analytics/event-taxonomy.md`, `analytics/metrics.md` | One naming convention, one metric definition each |
-| Experiment log | `analytics/experiments.md` | Hypothesis, metric, result, decision |
+| Experiment log | `analytics/experiments.md` | Hypothesis, metric, result, decision (`templates/experiment.md`, doc 12 §10.3) |
 | Release notes | `releases/*.md` | Generated at `done`, edited by the PM |
 | Known failure modes of AI | `process/ai-failure-modes.md` | Lessons from retros; the skeptic reads it |
 | Eval and acceptance library | `process/evals/*.md` | Reusable acceptance checks per domain area |

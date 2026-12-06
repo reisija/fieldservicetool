@@ -27,7 +27,11 @@ The policy rules in doc 04 §4 always win over profile settings.
 | | `qos.reviewers` (`risk` \| `all` \| list) | Reviewer selection |
 | | `qos.gates.G2` (`always` \| `on-open-items` \| `skip-if-consensus`) | G1, G3, and G4 are never skippable |
 | | `qos.requireParity`, `qos.requireTenancyTests` | Forced on by labels (P2) |
-| **Learning loop** | `retro.enabled`, `learn.enabled`, `learn.windowDays` | The post-acceptance retro (factory tuning), plus the optional outcome check and G5 (doc 11) |
+| **Labels** | `labels[]` (set at triage, confirmed at G1) | `money` and `tenancy` force their reviewer, gates, and checks (P2). `pii`, `security`, `ui`, `perf`, and `data-migration` force their council seat, reviewer, policy pack, and checks (P23, doc 12 §9). A label adds its seat to `council.seats` even when the preset leaves it out, and the degrade ladder never drops it. |
+| **Release** | `release.flag` (`required` \| `optional`) | Whether a feature change must ship behind a registered flag. Required for feature changes by default (P25). |
+| | `release.flagMaxAgeDays` | Days a flag may stay at 100% before a cleanup change is created. Default 30. |
+| | `experiment.enabled` | Allows the intent's optional `experiment` block (doc 12 §10.3). Off by default. The intent turns it on. |
+| **Learning loop** | `retro.enabled`, `learn.enabled`, `learn.windowDays` | The post-acceptance retro (factory tuning), plus the post-release assessment and G5 (doc 11 §3). The window defaults to 14 days in the POC; the north star uses 30 days (doc 13 §1). For feature changes a profile may lengthen the window but can't turn learn off (P27). |
 | **Templates** | `templates.<artifact>` = `id@version` | Which template version each stage uses (doc 06) |
 | **Integrations** | `adapters[]` | Where state is mirrored. The POC uses `local-kanban`. |
 
@@ -38,13 +42,19 @@ The policy rules in doc 04 §4 always win over profile settings.
 | budget.maxUsd | 3 | 10 | 30 |
 | onThreshold | degrade | pause | pause |
 | planning.enabled | false | false | true |
-| council.seats | PM, Architect, Skeptic | + UX, Analytics | all 7 |
+| council.seats | PM, Architect, Skeptic | + UX, Analytics, Performance/NFR | all 7 standing seats |
 | council.maxRounds | 0 | 1 | 2 |
 | complexity tiers | low→haiku, else sonnet | low→haiku, med→sonnet, high→opus | med→sonnet, high→opus, critical→fable |
 | readinessThreshold | 70 | 80 | 90 |
 | loopCaps (spec/build/review) | 1/2/1 | 2/3/2 | 3/5/3 |
 | reviewers | risk | risk | all |
 | G2 | skip-if-consensus | on-open-items | always |
+| release.flag | optional | required | required |
+| release.flagMaxAgeDays | 30 | 30 | 30 |
+| experiment.enabled | false | false | false |
+| learn.enabled (window) | false (14 days) | true (14 days) | true (14 days) |
+
+In every preset, labels add the privacy and security seats (`pii`, `security`) and the performance/NFR seat (`perf`), per P23. Feature changes always get a canary and a post-release assessment, even under `fast` (P27).
 
 Example override inside an intent:
 

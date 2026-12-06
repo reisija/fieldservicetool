@@ -20,7 +20,7 @@ This is the single document that explains the whole Intent-to-Ship factory. It s
 flowchart TD
   H["Humans (PM, engineer, reviewer)<br/>kanban · gates G1–G5, R1 · mini-gates · profiles · templates · metrics · adapters"]
   CP["CONTROL PLANE (web)<br/>Board · Change detail · Gate pages · New intent · Profiles · Templates · Integrations · Factory dashboard"]
-  WE["WORKFLOW ENGINE (deterministic Node)<br/>state machine · policy rules P1–P22 · budget ledger + forecast + degrade ladder · loop caps · scheduler<br/>autonomy ladder · audit/telemetry/trace stores · adapters (local-kanban; Jira/Linear/Slack/GitHub stubs)"]
+  WE["WORKFLOW ENGINE (deterministic Node)<br/>state machine · policy rules P1–P27 · budget ledger + forecast + degrade ladder · loop caps · scheduler<br/>autonomy ladder · audit/telemetry/trace stores · adapters (local-kanban; Jira/Linear/Slack/GitHub stubs)"]
   PMF["PM FACTORY<br/>triage · recover · planner · council (7)<br/>clarify · spec writer · validator · readiness"]
   BF["BUILD FACTORY<br/>builder (git worktree, serial work orders)<br/>QA validator · reviewers (risk-routed) · retro · learn"]
   GR["GATE RUNNER (code)<br/>tests · validation contract · parity (P9)<br/>tenancy · policy packs · health ratchet (P13)<br/>scope · secret scan"]
@@ -75,7 +75,7 @@ States are in order. Optional states are marked (opt). Board columns are in doc 
 | 2 | **G1 Framing** | gate | human | triage, forecast range, profile editor | gate record | approve / revise (→ intake) / reject | P7 audit sampling |
 | 3 | `recover` (opt; `legacy` / `data-migration` labels) | sequential | recovery seat (opus) | `domain/legacy/*`, legacy code and fixtures | recovered-intent doc | reviewed at **G1-recover** before the council | C2 freshness |
 | 4 | `planning` (opt; `planning.enabled`) | sequential | planner (opus) | intent, backlog, decisions, roadmap | `plan@v` (slices, prototype) | single slice → council. Multiple slices → children in `draft`, parent `blocked(waiting-children)`. | parallelism rules (doc 14 §5) |
-| 5 | `council` round 1 | **fan-out** | PM (opus), UX (sonnet), architect (opus), performance/NFR (sonnet), money (sonnet), analytics (sonnet), skeptic (opus) | per-seat pack (C1) | `council-position@v` ×N | all positions returned | seat budgets |
+| 5 | `council` round 1 | **fan-out** | PM (opus), UX (sonnet), architect (opus), performance/NFR (sonnet), money (sonnet), analytics (sonnet), skeptic (opus), plus privacy (opus) and security (opus) by label (P23) | per-seat pack (C1) | `council-position@v` ×N | all positions returned | seat budgets |
 | 6 | `council` rounds 2–N | **group chat with manager** | seats with open objections only. PM synthesizes. | council log, open items | `council-log@v` | consensus (`open[]` empty) or round cap | `council.maxRounds`, early stop |
 | 7 | **G2 Trade-offs** | gate (skippable per profile) | human | `decision-card@v` per open item | decisions | all items resolved | P2 (mandatory for money/tenancy), P7 |
 | 8 | `spec`: draft | sequential | spec writer (opus) | council log, G2 decisions, rules, semantic IDs | OpenSpec proposal, delta specs, design, tasks, `work-order@v` | n/a | S1 semantic references |
@@ -84,14 +84,14 @@ States are in order. Optional states are marked (opt). Board columns are in doc 
 | 11 | `spec`: **readiness** | generator-verifier (LLM + rubric) | readiness verifier (sonnet) | spec, `readiness-rubric@v` | score and gaps | score ≥ `qos.readinessThreshold` **and** blocking checks pass. Fail → spec (≤ cap). | P3 caps (spec ≤ 4) |
 | 12 | **G3 Spec freeze** | gate | human (PM + engineer jointly) | delta specs, design, work orders, validation contract, events and metrics | gate record | approve / revise (→ spec) | P5 (never auto), P2 |
 | 13 | `build` | sequential, **serial work orders** | builder (sonnet → opus by tier) | work order, spec slice, code, constitution (no oracle) | code + unit tests in worktree, `handoff@v` | handoff written per work order | P9, P10, P12, allowed paths |
-| 14 | `verify` | **generator-verifier, verifier = code** | gate runner | worktree, base commit | typed verdicts | all pass → review. Fail → build (≤ cap) or blocked. | P6, P9, P10, P13, P17, policy packs |
-| 15 | `review` | **fan-out by risk** | reviewers (sonnet, ≠ author model), QA validator (opus), skeptic | diff, spec, running app | `review-finding@v`, evidence (api-trace, screenshot) | no blocking findings → G4. Blocking → build (≤ cap). | P8, P15, P2 mandatory reviewers |
+| 14 | `verify` | **generator-verifier, verifier = code** | gate runner | worktree, base commit | typed verdicts | all pass → review. Fail → build (≤ cap) or blocked. | P6, P9, P10, P13, P17, P23, P25, policy packs |
+| 15 | `review` | **fan-out by risk** | reviewers (sonnet, ≠ author model), QA validator (opus), skeptic | diff, spec, running app | `review-finding@v`, evidence (api-trace, screenshot) | no blocking findings → G4. Blocking → build (≤ cap). | P8, P15, P2 and P23 mandatory reviewers |
 | 16 | **G4 Acceptance** | gate | human | `acceptance@v`: scenarios + evidence, gate results, reviews, cost | merge, OpenSpec archive, `decision-record@v` | accept → retro. Reject → build or spec. | P5, P15, traceability gaps block |
 | 17 | `retro` | sequential | retro seat (opus) | the change's audit, telemetry, traces | `retro@v` tuning proposals → linked `fast` changes | proposals written | benchmark before adoption (doc 14 §9) |
 | 18 | Tier A: `released` | holding | n/a | n/a | n/a | window elapsed → learn, or done | n/a |
-| 18b | Tier B: `merged` → `staging` → **R1 Release** → `released` | **event-driven** (webhooks) | QA validator against staging | PR, CI, Argo CD, smoke results | deploy events | healthy prod sync = released | P2 (R1 human for money/tenancy), autonomy level |
-| 19 | `learn` (opt) | sequential | learn seat (sonnet) | success metric (semantic ID), telemetry after `learn.windowDays` | outcome report | → G5 | n/a |
-| 20 | **G5 Outcome** (opt) | gate | human | outcome vs target | keep / iterate / cancel | iterate and cancel create linked intents | n/a |
+| 18b | Tier B: `merged` → `staging` → **R1 Release** → `released` | **event-driven** (webhooks) | QA validator against staging | PR, CI, Argo CD, smoke results | deploy events | canary passes, healthy prod sync = released. R1 needs ops readiness (doc 15 §10). | P2 (R1 human for money/tenancy), P23, P27, autonomy level |
+| 19 | `learn` (default on; always for feature changes) | sequential | learn seat (sonnet) explains, engine computes | success metric (semantic ID), guardrails, canary record, telemetry after `learn.windowDays` | `outcome-review@v` (+ `experiment@v`) | → G5 | P26, P27 |
+| 20 | **G5 Outcome** (mandatory for feature changes) | gate | human | post-release assessment (doc 11 §3.1) | keep / iterate / roll back / cancel | iterate, roll back, and cancel create linked changes | P27 |
 | 21 | `done` / `rejected` | terminal | n/a | n/a | n/a | n/a | n/a |
 | any | `blocked` | holding | human | cause (budget, loop cap, error, policy) | n/a | resume / raise budget (with reason) / reject | P4, P14, P6 |
 
@@ -122,11 +122,12 @@ The prompt is assembled from: the constitution (first, which also helps prompt c
 | recovery | opus | Read, Grep, Glob | recovered-intent doc |
 | planner | opus | read-only | plan |
 | PM / UX / architect / performance / money / analytics / skeptic | opus / sonnet / opus / sonnet / sonnet / sonnet / opus | read-only + broker | positions, council log (PM) |
+| privacy / security (by label, P23) | opus / opus | read-only + broker | positions |
 | spec writer | opus | read + Write to `openspec/changes/<id>/` | OpenSpec change, work orders |
 | validator | opus (≠ builder) | read + Write to acceptance test and QA paths | validation contract |
 | readiness verifier | sonnet | read-only | score and gaps |
 | builder | sonnet → opus | Read, Edit, Write, `Bash(npm test…)` in worktree only, `acceptEdits` | code, unit tests, handoff |
-| reviewers (code, qa, security, tenancy, money, ux, architecture, performance) | sonnet (≠ author) | read-only | findings |
+| reviewers (code, qa, security, privacy, tenancy, money, ux, accessibility, architecture, performance) | sonnet (≠ author) | read-only | findings |
 | QA validator | opus | run app, headless browser, read | evidence |
 | retro / learn | opus / sonnet | read-only | proposals / outcome |
 | trace scorers | ≠ author model | read traces | pass / fail / n/a |
@@ -149,11 +150,11 @@ Routing by role (doc 14 §6): judgment seats use opus, workers use cost-efficien
 
 | Element | Rule | Source |
 |---|---|---|
-| OpenSpec change | `proposal.md` (Why, What changes, Impact, Success metric, Out of scope, **Clarifications**), delta `specs/` with WHEN/THEN scenarios and an **Evidence** line, `design.md` (Context, Decisions, Data model, API, **Integration points**, NFRs, Tenancy, Money correctness, Events, Risks and rollback, Alternatives rejected), `tasks.md` | `templates/openspec-extensions.md` |
+| OpenSpec change | `proposal.md` (Why, What changes, Impact, Success metric, Out of scope, **Clarifications**), delta `specs/` with WHEN/THEN scenarios and an **Evidence** line, `design.md` (Context, Decisions, Data model, API, **Integration points**, NFRs, Tenancy, Money correctness, Events, Risks and rollback, Alternatives rejected, plus conditional Data inventory, Threat model, UX states, NFR targets, Rollback plan, Rollout, Experiment), `tasks.md` | `templates/openspec-extensions.md` |
 | Stable IDs | intent `I-n`, requirement `R-n.m`, scenario `S-n.m.k`, work order `WO-n-kk`, decision `D-nnnn` | doc 12 §2 |
 | Clarify | Ambiguity categories: empty states, errors, permissions and tenancy, boundaries, concurrency, rounding, periods and time zones, undefined terms. Each is answered with a citation or asked to the PM. | doc 16 §3 |
 | Semantic references | Success metrics and business quantities in events must use semantic IDs (S1) | doc 17 §3 |
-| Readiness rubric | 10 weighted criteria (100 points) plus **blocking checks**: clarifications closed, right-sized, functional/technical separation. `money` and `tenancy` require full marks on criteria 6 and 5. | `templates/readiness-rubric.md` |
+| Readiness rubric | 10 weighted criteria (100 points) plus **blocking checks**: clarifications closed, right-sized, functional/technical separation. `money` and `tenancy` require full marks on criteria 6 and 5. NFR targets and label-required sections are blocking (P24). | `templates/readiness-rubric.md` |
 | Size budget | low ≤ 2 requirements / 5 scenarios, medium ≤ 5 / 15, high or critical ≤ 10 / 40. Over budget means "split or justify." | doc 16 §5 |
 | Validation contract | The validator writes acceptance tests (`demo-app/test/acceptance/<change>/`) and QA flows (`qa/<change>/`), tagged by scenario. They must fail first, are approved at G3, and are protected afterwards. A builder that disagrees must abstain. | doc 14 §1 |
 | Work orders | YAML with `traces_to`, `acceptance_criteria`, `dependencies`, `out_of_scope`, `owner`, `allowed_paths`, `protected_paths`, `policies`, `evidence`, `estimate` (S or M; L must be split), and `expected_diff_lines` | doc 12 §3, `templates/work-order.md` |
@@ -173,6 +174,7 @@ Routing by role (doc 14 §6): judgment seats use opus, workers use cost-efficien
 | parity oracle | `mismatch-rounding`, `mismatch-sign`, `missing-line`, `extra-line`, never the expected value | P9 |
 | locked scenarios | `regression` | P10 |
 | tenancy leak suite, policy packs | `policy.violation(rule)` | P2, doc 12 §4 |
+| non-functional checks: classification tags, `npm audit`, token lint, perf smoke (p95 vs budget and base), migration up → down → up, flag registration | `policy.violation(rule)` | P23, P25, doc 14 §11 |
 | health ratchet | `health-regression(lint, type, dup, complexity)` | P13 |
 | scope and size | `scope-violation`, oversize diff (> 2× expected) flagged | doc 12 §3, doc 16 §5 |
 | secret scan | `blocked` (no retry) | P6 |
@@ -213,9 +215,20 @@ Routing by role (doc 14 §6): judgment seats use opus, workers use cost-efficien
 | P20 | Hierarchy integrity: no orphans, and a gap blocks G3 (doc 20). |
 | P21 | Mutating actions on staging, prod, or the active factory release need incident commander approval, except pre-approved runbook steps (doc 21). |
 | P22 | An open SEV1/SEV2 or an exhausted error budget freezes releases in that area, except linked fixes (doc 21). |
+| P23 | `pii`, `security`, `ui`, `perf`, and `data-migration` make their seat, reviewer, pack, and checks mandatory. Profiles can't relax them (like P2). |
+| P24 | Readiness fails when a spec lacks the NFR targets and label-required sections its labels and the NFR baseline require. |
+| P25 | Every feature change ships behind a registered flag with owner and expiry. Prod enablement steps need P21 approval. |
+| P26 | Experiments are pre-registered at G3. The engine computes the readout. Agents never report significance. |
+| P27 | Every feature change is released by canary with automated analysis and assessed at G5 within its learn window. |
 
 ### Policy packs (doc 12 §4)
-`tenancy`, `money`, `owasp-api`, `observability`, `analytics`, `coding-standards`. Each is a file in `company-os/policies/<pack>.md` plus `<pack>.checks.json`. Each rule declares the stages it applies to (spec, work order, verify, review). A **violation blocks the stage.** The policy coverage view shows the rules checked per stage (DiagMtrc9).
+`tenancy`, `money`, `owasp-api`, `observability`, `analytics`, `coding-standards`, `privacy`, `security`, `accessibility`, `performance`, `resilience`. Each is a file in `company-os/policies/<pack>.md` plus `<pack>.checks.json`. Each rule declares the stages it applies to (spec, work order, verify, review). A **violation blocks the stage.** The policy coverage view shows the rules checked per stage (DiagMtrc9).
+
+### Non-functional review (doc 12 §9)
+Privacy, security, accessibility, performance, and resilience reuse the money and tenancy pattern: a label (`pii`, `security`, `ui`, `perf`, `data-migration`) brings a council seat, a mandatory reviewer, a policy pack, and deterministic checks in verify (P23). The spec must carry the matching design.md section and NFR targets (P24). Tier B adds a backup-and-restore runbook, a monthly restore drill, and an ops-readiness checklist at R1 (doc 15 §10). A control map links SOC 2 and ISO 27001:2022 controls to factory evidence. That is evidence support, not certification.
+
+### Release control (doc 12 §10)
+Feature changes ship behind a registered flag (P25) and release through a canary in both tiers: Argo Rollouts in Tier B, and a flag-based canary on synthetic traffic in Tier A (P27). Optional A/B experiments randomize by location, are pre-registered at G3, and get an engine-computed readout (P26). The post-release assessment (doc 11 §3.1) feeds G5, scoring calibration, retro, and the north star.
 
 ### Autonomy ladder (doc 14 §7)
 | Level | Human role | Promotion (n ≥ 5 accepted changes in the area) |
@@ -223,7 +236,7 @@ Routing by role (doc 14 §6): judgment seats use opus, workers use cost-efficien
 | L0 | all gates | default |
 | L1 | G2 skipped on consensus | M7b = 0, M2f ≥ 60% |
 | L2 | G1 auto when triage is confident | + M9 ≤ 10% |
-| L3 | G3 sampled at 30% (never for money or tenancy) | over n ≥ 10 |
+| L3 | G3 sampled at 30% (never for money, tenancy, or P23 labels) | over n ≥ 10 |
 
 G4 is never automatic. **Demotion is automatic** on an escape or revert. Levels live in `company-os/autonomy.md`, and the engine only proposes promotions.
 
@@ -243,18 +256,19 @@ Intent → requirement → scenario → work order → commit/files → test/evi
 | Planning | `planning.enabled`, `maxSlices`, `prototype` (throwaway, never merged) |
 | Models | `complexity` (auto / low / medium / high / critical), `models.tiers` (haiku / sonnet / opus / fable), `seatOverrides`, `fallback` |
 | QoS | `qos.tier`, `readinessThreshold`, `loopCaps`, `reviewers`, `gates.G2`, `requireParity`, `requireTenancyTests` |
-| Learning loop | `retro.enabled`, `learn.enabled`, `learn.windowDays` |
+| Learning loop | `retro.enabled`, `learn.enabled` (default on in standard and thorough), `learn.windowDays` |
+| Release | `release.flag` (required / optional), `release.flagMaxAgeDays`, `experiment.enabled` |
 | Delivery | `delivery.tier` (A / B) |
 | Templates and adapters | `templates.<artifact> = id@version`, `adapters[]` |
 
-**Presets:** `fast` ($3, PM + architect + skeptic, 0 rounds), `standard` ($10, + UX and analytics, 1 round), `thorough` ($30, all 7 seats, 2 rounds, planning on). The resolved profile is **snapshotted at G1** and clamped by the policy rules.
+**Presets:** `fast` ($3, PM + architect + skeptic, 0 rounds), `standard` ($10, + UX, analytics, and performance/NFR, 1 round, learn on), `thorough` ($30, all 7 standing seats, 2 rounds, planning on). Labels add the privacy and security seats in any preset (P23). The resolved profile is **snapshotted at G1** and clamped by the policy rules.
 
 **Degrade ladder** (doc 05 §3): drop extra rounds, then downgrade unpinned seats one tier, then keep only mandatory reviewers, then blocked. Each step is logged as `budget.degraded`.
 
 **Forecast** (doc 05 §4): Σ planned calls × expected tokens (running average per seat and stage) × price. It is shown as a range at G1 and compared with the actual cost afterwards (DiagMtrc5).
 
 ### Templates (doc 06)
-Versioned Markdown files with frontmatter (`id`, `version`, `fields`, `requiredSections`). Fields drive the UI forms and the generated JSON schemas. A missing required section fails the stage. Changes pin `id@version`. Template sets group versions. The registry: intent, triage, plan, council-position, council-log, decision-card, openspec-extensions, work-order, readiness-rubric, handoff, review-finding, acceptance, decision-record, retro (`templates/`).
+Versioned Markdown files with frontmatter (`id`, `version`, `fields`, `requiredSections`). Fields drive the UI forms and the generated JSON schemas. A missing required section fails the stage. Changes pin `id@version`. Template sets group versions. The registry: intent, triage, plan, council-position, council-log, decision-card, openspec-extensions, work-order, readiness-rubric, handoff, review-finding, acceptance, decision-record, retro, experiment, outcome-review (`templates/`).
 
 ---
 
@@ -327,9 +341,9 @@ delivery/     (Tier B) compose, k3d, argo apps, env/{staging,prod}, alerts
 | Tier | Release means | Stack | Metrics enabled |
 |---|---|---|---|
 | **A, Lite** (default) | G4 accept → merge to local `main` | Node only | M1–M12 |
-| **B, Full path** (stretch) | healthy prod sync | Forgejo + Actions runner + registry → k3d (staging, prod) via Argo CD (optional Rollouts canary) → Postgres per namespace → OTel → Prometheus + Alertmanager → engine webhooks | + O1–O4, real M6 |
+| **B, Full path** (stretch) | healthy prod sync | Forgejo + Actions runner + registry → k3d (staging, prod) via Argo CD with an Argo Rollouts canary by default → Postgres per namespace → OTel → Prometheus + Alertmanager → engine webhooks | + O1–O4, real M6 |
 
-Tier B path: PR by the factory bot, then CI (`npm run check` plus image build), then branch protection (CI green + PM approval), then merge, staging sync, smoke and QA, **R1**, prod sync, then an SLO alert opens an incident, which records `defect.escaped`, triggers a rollback, and creates a hotfix intent. MTTR is measured from alert to resolution. Cloud services aren't emulated. If they're needed, use Azurite (Azure), not LocalStack (AWS), to match ServiceMinder's stack (doc 15 §6).
+Tier B path: PR by the factory bot, then CI (`npm run check` plus image build), then branch protection (CI green + PM approval), then merge, staging sync, smoke and QA, **R1** (with ops readiness), a canary prod sync, then an SLO alert opens an incident, which records `defect.escaped`, triggers a rollback, and creates a hotfix intent. MTTR is measured from alert to resolution. Cloud services aren't emulated. If they're needed, use Azurite (Azure), not LocalStack (AWS), to match ServiceMinder's stack (doc 15 §6).
 
 **Adapters** (doc 03 §6, doc 07 §1): the `WorkAdapter` interface has `onTransition`, `onGateOpened`, and `pollGateDecisions`. `local-kanban` is active. Linear, Jira (+ Confluence), Slack, and GitHub are stubs shown in the Integrations panel. Forgejo is the local stand-in for GitHub.
 
@@ -389,7 +403,7 @@ The live list of open questions is in [OPEN-QUESTIONS](OPEN-QUESTIONS.md). The i
 2. Will the Poland hiring process keep the AI-artifact requirement (link plus two sentences)? This determines the shape of the submission (doc 09).
 3. Gate UI identity: is a free-text approver name enough for the demo, or is lightweight local authentication needed?
 4. Calibration sample size for trace scorers at POC volume (about 3 changes) is too small for stable agreement numbers, so results should be reported with their n.
-5. The learn and G5 loop runs on seeded data in Tier A. Is Tier B worth its ~3 days for real outcome and DORA data?
+5. The learn and G5 loop runs on synthetic traffic in Tier A (Q-D3). Is Tier B worth its ~3 days for real outcome and DORA data?
 6. Seat count vs cost: should `standard` include the money seat by default, given how much of the backlog touches money?
 
 ---
@@ -403,7 +417,7 @@ The live list of open questions is in [OPEN-QUESTIONS](OPEN-QUESTIONS.md). The i
 | [01 Context and research](01-context-research.md) | ServiceMinder challenges, sources, orchestration patterns |
 | [02 Product spec](02-product-spec.md) | Problem, users, scope, FR and NFR, POC success |
 | [03 Architecture and design](03-architecture-design.md) | Components, decisions DesDcsn1–DesDcsn8, runner, seats, council, adapters |
-| [04 Workflow state machine](04-workflow-state-machine.md) | States, transitions, gates, policy rules P1–P22 |
+| [04 Workflow state machine](04-workflow-state-machine.md) | States, transitions, gates, policy rules P1–P27 |
 | [05 Work profiles](05-work-profiles.md) | Configuration dimensions, presets, degrade ladder, forecast |
 | [06 Templates](06-templates.md) | Template registry, format, versioning, sets |
 | [07 Control plane UI](07-control-plane-ui.md) | Screens, gate pages, API, integrations panel |
@@ -411,7 +425,7 @@ The live list of open questions is in [OPEN-QUESTIONS](OPEN-QUESTIONS.md). The i
 | [09 Implementation plan](09-implementation-plan.md) | Phases 0–6, cost estimate, risks, submission |
 | [10 Company OS](10-company-os.md) | Vault form, elements, hygiene, seed |
 | [11 PM operating model](11-pm-operating-model.md) | Role shift, friction countermeasures, retro, learn, G5, evidence |
-| [12 Governance and traceability](12-governance-traceability.md) | Stages, living specs, work orders, policy packs, recover, traceability |
+| [12 Governance and traceability](12-governance-traceability.md) | Stages, living specs, work orders, policy packs, recover, traceability, non-functional review, release control |
 | [13 Metrics catalog](13-metrics.md) | Hierarchy, north star, core and diagnostic metrics, events, reporting, scorers |
 | [14 Validation, handoffs, autonomy](14-validation-handoffs-autonomy.md) | Validation contract, QA, handoffs, parallelism, autonomy ladder, stores, self-tests |
 | [15 Local delivery stack](15-local-delivery-stack.md) | Tier B components, path, DORA, demo scenario |
