@@ -103,22 +103,37 @@ Full definitions, formulas, events, and counter-metrics are in [doc 13](docs/13-
 
 ## Run locally
 
-The K0 kernel runs today from the CLI. The control plane and Tier B are planned, not built yet.
+The K0 kernel runs today from the CLI. The control plane and Tier B are planned, not built yet. You need Node 23.6+, git, and the `claude` CLI logged in. Model calls go to Anthropic through headless `claude -p`; everything else (state, artifacts, app) runs on your machine.
 
 ```bash
-# Built (K0): tests, CLI, demo-app gate
-npm install && npm run check:factory       # engine, seat, and benchmark tests
-npm run factory -- new|submit|run|gate|status|resume|verify-audit
+npm install && npm run check:factory       # engine, seat, twin, and benchmark tests (no model calls)
 cd demo-app && npm run check               # the demo-app gate
+```
 
+### Run a change, step by step
+
+In Claude Code you can use the `/new-intent` skill (`.claude/skills/new-intent/`), which drafts the intent with you and walks these steps. By hand:
+
+| Step | Command | What happens |
+|---|---|---|
+| 1. Write the intent | copy `backlog/A0-app-shell.md` to `backlog/<id>-<slug>.md` | Frontmatter: `template: intent@1`, `target: demo-app` or `factory`, `profile: fast\|standard\|thorough`, `labels: [...]`, optional `overrides: {"budget": {"maxUsd": 10}}` (inline JSON only). Sections required: Problem, Who is affected, Evidence, Out of scope ([template](templates/intent.md)). |
+| 2. Create | `npm run factory -- new backlog/<file>.md --by "<you>"` | Validates the intent, snapshots the profile, creates `work/<id>/` in `draft`. |
+| 3. Submit | `npm run factory -- submit <id> --by "<you>"` | `draft` → `intake`. |
+| 4. Try it for free | `npm run factory -- run <id> --dry-run` | Canned $0 seat outputs in a temp copy. Optional. |
+| 5. Run | `npm run factory -- run <id>` | Runs agent stages until the change waits at a gate, blocks, or is done. Prints the gate brief, including gate owners and twin suggestions. |
+| 6. Decide gates | `npm run factory -- gate <id> <gate> <decision> --by "<you>" [--notes "..."]` | Gates by name: `framing` (approve, revise, reject), `trade-offs` (decided, with `--choice S-1=<option>` per open item), `spec-freeze` (approve, revise), `acceptance` (accept, reject_to_build, reject_to_spec). Then `run` again. |
+| 7. If blocked | `npm run factory -- status <id>` | Budget pause: `budget <id> --max <usd> --by "<you>" --reason "..."`, then `resume <id> --by "<you>" [--notes "..."]`. Notes are passed to later seats as binding PM notes (`note <id> --by "<you>" --notes "..."` adds one any time). |
+| 8. Check | `npm run factory -- verify-audit <id>` | Verifies the hash-chained audit log. |
+
+After `acceptance accept`, the change is merged into your local main branch and its OpenSpec change is archived. Each run's cost is in `status` and in `work/<id>/audit.jsonl`. Never edit `work/` by hand: only the engine changes state.
+
+```bash
 # Planned: Tier A control plane
 npm run control-plane                      # → http://localhost:4400
 
 # Planned: Tier B, full delivery path, Docker via Colima
 make stack-up                              # Forgejo + CI runner + k3d + Argo CD + Prometheus
 ```
-
-Model calls go to Anthropic through headless `claude -p`. Everything else (state, artifacts, app, cluster) runs on your machine.
 
 ## Status
 

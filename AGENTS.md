@@ -29,6 +29,7 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, and others) worki
 | `company-os/` | The Company OS vault (doc 10), including personas, job maps (`customers/jobs/`), the org chart (`org/`, 9 of 10 people synthetic), and the semantic layer |
 | `demo-app/` | The demo app seed, gate scripts, and `legacy/` parity oracle |
 | `backlog/`, `work/` | Intent files not yet submitted, and per-change state, audit, and telemetry |
+| `.claude/skills/new-intent/` | Claude Code skill: draft an intent and walk it through the pipeline (README "Run a change") |
 
 Still planned (doc 09, doc 18 §1): `control-plane/`, `openspec/`, `factory/releases/`.
 
