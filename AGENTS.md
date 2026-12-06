@@ -102,7 +102,7 @@ Doc 18 §1 and doc 09 define K0. Q-B1, Q-B2, Q-C1, and Q-D1 are answered (OPEN-Q
 |---|---|
 | Factory tests (engine, seats, benchmark 5/5, negative controls) | `npm run check:factory` |
 | Engine and seat tests only | `npm run test:engine`, or `node --test 'seats/**/*.test.ts'` after editing seats |
-| The CLI | `npm run factory -- new\|submit\|run\|gate\|status\|resume\|verify-audit` (`run <id> --dry-run` uses canned $0 seat outputs in a temp copy) |
+| The CLI | `npm run factory -- new\|submit\|run\|gate\|status\|resume\|budget\|note\|verify-audit` (`run <id> --dry-run` uses canned $0 seat outputs in a temp copy) |
 | The demo-app gate | `cd demo-app && npm run check` |
 
 Rules:

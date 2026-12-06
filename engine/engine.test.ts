@@ -117,3 +117,14 @@ test('raiseBudget (P14): needs a human and a reason, raises the ceiling, audits 
   assert.equal(last.data.reason, 'one more spec loop');
   assert.equal(verifyAuditChain(root, 'c1').ok, true);
 });
+
+test('gates can be named: parseGate accepts IDs and names, gateLabel shows both', async () => {
+  const { parseGate, gateLabel } = await import('./types.ts');
+  assert.equal(parseGate('G3'), 'G3');
+  assert.equal(parseGate('spec-freeze'), 'G3');
+  assert.equal(parseGate('Spec freeze'), 'G3');
+  assert.equal(parseGate('trade_offs'), 'G2');
+  assert.equal(parseGate('acceptance'), 'G4');
+  assert.equal(parseGate('nope'), undefined);
+  assert.equal(gateLabel('G3'), 'G3 Spec freeze');
+});

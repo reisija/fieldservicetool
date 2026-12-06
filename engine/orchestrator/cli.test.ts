@@ -31,7 +31,7 @@ test('cli: new → submit → run refusals → dry-run → status → verify-aud
     // dry run: isolated sandbox, canned $0 outputs, real change untouched
     assert.equal(await main(['run', 'T1-tenancy', '--dry-run', '--repo', sb.repo], io), 0);
     assert.ok(out.some((l) => /T1-tenancy: G1_framing/.test(l)), out.join('\n'));
-    assert.ok(out.some((l) => /== G1 for T1-tenancy/.test(l)));
+    assert.ok(out.some((l) => /== G1 Framing for T1-tenancy/.test(l)));
     assert.equal(loadChange(sb.root, 'T1-tenancy').state, 'intake');
 
     // humans cannot move a non-gate state

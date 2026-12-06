@@ -14,6 +14,19 @@ export type State = (typeof STATES)[number];
 export const GATE_STATES = ['G1_framing', 'G2_tradeoffs', 'G3_spec_freeze', 'G4_acceptance', 'G5_outcome'] as const;
 export type GateState = (typeof GATE_STATES)[number];
 export type GateId = 'G1' | 'G2' | 'G3' | 'G4' | 'G5';
+// Human-readable gate names (doc 04 §3). The CLI accepts either the ID or the name.
+export const GATE_NAMES: Record<GateId, string> = {
+  G1: 'Framing', G2: 'Trade-offs', G3: 'Spec freeze', G4: 'Acceptance', G5: 'Outcome',
+};
+/** 'G3', 'g3', 'spec-freeze', 'Spec freeze', 'spec_freeze' -> 'G3'; undefined if unknown. */
+export function parseGate(s: string): GateId | undefined {
+  const k = s.trim().toLowerCase().replace(/[\s_-]+/g, '');
+  for (const [id, name] of Object.entries(GATE_NAMES) as [GateId, string][]) {
+    if (k === id.toLowerCase() || k === name.toLowerCase().replace(/[\s_-]+/g, '')) return id;
+  }
+  return undefined;
+}
+export const gateLabel = (g: GateId) => `${g} ${GATE_NAMES[g]}`;
 
 export const AGENT_STATES = ['intake', 'planning', 'council', 'spec', 'build', 'review', 'retro', 'learn'] as const;
 

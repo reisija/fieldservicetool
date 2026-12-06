@@ -3,7 +3,7 @@
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { GATE_STATES } from './types.ts';
+import { GATE_STATES, gateLabel, parseGate } from './types.ts';
 import type { GateDecision, GateId } from './types.ts';
 import { raiseBudget, transition } from './engine.ts';
 import { appendTelemetry, loadChange, readJson, verifyAuditChain, workDir } from './store/store.ts';
@@ -18,7 +18,7 @@ const USAGE = `factory <command>
   submit <id> --by <name>                 draft -> intake
   run <id> [--dry-run [--keep]] [--repo <path>]
                                           advance through agent stages until a gate, blocked, or done
-  gate <id> <G1|G2|G3|G4> <decision> --by <name> [--notes "..."] [--choice item=option ...]
+  gate <id> <G1..G4 or name: framing, trade-offs, spec-freeze, acceptance> <decision> --by <name> [--notes "..."] [--choice item=option ...]
         decisions: approve revise reject accept reject_to_build reject_to_spec decided
   status [id]                             table of changes
   resume <id> --by <name> [--notes "..."] blocked -> previous state (notes go to the next seats as PM notes)
@@ -61,7 +61,7 @@ function readArt(root: string, id: string, name: string): any {
 /** What the human must look at first, per gate (doc 04 §3). */
 export function gateBrief(root: string, id: string, gate: GateId): string {
   const c = loadChange(root, id);
-  const lines: string[] = [`== ${gate} for ${id}: ${c.title} (${c.state}) ==`];
+  const lines: string[] = [`== ${gateLabel(gate)} for ${id}: ${c.title} (${c.state}) ==`];
   if (gate === 'G1') {
     const t = readArt(root, id, 'triage');
     lines.push(`triage: ${t?.summary ?? '(none)'}`, `labels: ${c.labels.join(', ') || '(none)'} · complexity: ${c.complexity ?? '?'} · profile: ${c.profile.id}`,
@@ -164,8 +164,10 @@ export async function main(argv: string[], io: { log: (s: string) => void; cwd?:
       }
     }
     case 'gate': {
-      const [gate, decision] = rest;
-      if (!id || !gate || !decision) throw new Error('usage: gate <id> <G1|G2|G3|G4> <decision> --by <name>');
+      const [gateArg, decision] = rest;
+      if (!id || !gateArg || !decision) throw new Error('usage: gate <id> <G1..G4 | framing|trade-offs|spec-freeze|acceptance> <decision> --by <name>');
+      const gate = parseGate(gateArg);
+      if (!gate) throw new Error(`unknown gate '${gateArg}' (use G1..G5 or framing, trade-offs, spec-freeze, acceptance, outcome)`);
       const by = needBy(a);
       io.log(gateBrief(root, id, gate as GateId));
       const d: GateDecision = {
@@ -177,7 +179,7 @@ export async function main(argv: string[], io: { log: (s: string) => void; cwd?:
       const r = await decideGate(root, repo, id, d, deps);
       if (!r.ok) { io.log(`refused: ${r.violations.map((v) => `${v.rule}: ${v.message}`).join('; ')}`); return 1; }
       const c = loadChange(root, id);
-      io.log(`${id}: ${gate} ${decision} by ${by} -> ${c.state}${c.blockedReason ? ` [${c.blockedReason}]` : ''}`);
+      io.log(`${id}: ${gateLabel(gate)} ${decision} by ${by} -> ${c.state}${c.blockedReason ? ` [${c.blockedReason}]` : ''}`);
       if (latestGate(root, id, gate)) io.log(`recorded in work/${id}/gates/`);
       return 0;
     }

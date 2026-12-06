@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { GATE_STATES } from '../types.ts';
-import type { Actor, ChangeState, Executor, GateDecision, GateRunResult, ModelAlias, SeatResult, State, TransitionEvent } from '../types.ts';
+import { GATE_STATES, gateLabel } from '../types.ts';
+import type { Actor, ChangeState, GateId, Executor, GateDecision, GateRunResult, ModelAlias, SeatResult, State, TransitionEvent } from '../types.ts';
 import { debitCall, recordGate, transition } from '../engine.ts';
 import type { EngineResult } from '../engine.ts';
 import type { EngineContext } from '../state-machine/transitions.ts';
@@ -619,7 +619,7 @@ export async function advance(root: string, repo: string, id: string, deps: Orch
     if (after === before && before !== 'spec' && before !== 'build') break;   // spec→spec is a legal loop
   }
   const c = loadChange(root, id);
-  const waiting = (GATE_STATES as readonly string[]).includes(c.state) ? ` (waiting for ${c.state.slice(0, 2)})` : '';
+  const waiting = (GATE_STATES as readonly string[]).includes(c.state) ? ` (waiting for ${gateLabel(c.state.slice(0, 2) as GateId)})` : '';
   const summary = `${id}: ${c.state}${c.blockedReason ? ` [${c.blockedReason}]` : ''}${waiting} · loops s${c.loops.spec}/b${c.loops.build}/r${c.loops.review} · $${c.budget.spentUsd.toFixed(4)}/${c.budget.hardCeilingUsd}`;
   return { state: c.state, blockedReason: c.blockedReason, steps, summary };
 }
