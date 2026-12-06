@@ -34,9 +34,15 @@ export function parseIntent(text: string): ParsedIntent {
   return { meta, title, sections, body };
 }
 
-function parseOverrides(v: unknown): DeepPartial<Profile> {
+// The frontmatter parser keeps JSON-style quotes on inline-map keys ("budget"); strip them.
+function unquoteKeys(v: unknown): unknown {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k.replace(/^(['"])(.*)\1$/, '$2'), unquoteKeys(x)]));
+}
+
+export function parseOverrides(v: unknown): DeepPartial<Profile> {
   if (!v) return {};
-  if (typeof v === 'object') return v as DeepPartial<Profile>;
+  if (typeof v === 'object') return unquoteKeys(v) as DeepPartial<Profile>;
   try { return JSON.parse(String(v)); } catch { throw new Error(`intent overrides must be an inline map or JSON, got: ${String(v)}`); }
 }
 

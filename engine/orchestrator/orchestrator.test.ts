@@ -266,3 +266,10 @@ test('models: modelFor and reviewerModel', () => {
   const solo = { models: { ...p.models, allowlist: ['sonnet'] } } as unknown as Profile;
   assert.equal(reviewerModel(solo, 'sonnet'), 'sonnet', 'single-model allowlist: P8 rests on seat lineage');
 });
+
+test('intent overrides: JSON-style and bare inline-map keys both resolve', async () => {
+  const { parseOverrides } = await import('./intent.ts');
+  assert.deepEqual(parseOverrides({ '"budget"': { '"maxUsd"': 10 } }), { budget: { maxUsd: 10 } });
+  assert.deepEqual(parseOverrides({ budget: { maxUsd: 10 } }), { budget: { maxUsd: 10 } });
+  assert.deepEqual(parseOverrides('{"budget":{"maxUsd":10}}'), { budget: { maxUsd: 10 } });
+});
