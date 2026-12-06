@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
+// The node_modules that actually holds PGlite. In a git worktree it can sit above the repo root, not at app/../node_modules.
+const pglite = fileURLToPath(import.meta.resolve('@electric-sql/pglite'));
+const nodeModules = pglite.slice(0, pglite.lastIndexOf(`${sep}node_modules${sep}`) + `${sep}node_modules`.length);
 
 /** Copy of demo-app in os.tmpdir(), with node_modules linked so PGlite resolves. */
 function sandbox(): string {
@@ -15,7 +18,7 @@ function sandbox(): string {
   for (const d of ['src', 'scripts', 'migrations']) cpSync(join(app, d), join(dir, d), { recursive: true });
   cpSync(join(app, 'package.json'), join(dir, 'package.json'));
   mkdirSync(join(dir, 'test'));
-  symlinkSync(join(app, '..', 'node_modules'), join(base, 'node_modules'), 'dir');
+  symlinkSync(nodeModules, join(base, 'node_modules'), 'dir');
   return dir;
 }
 const run = (dir: string) => spawnSync(process.execPath, ['scripts/check.ts'], { cwd: dir, encoding: 'utf8' });

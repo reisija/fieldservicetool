@@ -3,6 +3,7 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { migrate, openDb } from './db.ts';
 import type { Db } from './db.ts';
+import { registerTenancyRoutes } from './tenancy/routes.ts';
 
 export interface Ctx {
   db: Db;
@@ -36,6 +37,11 @@ route('GET', '/health', async ({ db }) => {
   await db.query('select 1');
   return { body: { status: 'ok', db: 'ok' } };
 });
+registerTenancyRoutes(route);
+
+export function listRoutes(): readonly string[] {
+  return [...routes.keys()];
+}
 
 export function createServer({ db }: { db: Db }): Server {
   return httpServer(async (req, res) => {
@@ -54,7 +60,8 @@ export function createServer({ db }: { db: Db }): Server {
       const out = await handler({ db, req, res, tenantId, body });
       sendJson(res, out.status ?? 200, out.body);
     } catch (e) {
-      sendJson(res, 500, { error: 'internal', message: e instanceof Error ? e.message : 'unknown' });
+      console.error(e);
+      sendJson(res, 500, { error: 'internal' });
     }
   });
 }
