@@ -1,0 +1,63 @@
+# 06. Templates: configurable intent and artifact documents
+
+## 1. Principle
+Every document a human writes or an agent produces is rendered from a **template**. Templates are versioned Markdown files with frontmatter, and they can be edited in the control plane. A profile, or a single intent, selects which version each stage uses. Agents receive the template as their output contract, together with the JSON schema derived from it.
+
+Changing the process ("our specs must now include a rollback plan") means editing a template, not code.
+
+## 2. Template registry
+
+| Template id | Filled by | Stage | Default file |
+|---|---|---|---|
+| `intent` | PM (human) | draft | `templates/intent.md` |
+| `triage` | triage seat | intake | `templates/triage.md` |
+| `plan` | planner seat | planning | `templates/plan.md` |
+| `council-position` | each seat | council | `templates/council-position.md` |
+| `council-log` | PM seat | council | `templates/council-log.md` |
+| `decision-card` | engine | G2 | `templates/decision-card.md` |
+| `openspec-proposal`, `openspec-design`, `openspec-tasks` | spec writer | spec | extend the OpenSpec defaults; see `templates/openspec-extensions.md` |
+| `work-order` | spec writer | spec → build | `templates/work-order.md` (YAML, doc 12 §3) |
+| `readiness-rubric` | verifier | spec | `templates/readiness-rubric.md` |
+| `retro` | retro seat | retro | `templates/retro.md` |
+| `handoff` | builder, validators | build, review | `templates/handoff.md` (doc 14 §3) |
+| `theme`, `epic`, `bug` | PM (+ planner for epic features) | portfolio, draft, planning | `templates/theme.md`, `epic.md`, `bug.md` (doc 20) |
+| `incident`, `postmortem`, `runbook` | engine + investigator + incident commander | incident lifecycle | `templates/incident.md`, `postmortem.md`, `runbook.md` (doc 21) |
+| `scoring-card` | estimator seat + PM + engine | intake, G1, spec, G5 | `templates/scoring-card.md` (doc 19) |
+| `review-finding` | reviewers | review | `templates/review-finding.md` |
+| `acceptance` | engine + human | G4 | `templates/acceptance.md` |
+| `decision-record` | PM seat | done | `templates/decision-record.md` |
+
+## 3. Template file format
+
+```markdown
+---
+id: intent
+version: 2
+description: Raw intent submitted by the PM
+appliesTo: [draft]
+fields:                       # drives the UI form and validation
+  - { key: title, type: string, required: true }
+  - { key: problem, type: markdown, required: true }
+  - { key: who, type: enum, options: [franchisor, franchisee, office-staff, technician], multi: true }
+  - { key: evidence, type: markdown, required: false }
+  - { key: profile, type: profile-ref, default: standard }
+requiredSections: [Problem, Who is affected, Evidence, Constraints, Out of scope]
+---
+# {{title}}
+## Problem
+{{problem}}
+...
+```
+
+- `fields` generate the intent form in the UI and are validated before `submit`.
+- `requiredSections` are checked by the engine on any agent-produced artifact. A missing section fails the stage, and the stage retries within its loop cap.
+- The JSON schema for each seat's structured output is generated from `fields` together with a small per-seat schema in `seats/<seat>.schema.json`.
+
+## 4. Versioning and editing
+- Each edit in the UI saves a new version (`intent@3`). Old versions stay available for changes that pinned them.
+- The UI shows a diff between versions.
+- A change records the exact `id@version` it used for every artifact, which is part of the audit trail.
+- Templates are files in git, so they can also be reviewed through normal code review.
+
+## 5. Template sets
+A **template set** is a named bundle, such as "ServiceMinder default" or "Lightweight bugfix." Profiles reference a set, and individual entries can still be overridden. A set can later be imported from a team's existing Confluence or Notion templates through an adapter.

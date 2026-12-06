@@ -1,0 +1,172 @@
+# 04. Workflow state machine
+
+## 1. States
+
+| State | Kind | Board column | Owner |
+|---|---|---|---|
+| `draft` | human | Inbox | PM |
+| `intake` | agent | Intake | triage seat |
+| `G1_framing` | **gate** | Needs decision | human |
+| `recover` | agent (optional; labels `legacy` or `data-migration`) | Planning | recovery seat (doc 12 §6), reviewed at G1-recover |
+| `planning` | agent (optional) | Planning | planner seat |
+| `council` | agent | Discussion | council seats |
+| `G2_tradeoffs` | **gate** (skippable) | Needs decision | human |
+| `spec` | agent loop with sub-steps **draft → clarify → design + work orders → validation contract → readiness** | Spec | spec writer, clarifier (skeptic brief, doc 16 §3), validator seat (doc 14 §1), readiness verifier |
+| `G3_spec_freeze` | **gate** | Needs decision | human (approves spec, design, work orders, validation contract) |
+| `build` | agent | Build | builder (one work order at a time) |
+| `verify` | deterministic | Build | gate runner (code) |
+| `review` | agent fan-out | Review | reviewers + **QA validator** (user paths, doc 14 §2) |
+| `G4_acceptance` | **gate** | Needs decision | human |
+| `retro` | agent | Done | retro seat (proposes factory-tuning changes, doc 11) |
+| `merged` → `staging` → `R1_release` | Tier B only (doc 15 §4) | Released | CI, Argo CD, human/auto release gate |
+| `released` | holding | Released | n/a. With `target: factory`, this means a new pinned release vN+1 (doc 18 §2). |
+| `learn` | agent (optional) | Released | learn seat (reads outcome metrics) |
+| `G5_outcome` | **gate** (optional) | Needs decision | human: keep / iterate / cancel |
+| `done` | terminal | Done | n/a |
+| `blocked` | holding | Blocked | human |
+| `rejected` | terminal | Done (rejected) | n/a |
+
+## 2. Transitions
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft
+    draft --> intake : submit
+    intake --> G1_framing : triage done
+    G1_framing --> rejected : reject
+    G1_framing --> intake : revise
+    G1_framing --> recover : approve, if labels legacy or data-migration
+    G1_framing --> planning : approve, if planning enabled
+    G1_framing --> council : approve
+    state "G1-recover" as G1_recover
+    recover --> G1_recover
+    G1_recover --> planning : approve, if planning enabled
+    G1_recover --> council : approve
+    state "child drafts" as children
+    planning --> children : split
+    planning --> council : single slice
+    council --> G2_tradeoffs : open items or round cap
+    council --> spec : consensus, G2 skippable
+    G2_tradeoffs --> spec : decided
+
+    state spec {
+        state "draft" as spec_draft
+        state "clarify (Q&A mini-gates)" as clarify
+        state "design + work orders" as design_wo
+        state "validation contract (must fail first)" as contract
+        [*] --> spec_draft
+        spec_draft --> clarify
+        clarify --> design_wo
+        design_wo --> contract
+        contract --> readiness
+        readiness --> spec_draft : fail ≤N, back to the failing sub-step
+    }
+
+    spec --> G3_spec_freeze : readiness pass
+    G3_spec_freeze --> build : approve
+    G3_spec_freeze --> spec : revise
+    state "build (WO by WO)" as build
+    state "review (+QA validator)" as review
+    build --> verify
+    verify --> review : pass
+    verify --> build : fail ≤N
+    review --> G4_acceptance : pass
+    review --> build : blocking ≤N
+    G4_acceptance --> retro : accept
+    G4_acceptance --> build : reject to build
+    G4_acceptance --> spec : reject to spec
+
+    retro --> released : Tier A
+    retro --> merged : Tier B
+    merged --> staging
+    staging --> R1_release
+    R1_release --> released
+    released --> learn : learn enabled
+    released --> done : learn disabled
+    learn --> G5_outcome
+    G5_outcome --> done
+    done --> [*]
+    rejected --> [*]
+
+    state "any agent state" as anyAgent
+    state "mini-gate" as mini_gate
+    anyAgent --> blocked : budget, loop cap, or error
+    anyAgent --> mini_gate : decision-needed
+    blocked --> anyAgent : resume or raise budget (previous state)
+    mini_gate --> anyAgent : answered (previous state)
+    blocked --> rejected : reject
+```
+
+| From | Event | To | Guard |
+|---|---|---|---|
+| draft | submit | intake | intent passes template validation |
+| intake | triage done | G1_framing | always |
+| G1_framing | approve | planning or council | `profile.planning.enabled` → planning |
+| G1_framing | revise | intake | notes required |
+| G1_framing | reject | rejected | n/a |
+| planning | split | children in `draft`; parent → `blocked(waiting-children)` | planner returned more than one slice and the human confirmed at G1-split |
+| planning | single slice | council | n/a |
+| council | consensus | spec | `open[]` is empty and policy allows skipping G2 |
+| council | open items or round cap | G2_tradeoffs | n/a |
+| G2_tradeoffs | decided | spec | every open item resolved |
+| spec | readiness pass | G3_spec_freeze | score ≥ `profile.qos.readinessThreshold` |
+| spec | readiness fail | spec | `loops.spec < cap`, otherwise blocked |
+| G3_spec_freeze | approve | build | n/a |
+| G3_spec_freeze | revise | spec | n/a |
+| build | builder done | verify | n/a |
+| verify | all checks pass | review | n/a |
+| verify | fail | build | `loops.build < cap`, otherwise blocked |
+| review | no blocking findings | G4_acceptance | n/a |
+| review | blocking findings | build | `loops.review < cap`, otherwise blocked |
+| G4_acceptance | accept | retro | merges worktree, archives OpenSpec change, writes decision record |
+| retro | proposals written | released | each tuning proposal becomes a linked `fast` change in `draft` |
+| released | window elapsed | learn, or done | `profile.learn.enabled` |
+| learn | metrics read | G5_outcome | n/a |
+| G5_outcome | keep / iterate / cancel | done | iterate and cancel create a linked follow-up intent |
+| G4_acceptance | reject | build or spec | the human picks which |
+| * (agent) | budget threshold | blocked or degraded | per `profile.budget.onThreshold` |
+| blocked | resume | previous state | the cause has been addressed |
+
+## 3. Gates
+
+| Gate | The human sees | Decides |
+|---|---|---|
+| **G1 Framing** | Triage result, problem statement, labels, **cost forecast**, selected profile | approve / revise / reject. Can adjust the profile here. |
+| **G2 Trade-offs** | One card per open item: options, which seat holds each, and the arguments | pick an option per item, or write a custom decision |
+| **G3 Spec freeze** | OpenSpec proposal, delta specs, design, tasks, readiness score, events and metrics | approve / revise (with notes) |
+| **G4 Acceptance** | Scenario checklist, gate results, review findings, diff summary, cost actual vs forecast | accept / reject → build or spec |
+
+Every decision is written to `gates/G<n>.json` and to the event log, together with the approver name and timestamp.
+
+## 4. Policy rules (non-overridable)
+
+These rules are enforced by the engine. Profiles cannot relax them, and agent output cannot change them.
+
+| Rule | Effect |
+|---|---|
+| P1 Agents never transition state | Stage handlers return artifacts. Only the engine applies transitions. |
+| P2 `money` or `tenancy` label | G2, G3, and G4 are mandatory. The money-correctness reviewer (for `money`) and the tenancy reviewer (for `tenancy`) are mandatory. The parity and tenant-leak gates are mandatory. |
+| P3 Loop caps | The values come from the profile, but have hard maximums: spec ≤ 4, build ≤ 5, review ≤ 3. |
+| P4 Budget hard ceiling | `profile.budget.maxUsd × 1.25`, beyond which the change always goes to `blocked` |
+| P5 G3 and G4 can never be auto-approved | Even in the `fast` profile |
+| P6 Secret scan failure | Always `blocked`. No retry. |
+| P7 Random audit | 20% of changes that would skip G2 are forced through it |
+| P8 Segregation of duties | A reviewer or verifier must not use the same model *and* seat lineage as the author of the artifact it checks. The builder is never its own reviewer. If routing would violate this, the reviewer moves up or down one tier. |
+| P9 Oracle blindness | The builder can't read `demo-app/legacy/` (the parity oracle) and can't edit protected tests. On failure, the parity gate reports *which* fixture failed and a typed verdict (`mismatch-rounding`, `mismatch-sign`, `missing-line`, `extra-line`), never the expected value. Corrections have to come from the spec and domain rules, not from copying the answer. |
+| P10 Lock what passed | Scenarios that passed the gate in an earlier loop are locked. A later loop that breaks them fails immediately with `regression`. Tests linked to locked scenarios become protected paths for the rest of the change. |
+| P11 Abstain, don't guess | Every agent schema includes `abstain: {reason, question}`. An abstention becomes a question to the PM (a mini-gate shown on the card) and is counted as a spec defect. It does not count as a failed loop. |
+| P12 Attempt history | Each retry gets the history of prior attempts and their verdicts, and is told not to repeat a failed approach. A repeated identical diff is detected (by hash) and goes to `blocked`. |
+| P13 Code-health ratchet | The verify stage compares lint warnings, type errors, duplication %, and max cyclomatic complexity against the base commit. Any regression fails with `health-regression`, and the builder must leave code health equal or better. |
+| P14 Budget exhaustion is a signal | When a work order exhausts its iteration or USD budget, the change goes to `blocked`, with reason `budget-exhausted` and a prompt to **simplify the spec or code**. "Raise budget" is still possible but needs a written reason, and it is counted in M1. |
+| P15 Unexercised = unverified | At G4, a scenario without executed evidence from the final build shows as UNVERIFIED and blocks acceptance unless the PM waives it with a reason (doc 14 §2) |
+| P16 Validation contract first | Acceptance checks are written by the validator seat from scenarios, must fail before the build (not `vacuous`), are approved at G3, and are protected after that (doc 14 §1) |
+| P17 Handoffs are re-verified | The engine re-runs every check a handoff claims. A mismatch is a defect (doc 14 §3). |
+| P18 Kernel changes | Paths under the factory kernel (doc 18 §3) require: the `thorough` profile, mandatory G2/G3/G4, the benchmark plus negative controls, a second G4 approval, permanent autonomy L0, and no editing of `bench/` and policy code in the same change. The factory runs from a pinned release, never from the worktree it modifies. |
+| P19 Scores are computed | Agents only propose scoring inputs, with evidence. A human confirms them, and the engine computes the score from the versioned model formula (doc 19). Hard constraints (dependencies, policy labels, WIP) always override scores. |
+| P20 Hierarchy integrity | No orphans: task → story → feature → epic → theme. Bugs link to a parent and to the originating change if known. A gap blocks G3 (doc 20 §5). |
+| P21 Human-approved mitigation | Mutating actions on staging, prod, or the active factory release need incident commander approval, except pre-approved `auto: true` runbook steps (doc 21 §5) |
+| P22 Freeze | An open SEV1/SEV2 in an area, or an exhausted error budget, freezes releases there except linked fixes (doc 21 §6) |
+
+## 5. Timeouts and SLAs (optional)
+
+Each state may have `slaMinutes` in the profile. When a state exceeds its SLA, the engine emits `sla.breached` and the card is highlighted. The engine never auto-transitions on an SLA breach.

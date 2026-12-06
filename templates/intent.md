@@ -1,0 +1,37 @@
+---
+id: intent
+version: 1
+description: Raw intent submitted by the PM. The start of every change.
+appliesTo: [draft]
+fields:
+  - { key: title, type: string, required: true }
+  - { key: problem, type: markdown, required: true, hint: "The problem, not the feature. What breaks or costs money today?" }
+  - { key: who, type: enum, multi: true, required: true, options: [franchisor, franchisee-owner, office-staff, technician, end-customer] }
+  - { key: evidence, type: markdown, required: true, hint: "Interviews, tickets, data, legacy behavior. Link sources." }
+  - { key: successMetric, type: markdown, required: false, hint: "How we will know it worked. The council refines this." }
+  - { key: constraints, type: markdown, required: false }
+  - { key: outOfScope, type: markdown, required: true }
+  - { key: labels, type: enum, multi: true, options: [money, tenancy, mobile, data-migration, integration, legacy] }
+  - { key: profile, type: profile-ref, default: standard }
+  - { key: overrides, type: yaml, required: false }
+requiredSections: [Problem, Who is affected, Evidence, Out of scope]
+---
+# {{title}}
+
+## Problem
+{{problem}}
+
+## Who is affected
+{{who}}
+
+## Evidence
+{{evidence}}
+
+## Success metric (draft)
+{{successMetric}}
+
+## Constraints
+{{constraints}}
+
+## Out of scope
+{{outOfScope}}

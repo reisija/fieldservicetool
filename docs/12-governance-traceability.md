@@ -1,0 +1,92 @@
+# 12. Governance, work orders, and traceability
+
+This doc adapts the Opsera "software factory model": a governed engineering workflow instead of a collection of separate coding sessions, built to stop **architecture drift**, the gap between designed intent and shipped code.
+
+## 1. Five stages mapped onto our workflow
+
+| Opsera stage | Our states | Artifact handed forward |
+|---|---|---|
+| **Define** | draft → intake → G1 → planning | Intent, triage, plan |
+| **Design** | council → G2 → spec → G3 | OpenSpec change (proposal, design, delta specs) = **living specification** |
+| **Build** | build → verify → review | Work orders executed in a worktree |
+| **Govern** | runs *during* every stage, not after | Policy check results per stage |
+| **Deliver** | G4 → retro → released → learn → G5 | Merge, archived spec, decision record, outcome |
+
+## 2. Living specifications
+- OpenSpec `specs/` is the current truth, and `changes/` holds the proposed deltas. On archive, deltas merge into the current specs, so the spec stays in step with the code.
+- Every artifact carries stable IDs: intent `I-12`, requirement `R-12.3`, scenario `S-12.3.1`, decision `D-0007`, work order `WO-12-04`.
+- Specs, work orders, and decisions link to each other by ID, which makes a linked graph that Obsidian can show (doc 10).
+
+## 3. Work orders (replacing free-form `tasks.md` items)
+
+Each task in `tasks.md` gets a machine-readable work order in `openspec/changes/<id>/work-orders/WO-*.yaml` (see the `work-order` template). This gives the builder "a contract instead of a vague ticket."
+
+```yaml
+id: WO-3-02
+title: Compute royalty lines per period
+traces_to: [R-3.1, R-3.2, D-0004]
+acceptance_criteria: [S-3.1.1, S-3.1.2, S-3.2.1]
+dependencies: [WO-3-01]
+out_of_scope: [ACH collection, tax on royalties]
+owner: builder@sonnet          # agent seat + model; human owner = PM of the change
+allowed_paths: [demo-app/src/royalty/**, demo-app/test/royalty/**]
+protected_paths: [demo-app/legacy/**]
+policies: [money, tenancy, owasp-api]
+evidence: [test, parity]
+```
+
+- The builder runs **one work order at a time**, in dependency order. This keeps each context small, following the BMAD lesson.
+- Edits outside `allowed_paths` fail the gate (`scope-violation`).
+- The gate checks each work order's acceptance criteria separately, so retries rework only the failed work orders. This is the "targeted revisit" from the NTT article.
+
+## 4. Policy packs: governance during generation
+
+Policies are versioned files in `company-os/policies/<pack>.md` (rules) together with `<pack>.checks.json` (machine checks). Each rule declares the stages where it applies:
+
+| Pack | Example rules | Applied at |
+|---|---|---|
+| `tenancy` | Every new table has RLS enabled and a policy. Every endpoint has a leak test. | spec (design section present), work order (paths and tests), verify (leak suite) |
+| `money` | Integer cents. A single rounding point per period. Idempotent writes. Parity fixtures cover the change. | spec, verify (parity), review (money reviewer) |
+| `owasp-api` | Authorization on every route, input validation, no mass assignment | design, review (security) |
+| `observability` | Trace span per endpoint, structured logs, an alert for new failure modes | design, verify (lint rule) |
+| `analytics` | Events follow the taxonomy, and the success metric is defined | spec (readiness), verify (event-emission test) |
+| `coding-standards` | Lint, file size limits, no skipped tests | verify |
+
+- Labels and profiles select packs, and policy P2 forces `money` and `tenancy` on.
+- **A violation blocks the stage** (`policy.violation` event). It does not just warn.
+- A **policy coverage view** in the control plane shows, for each change, which packs apply, which rules were checked at which stage, and the result. This is our version of Opsera's "Policy Coverage by Framework."
+
+## 5. Architecture approval before implementation
+Opsera's point is that rejecting a design early is cheap compared with rewriting days of work. In our flow, G3 approves `design.md` (data model, API, NFRs, tenancy, money) **together with** the work-order plan before any build call runs. A design change after G3 requires going back to `spec` through G4 reject-to-spec.
+
+## 6. Legacy intent recovery (a direct fit for ServiceMinder's rewrite)
+ServiceMinder's hardest problem is behavior parity with a system thousands of locations depend on. An optional **recover** stage can run before `council` when the intent has the label `data-migration` or `legacy`:
+- A recovery seat reads `company-os/domain/legacy/*` and any legacy code or fixtures, and writes **recovered intent**: the business rules the old system actually implements, including quirks customers rely on.
+- The output is reviewed at G1-recover, a variant of G1, before it becomes input to the council.
+- This keeps undocumented behavior from being silently dropped *or* silently copied.
+
+## 7. Traceability matrix
+
+Generated by the engine for each change, and across all changes (`/api/traceability`):
+
+| Intent | Requirement | Scenario | Work order | Commit / files | Test / evidence | Gate run | Review | Decision |
+|---|---|---|---|---|---|---|---|---|
+
+Gaps are flagged:
+- a requirement without a scenario
+- a scenario without evidence
+- a commit without a work order
+- a work order without a requirement
+
+At G4, any gap is a blocking item.
+
+## 8. Metrics (canonical definitions: doc 13. Traceability coverage = M10, rework rate = M9, policy coverage = DiagMtrc9.)
+
+| Metric | Definition |
+|---|---|
+| **Traceability coverage** | % of merged commits that trace to an approved work order and, through it, to a requirement and an intent. Target 100% for factory-built code. |
+| **Rework rate (30-day)** | Share of merged lines reverted, substantially rewritten, or hotfixed within 30 days of `released` |
+| **Policy coverage** | % of applicable rules checked, per change and per pack |
+| **Architecture drift** | Count of design.md decisions contradicted by later code, found by the periodic contradiction check (doc 10 §3) |
+
+Lines of code per week is deliberately **not** tracked.
