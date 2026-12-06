@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { GATE_STATES } from './types.ts';
 import type { GateDecision, GateId } from './types.ts';
-import { transition } from './engine.ts';
+import { raiseBudget, transition } from './engine.ts';
 import { appendTelemetry, loadChange, readJson, verifyAuditChain, workDir } from './store/store.ts';
 import { newChange } from './orchestrator/intent.ts';
-import { advance, decideGate, FACTORY_HOME, git, isGitRepo, latestGate } from './orchestrator/stages.ts';
+import { addPmNote, advance, decideGate, FACTORY_HOME, git, isGitRepo, latestGate } from './orchestrator/stages.ts';
 import type { OrchestratorDeps } from './orchestrator/stages.ts';
 import { makeFakeExecutor } from './orchestrator/fake.ts';
 
@@ -21,7 +21,9 @@ const USAGE = `factory <command>
   gate <id> <G1|G2|G3|G4> <decision> --by <name> [--notes "..."] [--choice item=option ...]
         decisions: approve revise reject accept reject_to_build reject_to_spec decided
   status [id]                             table of changes
-  resume <id> --by <name>                 blocked -> previous state
+  resume <id> --by <name> [--notes "..."] blocked -> previous state (notes go to the next seats as PM notes)
+  budget <id> --max <usd> --by <name> --reason "..."   raise the budget (P14: reason required, audited)
+  note <id> --by <name> --notes "..."     add a binding PM note for later seats
   verify-audit <id>                       check the audit hash chain`;
 
 interface Args { _: string[]; flags: Record<string, string | boolean>; choices: Record<string, string> }
@@ -188,7 +190,21 @@ export async function main(argv: string[], io: { log: (s: string) => void; cwd?:
       const by = needBy(a);
       const r = transition(root, id, 'resume', { actor: { kind: 'human', name: by } });
       if (!r.ok) { io.log(`refused: ${r.violations.map((v) => `${v.rule}: ${v.message}`).join('; ')}`); return 1; }
+      if (typeof a.flags.notes === 'string' && a.flags.notes.trim()) addPmNote(root, id, by, a.flags.notes);
       io.log(`${id}: blocked -> ${r.change.state} (resumed by ${by})`);
+      return 0;
+    }
+    case 'budget': {
+      if (!id) throw new Error('usage: budget <id> --max <usd> --by <name> --reason "..."');
+      const by = needBy(a);
+      const c = raiseBudget(root, id, { maxUsd: Number(a.flags.max), by, reason: typeof a.flags.reason === 'string' ? a.flags.reason : '' });
+      io.log(`${id}: budget $${c.profile.budget.maxUsd} (ceiling $${c.budget.hardCeilingUsd}), spent $${c.budget.spentUsd.toFixed(2)}; raised by ${by}`);
+      return 0;
+    }
+    case 'note': {
+      if (!id || typeof a.flags.notes !== 'string' || !a.flags.notes.trim()) throw new Error('usage: note <id> --by <name> --notes "..."');
+      addPmNote(root, id, needBy(a), a.flags.notes);
+      io.log(`${id}: PM note recorded in work/${id}/pm-notes.json`);
       return 0;
     }
     case 'verify-audit': {

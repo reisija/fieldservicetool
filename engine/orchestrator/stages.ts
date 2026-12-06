@@ -87,6 +87,13 @@ function artifactSection(root: string, id: string, name: string, title = name): 
   return rel && existsSync(wpath(root, id, rel)) ? [{ title, path: wpath(root, id, rel) }] : [];
 }
 
+/** Appends a PM note (binding clarification) to work/<id>/pm-notes.json. Later spec and build packs include it. */
+export function addPmNote(root: string, id: string, by: string, text: string): void {
+  const notes = readArtifactJson<{ by: string; ts: string; state: State; text: string }[]>(root, id, 'pm-notes') ?? [];
+  notes.push({ by, ts: new Date().toISOString(), state: loadChange(root, id).state, text });
+  putArtifact(root, id, 'pm-notes', 'pm-notes.json', notes);
+}
+
 /** Latest decision file for a gate (gates/G2.json, G2-2.json, ...). */
 export function latestGate(root: string, id: string, gate: string): GateDecision | undefined {
   const dir = wpath(root, id, 'gates');
@@ -322,6 +329,7 @@ async function spec(root: string, repo: string, id: string, deps: OrchestratorDe
     ...(g3?.decision === 'revise' ? [{ title: 'G3 revise notes', text: g3.notes ?? '' }] : []),
     ...(g4?.decision === 'reject_to_spec' ? [{ title: 'G4 reject-to-spec notes', text: g4.notes ?? '' }] : []),
     ...artifactSection(root, id, 'spec-feedback', 'Previous readiness failure (close these gaps)'),
+    ...artifactSection(root, id, 'pm-notes', 'PM notes (binding clarifications)'),
   ];
   const [r] = await callSeats(root, id, [{
     seat: 'spec-writer', schemaKey: 'spec-writer', tools: TOOLS.readonly, permissionMode: 'default', cwd: wt.path,

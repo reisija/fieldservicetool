@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { GateDecision } from './types.ts';
-import { debitCall, recordGate, transition } from './engine.ts';
+import { debitCall, raiseBudget, recordGate, transition } from './engine.ts';
 import { createChange, loadChange, readAudit, readTelemetry, saveChange, verifyAuditChain, workDir } from './store/store.ts';
 import { resolveProfile } from './profiles/resolve.ts';
 
@@ -99,4 +99,21 @@ test('pause profile blocks at threshold; degrade profile degrades instead', () =
   assert.equal(d.change.state, 'council');
   assert.equal(d.change.profile.models.tiers.medium, 'opus', 'all-Opus allowlist: the model step is a no-op');
   assert.equal(readAudit(root2, 'c1').filter((r) => r.type === 'budget.degraded').length, 3);
+});
+
+test('raiseBudget (P14): needs a human and a reason, raises the ceiling, audits a waiver, keeps state', () => {
+  const root = setup();
+  const before = loadChange(root, 'c1');
+  assert.throws(() => raiseBudget(root, 'c1', { maxUsd: 50, by: 'pat', reason: ' ' }), /reason/);
+  assert.throws(() => raiseBudget(root, 'c1', { maxUsd: 50, by: '', reason: 'r' }), /approver/);
+  assert.throws(() => raiseBudget(root, 'c1', { maxUsd: before.profile.budget.maxUsd, by: 'pat', reason: 'r' }), /must exceed/);
+  const c = raiseBudget(root, 'c1', { maxUsd: 50, by: 'pat', reason: 'one more spec loop' });
+  assert.equal(c.profile.budget.maxUsd, 50);
+  assert.equal(c.budget.hardCeilingUsd, 62.5);
+  assert.equal(c.state, before.state);
+  const last = readAudit(root, 'c1').at(-1)!;
+  assert.equal(last.type, 'waiver');
+  assert.equal(last.data.kind, 'budget-raise');
+  assert.equal(last.data.reason, 'one more spec loop');
+  assert.equal(verifyAuditChain(root, 'c1').ok, true);
 });

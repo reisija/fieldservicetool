@@ -4,6 +4,7 @@ import type { Actor, ChangeState, GateDecision, TransitionEvent } from './types.
 import { applyEvent } from './state-machine/transitions.ts';
 import type { EngineContext, Result } from './state-machine/transitions.ts';
 import { canAfford, debit, degradeStep } from './budget/ledger.ts';
+import { hardCeiling } from './policies/policy.ts';
 import { actorLabel, appendAudit, appendTelemetry, loadChange, saveChange, writeGate } from './store/store.ts';
 
 export type EngineResult = Result & { change: ChangeState };
@@ -86,4 +87,25 @@ export function debitCall(root: string, id: string, usd: number, meta: CallMeta 
     if (profile !== change.profile) change = saveChange(root, { ...change, profile });
   }
   return { change: blocked?.change ?? change, crossedThreshold: d.crossedThreshold, overCeiling: d.overCeiling, blocked };
+}
+
+/**
+ * Human-only budget raise (P14): needs a written reason, is audited as a waiver, and counts in M1.
+ * Recomputes the hard ceiling (P4). Does not change state; follow with `resume` if blocked.
+ */
+export function raiseBudget(root: string, id: string, a: { maxUsd: number; by: string; reason: string }): ChangeState {
+  if (!a.by?.trim()) throw new Error('raise budget: approver is required');
+  if (!a.reason?.trim()) throw new Error('raise budget: a written reason is required (P14)');
+  const change = loadChange(root, id);
+  const from = change.profile.budget.maxUsd;
+  if (!(a.maxUsd > from)) throw new Error(`raise budget: new max $${a.maxUsd} must exceed current $${from}`);
+  const next: ChangeState = structuredClone(change);
+  next.profile.budget.maxUsd = a.maxUsd;
+  next.budget.hardCeilingUsd = hardCeiling(a.maxUsd);
+  const saved = saveChange(root, next);
+  const actor: Actor = { kind: 'human', name: a.by };
+  const data = { kind: 'budget-raise', fromUsd: from, toUsd: a.maxUsd, hardCeilingUsd: saved.budget.hardCeilingUsd, spentUsd: saved.budget.spentUsd, reason: a.reason };
+  appendAudit(root, id, { type: 'waiver', actor, data });
+  appendTelemetry(root, id, { name: 'budget.raised', actor: actorLabel(actor), props: data }, saved);
+  return saved;
 }
