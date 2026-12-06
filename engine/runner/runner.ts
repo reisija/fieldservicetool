@@ -55,6 +55,8 @@ export function buildArgs(call: SeatCall): string[] {
   ];
   // K0 contract gap: SeatCall has no disallowedTools field, so the builder is detected by seat name.
   if (call.seat === 'builder') args.push('--disallowedTools', ...BUILDER_DISALLOWED);
+  // The money council seat checks parity reasoning but stays oracle-blind too (P9, seats/money.md).
+  else if (call.seat === 'money') args.push('--disallowedTools', ...ORACLE_DENY);
   // --tools is variadic; keep it last. `--tools ""` disables all tools.
   args.push('--tools', ...(call.tools.length ? call.tools : ['']));
   return args;

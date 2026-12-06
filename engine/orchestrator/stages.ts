@@ -28,7 +28,20 @@ import { modelFor, reviewerModel } from './models.ts';
 
 export const FACTORY_HOME = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ENGINE: Actor = { kind: 'engine' };
-const COUNCIL_SEATS = ['pm', 'architect', 'skeptic'];
+
+/**
+ * Council seats the profile may list: a seat runs only if seats/<seat>.md exists and its output schema is the
+ * council schema. A listed seat that fails either check blocks the change (no silent drop, doc 05 §2).
+ */
+export function councilSeatProblems(homeDir: string, seats: string[]): string[] {
+  return seats.flatMap((s) => {
+    if (!/^[a-z][a-z0-9-]*$/.test(s)) return [`'${s}' is not a valid seat name`];
+    if (!existsSync(join(homeDir, 'seats', `${s}.md`))) return [`'${s}' has no prompt (seats/${s}.md)`];
+    if (!SEAT_SCHEMAS[s]) return [`'${s}' has no schema entry (seats/schemas.ts SEAT_SCHEMAS)`];
+    if (SEAT_SCHEMAS[s] !== SEAT_SCHEMAS.pm) return [`'${s}' is not a council seat (its schema is not the council schema)`];
+    return [];
+  });
+}
 
 export interface OrchestratorDeps {
   executor?: Executor;
@@ -214,8 +227,10 @@ async function planning(root: string, _repo: string, id: string): Promise<void> 
 
 async function council(root: string, repo: string, id: string, deps: OrchestratorDeps): Promise<void> {
   const change = loadChange(root, id);
-  const seats = change.profile.council.seats.filter((s) => COUNCIL_SEATS.includes(s));
+  const seats = [...new Set(change.profile.council.seats)];
   if (!seats.length) seats.push('pm');
+  const problems = councilSeatProblems(home(deps), seats);
+  if (problems.length) block(root, id, `error: council seats in profile '${change.profile.id}': ${problems.join('; ')}`.slice(0, 300));
   const job = (seat: string, prior: PackSection[]): SeatJob => ({
     seat, schemaKey: seat, tools: TOOLS.readonly, permissionMode: 'default', cwd: repo,
     model: modelFor(change.profile, seat, change.complexity),

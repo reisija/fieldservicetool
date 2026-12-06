@@ -44,6 +44,15 @@ test('buildArgs builder snapshot', () => {
   assert.ok(!a.includes('hello'));
 });
 
+test('buildArgs money seat: read-only tools with the P9 oracle deny', () => {
+  const a = buildArgs({ ...council, seat: 'money', tools: TOOLS.readonly });
+  assert.deepEqual(a.slice(a.indexOf('--permission-mode')), [
+    '--permission-mode', 'default',
+    '--disallowedTools', 'Read(./demo-app/legacy/**)', 'Read(./demo-app/test/parity/**)',
+    '--tools', 'Read', 'Glob', 'Grep',
+  ]);
+});
+
 test('runSeat success maps fields', async () => {
   const { ex } = fake({ stdout: good() });
   const r = await runSeat(council, { executor: ex });

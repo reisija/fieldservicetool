@@ -82,13 +82,13 @@ The runner records model, input and output tokens, cost, duration, exit status, 
 | Triage | haiku | intent, company-os/PRODUCT.md | classification, complexity, risk labels, cost forecast |
 | Planner (optional) | opus | intent, backlog, decisions/ | slices, ordering, child intents |
 | PM | opus | everything in the change | problem framing, scope, success metric, synthesis |
-| UX | sonnet | personas, intent | flows, edge states, mobile and offline concerns |
+| UX | sonnet | personas, job maps, pinned design system (`DESIGN.md` or `demo-app/DESIGN.md` plus brand overlays), `policies/accessibility.md`, intent | flows, edge states, mobile and offline concerns |
 | Architect | opus | CONSTRAINTS, decisions, code index | data model, interfaces, cost/ease trade-offs, migration |
-| Performance / NFR | sonnet | nfr-baseline | latency, scale, audit, observability requirements |
-| Money-correctness | sonnet | glossary, parity fixtures | rounding, tax, locked periods, reconciliation cases |
+| Performance / NFR | sonnet | nfr-baseline, `policies/performance.md`, `policies/resilience.md` | latency, scale, RPO/RTO, backup and rollback, audit, observability requirements |
+| Money-correctness | sonnet | glossary, `domain/money.md`, royalty rules, semantic metrics. Never `demo-app/legacy/` (P9; the runner denies it) | rounding, tax, locked periods, reconciliation cases |
 | Privacy (label `pii`) | opus | nfr-baseline `#privacy`, `policies/privacy.md`, semantic entities | data inventory, purpose and lawful basis, retention, DSAR, consent, residency (doc 12 §9) |
 | Security (label `security`) | opus | `policies/security.md`, `owasp-api`, CONSTRAINTS | STRIDE-lite threat model, authorization, dependency and secret risks (doc 12 §9) |
-| Analytics | sonnet | event-taxonomy | events, properties, naming, success metrics |
+| Analytics | sonnet | event-taxonomy, semantic metrics, job maps | events, properties, naming, success metrics, experiment pre-registration (P26), flags (P25) |
 | Skeptic | opus | all positions | failure modes, plausible-but-wrong risks, missing scenarios |
 | Spec writer | opus | council outcome, G2 decisions | OpenSpec change |
 | Readiness verifier | sonnet | spec, rubric | score and gaps |
@@ -104,6 +104,8 @@ The runner records model, input and output tokens, cost, duration, exit status, 
 | Trace scorers | sonnet or haiku (≠ author) | sampled traces | pass/fail per dimension (doc 13 §6) |
 
 Each seat gets its context through the context broker (`context_pack`, doc 17 §4), not through raw file lists.
+
+In K0, a profile's `council.seats` IDs map one to one to prompt files: `pm`, `architect`, `skeptic`, `ux`, `analytics`, `nfr` (performance/NFR), `money` (money-correctness), `privacy`, `security` (`seats/<id>.md`). Every listed seat runs. A listed seat with no prompt, or one that is not a council seat, blocks the change with an `error:` reason instead of being dropped. K0 has no broker yet, so council seats share one pack (constitution, PRODUCT.md, intent, triage) and read the `company-os/` files their prompt names with read-only tools. The label-driven seats of P23 are not wired yet ([DEFERRED](DEFERRED.md)).
 
 ## 5. Council protocol
 

@@ -290,3 +290,84 @@ test('budget projection uses 2x the actual average call cost, capped at perCallM
     assert.equal(projectedCallUsd(root, 'p1', 3), 3, 'capped');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+async function runCouncil(profile: string, script = baseScript(), home?: string) {
+  const sb = makeSandbox({ profile, labels: [] });
+  const fake = makeFakeExecutor(script);
+  const deps = { executor: fake.executor, ...(home ? { home } : {}) };
+  const { newChange } = await import('./intent.ts');
+  const { transition } = await import('../engine.ts');
+  newChange(sb.root, FACTORY_HOME, sb.intent);
+  transition(sb.root, ID, 'submit', { actor: { kind: 'engine' } });
+  await advance(sb.root, sb.repo, ID, deps);
+  await decideGate(sb.root, sb.repo, ID, decision('G1', 'approve'), deps);
+  const r = await advance(sb.root, sb.repo, ID, deps);
+  return { sb, fake, r };
+}
+const COUNCIL = ['pm', 'architect', 'skeptic', 'ux', 'analytics', 'nfr', 'money', 'privacy', 'security'];
+const councilCalls = (calls: { seat: string }[]) => calls.filter((c) => COUNCIL.includes(c.seat)).map((c) => c.seat).sort();
+
+for (const [profile, seats] of [
+  ['fast', ['architect', 'pm', 'skeptic']],
+  ['standard', ['analytics', 'architect', 'nfr', 'pm', 'skeptic', 'ux']],
+  ['thorough', ['analytics', 'architect', 'money', 'nfr', 'pm', 'skeptic', 'ux']],
+] as const) {
+  test(`council: ${profile} runs all ${seats.length} profile seats in round 1, none dropped`, async () => {
+    const { sb, fake, r } = await runCouncil(profile, baseScript({ triage: () => ({ output: { labels: [], complexity: 'medium', summary: 's', forecastUsd: { expected: 1, max: 2 } } }) }));
+    try {
+      assert.notEqual(r.state, 'blocked', r.blockedReason);
+      assert.deepEqual(councilCalls(fake.calls), [...seats]);
+      const log = readJson<any>(join(workDir(sb.root, ID), 'council-log.json'));
+      assert.deepEqual([...log.seats].sort(), [...seats]);
+      assert.deepEqual(Object.keys(log.rounds[0].positions).sort(), [...seats]);
+      const debits = readAudit(sb.root, ID).filter((a) => a.type === 'budget.debit' && seats.includes(a.data.seat) && a.data.purpose !== 'synthesis');
+      assert.equal(debits.length, seats.length);
+    } finally { sb.cleanup(); }
+  });
+}
+
+test('council: a profile seat without a prompt blocks loudly, before any council call', async () => {
+  const { mkdtempSync, cpSync, rmSync, readFileSync: rf, writeFileSync: wf } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const home = mkdtempSync(join(tmpdir(), 'orch-home-'));
+  try {
+    for (const d of ['seats', 'templates', 'profiles', 'company-os']) cpSync(join(FACTORY_HOME, d), join(home, d), { recursive: true });
+    const p = JSON.parse(rf(join(home, 'profiles/standard.json'), 'utf8'));
+    p.council.seats = [...p.council.seats, 'legal'];
+    wf(join(home, 'profiles/standard.json'), JSON.stringify(p));
+    const sb = makeSandbox({ profile: 'standard', labels: [] });
+    try {
+      const fake = makeFakeExecutor(baseScript());
+      const deps = { executor: fake.executor, home };
+      const { newChange } = await import('./intent.ts');
+      const { transition } = await import('../engine.ts');
+      newChange(sb.root, home, sb.intent);
+      transition(sb.root, ID, 'submit', { actor: { kind: 'engine' } });
+      await advance(sb.root, sb.repo, ID, deps);
+      await decideGate(sb.root, sb.repo, ID, decision('G1', 'approve'), deps);
+      const r = await advance(sb.root, sb.repo, ID, deps);
+      assert.equal(r.state, 'blocked');
+      assert.match(r.blockedReason!, /^error: council seats in profile 'standard': 'legal' has no prompt \(seats\/legal\.md\)/);
+      assert.equal(loadChange(sb.root, ID).previousState, 'council');
+      assert.deepEqual(councilCalls(fake.calls), []);
+    } finally { sb.cleanup(); }
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});
+
+test('councilSeatProblems: non-council seats and bad names are refused', async () => {
+  const { councilSeatProblems } = await import('./stages.ts');
+  assert.deepEqual(councilSeatProblems(FACTORY_HOME, ['pm', 'ux', 'analytics', 'nfr', 'money', 'privacy', 'security']), []);
+  assert.match(councilSeatProblems(FACTORY_HOME, ['builder'])[0], /not a council seat/);
+  assert.match(councilSeatProblems(FACTORY_HOME, ['../pm'])[0], /not a valid seat name/);
+  assert.match(councilSeatProblems(FACTORY_HOME, ['legal'])[0], /no prompt/);
+});
+
+test('fake executor detects every council seat by its prompt heading', async () => {
+  const { detectSeat, FAKE_COUNCIL_SEATS } = await import('./fake.ts');
+  const { council } = await import('../../seats/schemas.ts');
+  const args = ['--json-schema', JSON.stringify(council)];
+  for (const s of FAKE_COUNCIL_SEATS) {
+    const prompt = `# Constitution\nx\n\n---\n\n${readFileSync(join(FACTORY_HOME, 'seats', `${s}.md`), 'utf8')}`;
+    assert.equal(detectSeat(args, prompt), s);
+  }
+});

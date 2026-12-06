@@ -101,7 +101,8 @@ export const twin = obj(['predictedDecision', 'choices', 'rationale', 'confidenc
 });
 
 export const SEAT_SCHEMAS: Record<string, object> = {
-  triage, pm: council, architect: council, skeptic: council, privacy: council, security: council, synthesis,
+  triage, pm: council, architect: council, skeptic: council, privacy: council, security: council,
+  ux: council, analytics: council, nfr: council, money: council, synthesis,
   'spec-writer': specWriter, builder, reviewer, twin,
 };
 export { council as pm, council as architect, council as skeptic };

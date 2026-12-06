@@ -10,6 +10,7 @@ K0 is the smallest kernel that can run one change through the CLI. These parts o
 
 | Item | Why deferred | Trigger to revisit | Owner doc | Backlog ID |
 |---|---|---|---|---|
+| P23 label-driven council seats are not wired. Labels `pii`, `security`, `ui`, and `perf` do not add the privacy, security, UX, or NFR seat; only the profile's `council.seats` run (`engine/orchestrator/stages.ts` `council()`). The privacy and security prompts exist but run only if a profile lists them. | K0 runs the profile's seat list as-is; label forcing belongs with the rest of the non-functional review | F17 lands, or the first change labelled `pii` or `security` reaches council | doc 12 §9, doc 05 §2, doc 04 §4 (P23) | F17 |
 | No planner seat. Planning always writes a single slice, even when `planning.enabled` is true (`engine/orchestrator/stages.ts`). | K0 seat set is the `fast` council plus spec writer, builder, and one reviewer | The first intent that needs more than one slice, or a retro that blames slicing | doc 18 §1, doc 04 §1 | none yet |
 | No learn seat. `learn.enabled` is forced off at intake, so `released → done` (`engine/orchestrator/intent.ts`). | Learn needs outcome data, which needs the synthetic traffic generator (Q-D3) | F18 lands | doc 11 §3, doc 18 §4 | F18 |
 | No retro seat. The retro artifact says tuning proposals are written by hand. | Tuning automation comes after evidence from real changes | Three changes reach `done`, or F9 is pulled | doc 11 §1, doc 18 §4 | F9 |
@@ -36,7 +37,7 @@ K0 is the smallest kernel that can run one change through the CLI. These parts o
 | Work hierarchy (themes, epics, rollups) | Flat changes are enough for the POC backlog | Changes start needing parents | doc 20 | F11 |
 | Incident management (state machine, investigator seat, runbooks, freeze) | Needs Tier B for most scenarios | Tier B, or a real escaped defect | doc 21 | F12 |
 | Inbound triggers, cadence scheduler, live context tools, capability catalog and k8s sandbox | Integration work after the core loop | Q-H1 (a Linear workspace), Tier B for live metrics | doc 22 §7 | F13–F16 |
-| Demo-app backlog items 4–7 (period close, territories, rollups, brand templates and overlays) | Items 1–3 are the must-ship set | Must-ship done before the deadline | doc 08 §3 | A4–A7 |
+| Demo-app backlog items 4–7 (period close, territories, rollups, brand templates and overlays) | Items 0–3 are the must-ship set | Must-ship done before the deadline | doc 08 §3 | A4–A7 |
 | Vault sync with Notion or Confluence, Loom-style code-linked memories | Plain files in git are enough for the POC | A team adopts the vault | doc 10 §1 | none yet |
 | Swap the file-based context graph for Loom or DataHub | Scale doesn't demand it | The graph gets too slow or too big for files | doc 17 §6 | none yet |
 

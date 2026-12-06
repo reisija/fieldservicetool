@@ -74,7 +74,7 @@ seats:
     runtime: [intent]
   money-correctness:
     include: [company-os/domain/glossary.md, company-os/domain/money.md, company-os/domain/rules/royalty.md, company-os/semantic/metrics.yaml]
-    runtime: [intent, demo-app/legacy/** (parity fixtures, per doc 03 §4; P9 binds the builder only)]
+    runtime: [intent]   # never demo-app/legacy/** (P9): the runner denies it to the money seat (doc 03 §4)
   analytics:
     include: [company-os/analytics/event-taxonomy.md, company-os/semantic/**, company-os/customers/jobs/**]
     runtime: [intent]

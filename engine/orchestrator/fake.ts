@@ -2,7 +2,9 @@
 // Used by orchestrator tests and by `factory run --dry-run`.
 import type { Executor } from '../types.ts';
 
-export type FakeSeat = 'triage' | 'pm' | 'architect' | 'skeptic' | 'synthesis' | 'spec-writer' | 'builder' | 'reviewer' | 'twin';
+export const FAKE_COUNCIL_SEATS = ['pm', 'architect', 'skeptic', 'ux', 'analytics', 'nfr', 'money', 'privacy', 'security'] as const;
+export type FakeCouncilSeat = typeof FAKE_COUNCIL_SEATS[number];
+export type FakeSeat = 'triage' | FakeCouncilSeat | 'synthesis' | 'spec-writer' | 'builder' | 'reviewer' | 'twin';
 
 export interface FakeCall { seat: FakeSeat; model: string; cwd: string; prompt: string; args: string[]; n: number }
 export interface FakeReply { output?: unknown; usd?: number; model?: string; exitCode?: number; isError?: boolean; stderr?: string }
@@ -18,16 +20,16 @@ export function detectSeat(args: string[], prompt: string): FakeSeat {
   if (req.includes('handoff')) return 'builder';
   if (req.includes('verdict')) return 'reviewer';
   if (req.includes('predictedDecision')) return 'twin';
-  if (/# Seat: Architect/.test(prompt)) return 'architect';
-  if (/# Seat: Skeptic/.test(prompt)) return 'skeptic';
-  return 'pm';
+  // Council seats share one schema, so the prompt heading (`# Seat: UX`, `# Seat: NFR`, ...) decides.
+  const h = /^# Seat: ([A-Za-z-]+)/m.exec(prompt)?.[1].toLowerCase();
+  return (FAKE_COUNCIL_SEATS as readonly string[]).includes(h ?? '') ? (h as FakeCouncilSeat) : 'pm';
 }
+
+const councilStub = () => ({ position: 'stub', concerns: [], proposals: [], objections: [], confidence: 0.5 });
 
 export const CANNED: Record<FakeSeat, (c: FakeCall) => unknown> = {
   triage: () => ({ labels: [], complexity: 'medium', summary: 'Dry-run stub triage. No model was called.', forecastUsd: { expected: 0, max: 0 } }),
-  pm: () => ({ position: 'stub', concerns: [], proposals: [], objections: [], confidence: 0.5 }),
-  architect: () => ({ position: 'stub', concerns: [], proposals: [], objections: [], confidence: 0.5 }),
-  skeptic: () => ({ position: 'stub', concerns: [], proposals: [], objections: [], confidence: 0.5 }),
+  ...(Object.fromEntries(FAKE_COUNCIL_SEATS.map((s) => [s, councilStub])) as Record<FakeCouncilSeat, () => unknown>),
   synthesis: () => ({ agreed: ['stub'], open: [] }),
   'spec-writer': () => ({
     changeName: 'dry-run-stub',

@@ -8,7 +8,7 @@ import { validateSchema } from '../engine/runner/runner.ts';
 const root = new URL('..', import.meta.url).pathname;
 
 test('every seat prompt exists, is <= 40 lines and renders', () => {
-  for (const s of ['triage', 'pm', 'architect', 'skeptic', 'spec-writer', 'builder', 'reviewer']) {
+  for (const s of ['triage', 'pm', 'architect', 'skeptic', 'ux', 'analytics', 'nfr', 'money', 'privacy', 'security', 'spec-writer', 'builder', 'reviewer']) {
     assert.ok(readFileSync(`${root}seats/${s}.md`, 'utf8').split('\n').length <= 40);
     const out = renderSeatPrompt(root, s, { intent: 'I', context: 'C', priorArtifacts: 'P', workOrder: 'W' });
     assert.ok(!out.includes('{{'));
@@ -49,4 +49,20 @@ test('spec-writer prompt states the OpenSpec 1.3 delta format', () => {
   for (const s of ['## Why', '## What Changes', '## ADDED Requirements', '### Requirement:', 'SHALL', '#### Scenario:', '- **WHEN**', '- **THEN**']) {
     assert.ok(p.includes(s), s);
   }
+});
+
+test('every council seat in every profile preset has a prompt and the council schema', () => {
+  for (const p of ['fast', 'standard', 'thorough']) {
+    const prof = JSON.parse(readFileSync(`${root}profiles/${p}.json`, 'utf8'));
+    for (const s of prof.council.seats) {
+      const md = readFileSync(`${root}seats/${s}.md`, 'utf8');
+      assert.match(md, /^# Seat: /, `${p}: ${s}`);
+      assert.equal(SEAT_SCHEMAS[s], SEAT_SCHEMAS.pm, `${p}: ${s} uses the council schema`);
+    }
+  }
+});
+
+test('money seat forbids reading the legacy oracle (P9)', () => {
+  const p = readFileSync(`${root}seats/money.md`, 'utf8');
+  assert.match(p, /never open, read, grep, or quote `demo-app\/legacy\/`/);
 });
