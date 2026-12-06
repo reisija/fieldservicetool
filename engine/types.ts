@@ -96,7 +96,7 @@ export interface ChangeState {
 
 // ---------- Policy (doc 04 §4) ----------
 
-export interface PolicyViolation { rule: string; message: string }   // rule: 'P1'..'P22'
+export interface PolicyViolation { rule: string; message: string }   // rule: 'P1'..'P27'
 
 export interface TransitionResult {
   ok: boolean;

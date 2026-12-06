@@ -10,7 +10,7 @@ import type { Actor, ChangeState, Executor, GateDecision, GateRunResult, ModelAl
 import { debitCall, recordGate, transition } from '../engine.ts';
 import type { EngineResult } from '../engine.ts';
 import type { EngineContext } from '../state-machine/transitions.ts';
-import { loadChange, saveChange, workDir, writeJsonAtomic, readJson } from '../store/store.ts';
+import { loadChange, saveChange, workDir, writeJsonAtomic, readJson, readAudit } from '../store/store.ts';
 import { resolveProfile } from '../profiles/resolve.ts';
 import { hardCeiling, kernelLabels } from '../policies/policy.ts';
 import { canAfford } from '../budget/ledger.ts';
@@ -117,6 +117,17 @@ const targetRoot = (c: ChangeState) => (c.target === 'demo-app' ? 'demo-app' : '
 
 // ---------- seat calls ----------
 
+/**
+ * Expected cost of one call: 2× this change's average actual call cost so far, capped at the per-call
+ * maximum (which --max-budget-usd enforces anyway). Before any history exists, assume the cap.
+ */
+export function projectedCallUsd(root: string, id: string, perCallMaxUsd: number): number {
+  const debits = readAudit(root, id).filter((a) => a.type === 'budget.debit').map((a) => Number(a.data.usd) || 0);
+  if (debits.length === 0) return perCallMaxUsd;
+  const avg = debits.reduce((x, y) => x + y, 0) / debits.length;
+  return Math.min(perCallMaxUsd, 2 * avg);
+}
+
 interface SeatJob { seat: string; schemaKey: string; prompt: string; tools: string[]; permissionMode: 'default' | 'acceptEdits' | 'dontAsk'; cwd: string; model: ModelAlias; meta?: Record<string, unknown> }
 
 /**
@@ -126,7 +137,8 @@ interface SeatJob { seat: string; schemaKey: string; prompt: string; tools: stri
 async function callSeats(root: string, id: string, jobs: SeatJob[], deps: OrchestratorDeps): Promise<SeatResult[]> {
   const change = loadChange(root, id);
   const per = change.profile.budget.perCallMaxUsd;
-  if (!canAfford(change, per * jobs.length)) block(root, id, 'budget');
+  const projected = projectedCallUsd(root, id, per) * jobs.length;
+  if (!canAfford(change, projected)) block(root, id, `budget: projected $${projected.toFixed(2)} for ${jobs.length} call(s) exceeds remaining`);
   const limit = Math.max(1, deps.parallelism ?? (change.profile.council as any).parallelism ?? jobs.length);
   const traceDir = wpath(root, id, 'traces');
   const results: (SeatResult | Error)[] = new Array(jobs.length);

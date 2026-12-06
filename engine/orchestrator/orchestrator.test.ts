@@ -183,7 +183,7 @@ test('(f2) budget pre-check: cannot afford the next call → blocked budget', as
     const fake = makeFakeExecutor(baseScript({ triage: () => ({ usd: 2.0, output: { labels: [], complexity: 'medium', summary: 's', forecastUsd: { expected: 1, max: 2 } } }) }));
     const r = await driveToG4(sb, { executor: fake.executor });
     assert.equal(r.state, 'blocked');
-    assert.equal(r.blockedReason, 'budget');
+    assert.match(r.blockedReason!, /^budget: projected/);
     assert.equal(fake.calls.filter((x) => x.seat === 'pm').length, 0);
   } finally { sb.cleanup(); }
 });
@@ -272,4 +272,21 @@ test('intent overrides: JSON-style and bare inline-map keys both resolve', async
   assert.deepEqual(parseOverrides({ '"budget"': { '"maxUsd"': 10 } }), { budget: { maxUsd: 10 } });
   assert.deepEqual(parseOverrides({ budget: { maxUsd: 10 } }), { budget: { maxUsd: 10 } });
   assert.deepEqual(parseOverrides('{"budget":{"maxUsd":10}}'), { budget: { maxUsd: 10 } });
+});
+
+test('budget projection uses 2x the actual average call cost, capped at perCallMaxUsd', async () => {
+  const { projectedCallUsd } = await import('./stages.ts');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { createChange, appendAudit } = await import('../store/store.ts');
+  const { resolveProfile } = await import('../profiles/resolve.ts');
+  const root = mkdtempSync(join(tmpdir(), 'its-proj-'));
+  try {
+    createChange(root, { id: 'p1', title: 't', target: 'demo-app', profile: resolveProfile(process.cwd(), 'thorough'), labels: [] });
+    assert.equal(projectedCallUsd(root, 'p1', 3), 3, 'no history: assume the cap');
+    for (const usd of [0.2, 0.4]) appendAudit(root, 'p1', { type: 'budget.debit', actor: { kind: 'engine' }, data: { usd } });
+    assert.ok(Math.abs(projectedCallUsd(root, 'p1', 3) - 0.6) < 1e-9);
+    appendAudit(root, 'p1', { type: 'budget.debit', actor: { kind: 'engine' }, data: { usd: 9 } });
+    assert.equal(projectedCallUsd(root, 'p1', 3), 3, 'capped');
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
