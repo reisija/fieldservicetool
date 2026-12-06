@@ -1,0 +1,10 @@
+{
+  "name": "demo-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test 'test/*.test.ts' 'test/acceptance/**/*.test.{ts,js}'",
+    "check": "node scripts/check.ts"
+  }
+}

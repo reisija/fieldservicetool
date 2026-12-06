@@ -1,0 +1,8 @@
+{
+  "tests": {
+    "health.acceptance.fixture.ts": "test/acceptance/A3/health.acceptance.test.ts",
+    "royalty.acceptance.fixture.ts": "test/acceptance/A3/royalty.acceptance.test.ts"
+  },
+  "vacuous": ["test/acceptance/A3/health.acceptance.test.ts"],
+  "genuine": ["test/acceptance/A3/royalty.acceptance.test.ts"]
+}

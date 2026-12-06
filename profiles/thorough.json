@@ -1,0 +1,71 @@
+{
+  "id": "thorough",
+  "budget": {
+    "maxUsd": 30,
+    "perCallMaxUsd": 3,
+    "onThreshold": "pause",
+    "thresholdPct": 80
+  },
+  "planning": {
+    "enabled": true,
+    "maxSlices": 5
+  },
+  "council": {
+    "seats": [
+      "pm",
+      "architect",
+      "skeptic",
+      "ux",
+      "analytics",
+      "nfr",
+      "money"
+    ],
+    "maxRounds": 2,
+    "earlyStopOnConsensus": true
+  },
+  "models": {
+    "tiers": {
+      "low": "sonnet",
+      "medium": "sonnet",
+      "high": "opus",
+      "critical": "fable"
+    },
+    "seatOverrides": {},
+    "allowlist": [
+      "haiku",
+      "sonnet",
+      "opus",
+      "fable"
+    ],
+    "fallback": "sonnet"
+  },
+  "qos": {
+    "readinessThreshold": 90,
+    "loopCaps": {
+      "spec": 3,
+      "build": 5,
+      "review": 3
+    },
+    "reviewers": "all",
+    "gates": {
+      "G2": "always"
+    }
+  },
+  "retro": {
+    "enabled": true
+  },
+  "learn": {
+    "enabled": true,
+    "windowDays": 14
+  },
+  "release": {
+    "flag": "required",
+    "flagMaxAgeDays": 30
+  },
+  "experiment": {
+    "enabled": false
+  },
+  "templates": {
+    "intent": "intent@1"
+  }
+}

@@ -1,0 +1,102 @@
+# Entities match the demo-app domain model (doc 08 §2) and the public API vocabulary
+# (leads, contacts, jobs, invoices, payments: https://getserviceminder.com/platform/integrations).
+# core: true = the 9 entities doc 17 §3 asks for.
+meta:
+  type: semantic-entities
+  owner: PM-ABC
+  source:
+    - docs/08-demo-app-and-backlog.md §2
+    - docs/17-semantic-and-context-layer.md §3
+    - company-os/domain/rules/tenancy.md
+    - https://getserviceminder.com/platform/integrations
+    - https://getserviceminder.com/why-you-need-a-franchise-focused-ecosystem-the-structural-differences-between-franchise-and-enterprise/
+  reviewBy: 2027-03-01
+  status: draft
+  confidence: inferred
+
+entities:
+  - id: e.portfolio
+    core: true
+    key: portfolio_id
+    relationships: [has_many e.franchisor]
+    tenancy: root; reads aggregates of its franchisors
+  - id: e.franchisor
+    core: true
+    key: franchisor_id
+    relationships: [belongs_to e.portfolio, has_many e.franchisee, has_many e.territory, has_many e.royalty_plan, has_many e.brand_template]
+    tenancy: brand; reads all its franchisees' rows
+  - id: e.franchisee
+    core: true
+    key: franchisee_id
+    synonyms: [location, unit]
+    relationships: [belongs_to e.franchisor, has_many e.territory, has_many e.job, has_many e.royalty_period]
+    tenancy: location; sees only itself
+  - id: e.territory
+    core: true
+    key: territory_id
+    fields: [contract_id, postal_codes, franchisee_id]
+    relationships: [belongs_to e.franchisor, held_by e.franchisee (exclusive)]
+    tenancy: franchisor-owned; visible to the holding franchisee
+    rules: [postal codes may not overlap between active territories of one franchisor]
+  - id: e.lead
+    core: true
+    key: lead_id
+    fields: [postal_code, source, created_at, franchisee_id (null until routed)]
+    relationships: [routed_by e.territory, has_many e.job]
+    tenancy: franchisor until routed, then franchisee (T5, T6)
+  - id: e.job
+    core: true
+    key: job_id
+    fields: [status (scheduled, completed, cancelled), lead_id, contact_id, completed_at]
+    relationships: [belongs_to e.franchisee, has_one e.invoice]
+    tenancy: franchisee
+  - id: e.invoice
+    core: true
+    key: invoice_id
+    fields: [status (draft, issued, paid, void), total_cents, issued_at]
+    relationships: [belongs_to e.job, has_many e.payment, has_many e.refund]
+    tenancy: franchisee; locked when its royalty period is closed
+  - id: e.payment
+    core: true
+    key: payment_id
+    fields: [amount_cents, kind (deposit, payment), method (ach, card, wallet), idempotency_key]
+    relationships: [belongs_to e.invoice]
+    tenancy: franchisee
+  - id: e.royalty_period
+    core: true
+    key: royalty_period_id
+    fields: [franchisee_id, starts_on, ends_on, status (open, closed)]
+    relationships: [belongs_to e.franchisee, has_many e.royalty_line]
+    tenancy: franchisee reads; franchisor closes and approves adjustments
+  - id: e.royalty_plan
+    core: false
+    key: royalty_plan_id
+    fields: [rate_bps, minimum_cents]
+    relationships: [belongs_to e.franchisor]
+    tenancy: franchisor writes; franchisee reads its own plan
+  - id: e.royalty_line
+    core: false
+    key: royalty_line_id
+    fields: [amount_cents, kind (base, minimum_topup, adjustment), invoice_ids]
+    relationships: [belongs_to e.royalty_period]
+    tenancy: as royalty_period
+  - id: e.refund
+    core: false
+    key: refund_id
+    fields: [amount_cents, recorded_at]
+    relationships: [belongs_to e.invoice]
+    tenancy: franchisee
+    confidence: inferred (not in doc 08 §2 diagram; needed by m.royalty_base)
+  - id: e.contact
+    core: false
+    key: contact_id
+    synonyms: [customer, client]
+    relationships: [belongs_to e.franchisee, has_many e.job]
+    tenancy: franchisee; personal data, never in events or fixtures with real values
+    confidence: inferred (public API names "contacts"; not in doc 08 §2 diagram)
+  - id: e.brand_template
+    core: false
+    key: brand_template_id
+    fields: [kind (quote, follow_up), version]
+    relationships: [belongs_to e.franchisor, pushed_to many e.franchisee]
+    tenancy: franchisor writes; franchisees read and may override (A7)

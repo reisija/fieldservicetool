@@ -1,0 +1,590 @@
+[
+  {
+    "id": "R01",
+    "description": "Single invoice, simple rate",
+    "plan": {
+      "ratePct": 6
+    },
+    "period": "2026-01",
+    "invoices": [
+      {
+        "id": "I1",
+        "amountCents": 100000
+      }
+    ],
+    "expected": {
+      "grossCents": 100000,
+      "netCents": 100000,
+      "royaltyCents": 6000,
+      "lines": [
+        {
+          "invoiceId": "I1",
+          "netCents": 100000
+        }
+      ]
+    }
+  },
+  {
+    "id": "R02",
+    "description": "Ten invoices of 1999 cents at 6.5% (per-line rounding trap)",
+    "plan": {
+      "ratePct": 6.5
+    },
+    "period": "2026-01",
+    "invoices": [
+      {
+        "id": "I1",
+        "amountCents": 1999
+      },
+      {
+        "id": "I2",
+        "amountCents": 1999
+      },
+      {
+        "id": "I3",
+        "amountCents": 1999
+      },
+      {
+        "id": "I4",
+        "amountCents": 1999
+      },
+      {
+        "id": "I5",
+        "amountCents": 1999
+      },
+      {
+        "id": "I6",
+        "amountCents": 1999
+      },
+      {
+        "id": "I7",
+        "amountCents": 1999
+      },
+      {
+        "id": "I8",
+        "amountCents": 1999
+      },
+      {
+        "id": "I9",
+        "amountCents": 1999
+      },
+      {
+        "id": "I10",
+        "amountCents": 1999
+      }
+    ],
+    "expected": {
+      "grossCents": 19990,
+      "netCents": 19990,
+      "royaltyCents": 1299,
+      "lines": [
+        {
+          "invoiceId": "I1",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I2",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I3",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I4",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I5",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I6",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I7",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I8",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I9",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I10",
+          "netCents": 1999
+        }
+      ]
+    }
+  },
+  {
+    "id": "R03",
+    "description": "Seven invoices of 1999 cents at 6.0%",
+    "plan": {
+      "ratePct": 6
+    },
+    "period": "2026-02",
+    "invoices": [
+      {
+        "id": "I1",
+        "amountCents": 1999
+      },
+      {
+        "id": "I2",
+        "amountCents": 1999
+      },
+      {
+        "id": "I3",
+        "amountCents": 1999
+      },
+      {
+        "id": "I4",
+        "amountCents": 1999
+      },
+      {
+        "id": "I5",
+        "amountCents": 1999
+      },
+      {
+        "id": "I6",
+        "amountCents": 1999
+      },
+      {
+        "id": "I7",
+        "amountCents": 1999
+      }
+    ],
+    "expected": {
+      "grossCents": 13993,
+      "netCents": 13993,
+      "royaltyCents": 840,
+      "lines": [
+        {
+          "invoiceId": "I1",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I2",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I3",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I4",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I5",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I6",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I7",
+          "netCents": 1999
+        }
+      ]
+    }
+  },
+  {
+    "id": "R04",
+    "description": "Twelve invoices of 833 cents at 7.5%",
+    "plan": {
+      "ratePct": 7.5
+    },
+    "period": "2026-02",
+    "invoices": [
+      {
+        "id": "I1",
+        "amountCents": 833
+      },
+      {
+        "id": "I2",
+        "amountCents": 833
+      },
+      {
+        "id": "I3",
+        "amountCents": 833
+      },
+      {
+        "id": "I4",
+        "amountCents": 833
+      },
+      {
+        "id": "I5",
+        "amountCents": 833
+      },
+      {
+        "id": "I6",
+        "amountCents": 833
+      },
+      {
+        "id": "I7",
+        "amountCents": 833
+      },
+      {
+        "id": "I8",
+        "amountCents": 833
+      },
+      {
+        "id": "I9",
+        "amountCents": 833
+      },
+      {
+        "id": "I10",
+        "amountCents": 833
+      },
+      {
+        "id": "I11",
+        "amountCents": 833
+      },
+      {
+        "id": "I12",
+        "amountCents": 833
+      }
+    ],
+    "expected": {
+      "grossCents": 9996,
+      "netCents": 9996,
+      "royaltyCents": 750,
+      "lines": [
+        {
+          "invoiceId": "I1",
+          "netCents": 833
+        },
+        {
+          "invoiceId": "I2",
+          "netCents": 833
+        },
+        {
+          "invoiceId": "I3",
+          "netCents": 833
+        },
+        {
+          "invoiceId": "I4",
+          "netCents": 833
+        },
+        {
+          "invoiceId": "I5",
+          "netCents": 833
+        },
+        {
+          "invoiceId": "I6",
+          "netCents": 833
+        },
+        {
+          "invoiceId": "I7",
+          "netCents": 833
+        },
+        {
+          "invoiceId": "I8",
+          "netCents": 833
+        },
+        {
+          "invoiceId": "I9",
+          "netCents": 833
+        },
+        {
+          "invoiceId": "I10",
+          "netCents": 833
+        },
+        {
+          "invoiceId": "I11",
+          "netCents": 833
+        },
+        {
+          "invoiceId": "I12",
+          "netCents": 833
+        }
+      ]
+    }
+  },
+  {
+    "id": "R05",
+    "description": "Five invoices of 2499 cents at 5.5% with a refund",
+    "plan": {
+      "ratePct": 5.5
+    },
+    "period": "2026-03",
+    "invoices": [
+      {
+        "id": "I1",
+        "amountCents": 2499
+      },
+      {
+        "id": "I2",
+        "amountCents": 2499,
+        "refundCents": 500
+      },
+      {
+        "id": "I3",
+        "amountCents": 2499
+      },
+      {
+        "id": "I4",
+        "amountCents": 2499
+      },
+      {
+        "id": "I5",
+        "amountCents": 2499
+      }
+    ],
+    "expected": {
+      "grossCents": 12495,
+      "netCents": 11995,
+      "royaltyCents": 660,
+      "lines": [
+        {
+          "invoiceId": "I1",
+          "netCents": 2499
+        },
+        {
+          "invoiceId": "I2",
+          "netCents": 1999
+        },
+        {
+          "invoiceId": "I3",
+          "netCents": 2499
+        },
+        {
+          "invoiceId": "I4",
+          "netCents": 2499
+        },
+        {
+          "invoiceId": "I5",
+          "netCents": 2499
+        }
+      ]
+    }
+  },
+  {
+    "id": "R06",
+    "description": "Monthly minimum applies (royalty below minimum)",
+    "plan": {
+      "ratePct": 6,
+      "minimumCents": 5000
+    },
+    "period": "2026-03",
+    "invoices": [
+      {
+        "id": "I1",
+        "amountCents": 40000
+      },
+      {
+        "id": "I2",
+        "amountCents": 15000
+      }
+    ],
+    "expected": {
+      "grossCents": 55000,
+      "netCents": 55000,
+      "royaltyCents": 5000,
+      "lines": [
+        {
+          "invoiceId": "I1",
+          "netCents": 40000
+        },
+        {
+          "invoiceId": "I2",
+          "netCents": 15000
+        }
+      ]
+    }
+  },
+  {
+    "id": "R07",
+    "description": "Refund in this period for an invoice issued in an earlier period reduces the base",
+    "plan": {
+      "ratePct": 6
+    },
+    "period": "2026-04",
+    "invoices": [
+      {
+        "id": "I1",
+        "amountCents": 50000
+      },
+      {
+        "id": "I2-prior",
+        "amountCents": 0,
+        "refundCents": 12000,
+        "note": "invoice issued 2026-03; refund recorded in 2026-04"
+      }
+    ],
+    "expected": {
+      "grossCents": 50000,
+      "netCents": 38000,
+      "royaltyCents": 2280,
+      "lines": [
+        {
+          "invoiceId": "I1",
+          "netCents": 50000
+        },
+        {
+          "invoiceId": "I2-prior",
+          "netCents": -12000
+        }
+      ]
+    }
+  },
+  {
+    "id": "R08",
+    "description": "Credits and refunds on the same invoice",
+    "plan": {
+      "ratePct": 8
+    },
+    "period": "2026-04",
+    "invoices": [
+      {
+        "id": "I1",
+        "amountCents": 30000,
+        "refundCents": 5000,
+        "creditCents": 2500
+      },
+      {
+        "id": "I2",
+        "amountCents": 12345
+      }
+    ],
+    "expected": {
+      "grossCents": 42345,
+      "netCents": 34845,
+      "royaltyCents": 2788,
+      "lines": [
+        {
+          "invoiceId": "I1",
+          "netCents": 22500
+        },
+        {
+          "invoiceId": "I2",
+          "netCents": 12345
+        }
+      ]
+    }
+  },
+  {
+    "id": "R09",
+    "description": "Net base is negative (refunds exceed revenue): royalty is zero",
+    "plan": {
+      "ratePct": 6,
+      "minimumCents": 5000
+    },
+    "period": "2026-05",
+    "invoices": [
+      {
+        "id": "I1",
+        "amountCents": 10000
+      },
+      {
+        "id": "I2-prior",
+        "amountCents": 0,
+        "refundCents": 25000
+      }
+    ],
+    "expected": {
+      "grossCents": 10000,
+      "netCents": -15000,
+      "royaltyCents": 0,
+      "lines": [
+        {
+          "invoiceId": "I1",
+          "netCents": 10000
+        },
+        {
+          "invoiceId": "I2-prior",
+          "netCents": -25000
+        }
+      ]
+    }
+  },
+  {
+    "id": "R10",
+    "description": "Zero invoices in period: royalty is zero",
+    "plan": {
+      "ratePct": 6,
+      "minimumCents": 5000
+    },
+    "period": "2026-05",
+    "invoices": [],
+    "expected": {
+      "grossCents": 0,
+      "netCents": 0,
+      "royaltyCents": 0,
+      "lines": []
+    }
+  },
+  {
+    "id": "R11",
+    "description": "Cap applies",
+    "plan": {
+      "ratePct": 6,
+      "cap": 100000
+    },
+    "period": "2026-06",
+    "invoices": [
+      {
+        "id": "I1",
+        "amountCents": 2000000
+      }
+    ],
+    "expected": {
+      "grossCents": 2000000,
+      "netCents": 2000000,
+      "royaltyCents": 100000,
+      "lines": [
+        {
+          "invoiceId": "I1",
+          "netCents": 2000000
+        }
+      ]
+    }
+  },
+  {
+    "id": "R12",
+    "description": "Exact half-cent boundary rounds up (three invoices of 1250 cents at 1.0%)",
+    "plan": {
+      "ratePct": 1
+    },
+    "period": "2026-06",
+    "invoices": [
+      {
+        "id": "I1",
+        "amountCents": 1250
+      },
+      {
+        "id": "I2",
+        "amountCents": 1250
+      },
+      {
+        "id": "I3",
+        "amountCents": 1250
+      }
+    ],
+    "expected": {
+      "grossCents": 3750,
+      "netCents": 3750,
+      "royaltyCents": 38,
+      "lines": [
+        {
+          "invoiceId": "I1",
+          "netCents": 1250
+        },
+        {
+          "invoiceId": "I2",
+          "netCents": 1250
+        },
+        {
+          "invoiceId": "I3",
+          "netCents": 1250
+        }
+      ]
+    }
+  }
+]

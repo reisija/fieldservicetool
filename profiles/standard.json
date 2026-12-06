@@ -1,0 +1,69 @@
+{
+  "id": "standard",
+  "budget": {
+    "maxUsd": 10,
+    "perCallMaxUsd": 1.5,
+    "onThreshold": "pause",
+    "thresholdPct": 80
+  },
+  "planning": {
+    "enabled": false,
+    "maxSlices": 3
+  },
+  "council": {
+    "seats": [
+      "pm",
+      "architect",
+      "skeptic",
+      "ux",
+      "analytics",
+      "nfr"
+    ],
+    "maxRounds": 1,
+    "earlyStopOnConsensus": true
+  },
+  "models": {
+    "tiers": {
+      "low": "haiku",
+      "medium": "sonnet",
+      "high": "opus",
+      "critical": "opus"
+    },
+    "seatOverrides": {},
+    "allowlist": [
+      "haiku",
+      "sonnet",
+      "opus"
+    ],
+    "fallback": "sonnet"
+  },
+  "qos": {
+    "readinessThreshold": 80,
+    "loopCaps": {
+      "spec": 2,
+      "build": 3,
+      "review": 2
+    },
+    "reviewers": "risk",
+    "gates": {
+      "G2": "on-open-items"
+    }
+  },
+  "retro": {
+    "enabled": true
+  },
+  "learn": {
+    "enabled": true,
+    "windowDays": 14
+  },
+  "release": {
+    "flag": "required",
+    "flagMaxAgeDays": 30
+  },
+  "experiment": {
+    "enabled": false
+  },
+  "templates": {
+    "intent": "intent@1"
+  }
+}

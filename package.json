@@ -1,0 +1,17 @@
+{
+  "name": "intent-to-ship",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "factory": "node engine/cli.ts",
+    "test:engine": "node --test 'engine/**/*.test.ts' 'seats/**/*.test.ts'",
+    "check:factory": "node --test 'engine/**/*.test.ts' 'seats/**/*.test.ts' 'bench/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1"
+  }
+}

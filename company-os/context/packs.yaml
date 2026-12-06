@@ -1,0 +1,113 @@
+# Context broker: static manifest (doc 17 §4). Not broker code (that is factory backlog F5).
+# For each seat: the vault paths the broker may return in context_pack(seat, change_id).
+# Least privilege (C1): anything not listed is not returned. `deny` wins over `include`.
+# Runtime inputs (intent, spec, diff, prior artifacts) come from work/<id>/ and are listed
+# under `runtime` for reference only; the engine supplies them.
+meta:
+  type: context-manifest
+  owner: PM-ABC
+  source:
+    - docs/17-semantic-and-context-layer.md §4
+    - docs/03-architecture-design.md §4 (seat table)
+    - docs/04-workflow-state-machine.md §4 (P9, P11)
+    - docs/02-product-spec.md (NFR-3)
+  reviewBy: 2027-03-01
+  status: draft
+  confidence: inferred
+  version: 1
+
+# Fields the broker attaches to every returned item (C2, C3).
+itemFields:
+  id: vault path, e.g. company-os/domain/rules/royalty.md
+  provenance: "<path>@<git commit>, resolved at context:build"
+  owner: frontmatter.owner (meta.owner for YAML)
+  reviewBy: frontmatter.reviewBy
+  status: frontmatter.status
+  confidence: frontmatter.confidence (sourced | inferred | hypothesis)
+  critical: frontmatter.critical, default false
+  stale: "true if today > reviewBy, or a path in staleIfChanged changed after the item's commit"
+
+freshness:
+  onStale: return with stale=true
+  onStaleCritical: seat must abstain with a question (P11)
+  onHypothesis: never cited as evidence (Q-F2)
+  staleIfChanged:
+    company-os/domain/rules/royalty.md: [demo-app/src/royalty/**, demo-app/migrations/**]
+    company-os/domain/rules/tenancy.md: [demo-app/src/**/tenancy*, demo-app/migrations/**]
+    company-os/domain/money.md: [demo-app/src/invoicing/**, demo-app/src/payments/**]
+    company-os/semantic/metrics.yaml: [demo-app/src/rollups/**]
+
+budget:
+  maxTokensPerPack: 60000   # NFR-3
+
+# Every seat gets these.
+always:
+  - company-os/constitution.md
+
+# Denied to every seat unless the seat lists it under `include`.
+denyByDefault:
+  - demo-app/legacy/**
+
+seats:
+  triage:
+    include: [company-os/PRODUCT.md, company-os/strategy/non-goals.md]
+    runtime: [intent]
+  planner:
+    include: [company-os/PRODUCT.md, company-os/strategy/**, company-os/decisions/**]
+    runtime: [intent, backlog/**]
+  pm:
+    include: [company-os/**]
+    deny: [company-os/context/**]
+    runtime: [intent, change artifacts]
+  ux:
+    include: [company-os/customers/personas/**, company-os/domain/glossary.md, company-os/strategy/non-goals.md]
+    runtime: [intent]
+  architect:
+    include: [company-os/CONSTRAINTS.md, company-os/decisions/**, company-os/semantic/entities.yaml, company-os/domain/rules/tenancy.md]
+    runtime: [intent, code index]
+  performance-nfr:
+    include: [company-os/nfr-baseline.md, company-os/CONSTRAINTS.md, company-os/policies/**]   # policy packs written by another agent
+    runtime: [intent]
+  money-correctness:
+    include: [company-os/domain/glossary.md, company-os/domain/money.md, company-os/domain/rules/royalty.md, company-os/semantic/metrics.yaml]
+    runtime: [intent, demo-app/legacy/** (parity fixtures, per doc 03 §4; P9 binds the builder only)]
+  analytics:
+    include: [company-os/analytics/event-taxonomy.md, company-os/semantic/**]
+    runtime: [intent]
+  skeptic:
+    include: [company-os/process/ai-failure-modes.md, company-os/domain/rules/**, company-os/domain/money.md, company-os/domain/glossary.md]
+    runtime: [all council positions]
+  clarifier:
+    include: [company-os/domain/glossary.md, company-os/domain/rules/**, company-os/semantic/**]
+    runtime: [proposal, delta specs]
+  spec-writer:
+    include: [company-os/domain/glossary.md, company-os/domain/rules/**, company-os/domain/money.md, company-os/semantic/**, company-os/analytics/event-taxonomy.md, company-os/process/dor.md]
+    runtime: [council outcome, G2 decisions]
+  readiness-verifier:
+    include: [company-os/process/dor.md, company-os/semantic/metrics.yaml, company-os/domain/glossary.md]
+    runtime: [spec, rubric]
+  validator:
+    include: [company-os/domain/rules/**, company-os/domain/money.md, company-os/semantic/metrics.yaml]
+    runtime: [scenarios, API, existing tests]
+  builder:
+    include: [company-os/CONSTRAINTS.md, company-os/domain/glossary.md, company-os/domain/rules/**, company-os/domain/money.md, company-os/semantic/**, company-os/analytics/event-taxonomy.md, company-os/process/dod.md]
+    deny: [demo-app/legacy/**, company-os/domain/legacy/**]   # P9 oracle blindness; non-overridable
+    runtime: [spec, tasks, work order, code in worktree]
+  reviewers:
+    include: [company-os/CONSTRAINTS.md, company-os/domain/rules/**, company-os/domain/money.md, company-os/process/dod.md, company-os/process/ai-failure-modes.md]
+    runtime: [diff, spec]
+  qa-validator:
+    include: [company-os/customers/personas/**, company-os/process/dod.md]
+    runtime: [running app, scenarios]
+  recovery:
+    include: [company-os/domain/**]
+    runtime: [demo-app/legacy/** (legacy notes, code, fixtures; doc 12 §6)]
+  retro:
+    include: [company-os/process/**, company-os/decisions/**, company-os/INDEX.md]
+    runtime: [change audit, telemetry, gate results]
+  learn:
+    include: [company-os/semantic/metrics.yaml, company-os/strategy/vision.md]
+    runtime: [outcome metrics]
+  trace-scorers:
+    include: [company-os/domain/rules/**, company-os/process/ai-failure-modes.md]
+    runtime: [sampled traces]

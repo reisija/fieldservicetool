@@ -1,0 +1,102 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { GateDecision } from './types.ts';
+import { debitCall, recordGate, transition } from './engine.ts';
+import { createChange, loadChange, readAudit, readTelemetry, saveChange, verifyAuditChain, workDir } from './store/store.ts';
+import { resolveProfile } from './profiles/resolve.ts';
+
+const ROOT = join(import.meta.dirname, '..');
+const ENGINE = { kind: 'engine' } as const;
+const setup = (profileId = 'standard', labels: string[] = []) => {
+  const root = mkdtempSync(join(tmpdir(), 'its-engine-'));
+  createChange(root, { id: 'c1', title: 'T', target: 'demo-app', profile: resolveProfile(ROOT, profileId), labels });
+  return root;
+};
+const gd = (gate: GateDecision['gate'], decision: GateDecision['decision'], approver = 'pat'): GateDecision =>
+  ({ gate, decision, approver, ts: new Date().toISOString() });
+
+test('crash-resume: state survives a reload from disk', () => {
+  const root = setup();
+  transition(root, 'c1', 'submit', { actor: ENGINE });
+  const r = transition(root, 'c1', 'triage_done', { actor: ENGINE });
+  const reloaded = loadChange(root, 'c1');
+  assert.equal(reloaded.state, 'G1_framing');
+  assert.deepEqual(reloaded, r.change);
+  assert.equal(verifyAuditChain(root, 'c1').ok, true);
+  const names = readTelemetry(root, 'c1').map((e) => e.name);
+  assert.deepEqual(names, ['change.transitioned', 'change.transitioned', 'gate.opened']);
+});
+
+test('refusal is audited as policy.violation and state is unchanged', () => {
+  const root = setup();
+  const r = transition(root, 'c1', 'submit', { actor: { kind: 'agent', seat: 'pm' } });
+  assert.equal(r.ok, false);
+  assert.equal(loadChange(root, 'c1').state, 'draft');
+  const last = readAudit(root, 'c1').at(-1)!;
+  assert.equal(last.type, 'policy.violation');
+  assert.equal((last.data.violations as any[])[0].rule, 'P1');
+});
+
+test('happy path to G3 via recordGate; engine cannot decide G3 (P5)', () => {
+  const root = setup();
+  transition(root, 'c1', 'submit', { actor: ENGINE });
+  transition(root, 'c1', 'triage_done', { actor: ENGINE });
+  assert.equal(recordGate(root, 'c1', gd('G1', 'approve')).change.state, 'council');
+  assert.ok(existsSync(join(workDir(root, 'c1'), 'gates', 'G1.json')));
+  assert.equal(transition(root, 'c1', 'open_items', { actor: ENGINE }).change.state, 'G2_tradeoffs');
+  assert.equal(recordGate(root, 'c1', gd('G2', 'decided')).change.state, 'spec');
+  assert.equal(transition(root, 'c1', 'readiness_pass', { actor: ENGINE, readinessScore: 85 }).change.state, 'G3_spec_freeze');
+
+  const r = recordGate(root, 'c1', gd('G3', 'approve', 'engine'), { actor: ENGINE });
+  assert.equal(r.ok, false);
+  assert.equal(r.violations[0].rule, 'P5');
+  assert.ok(!existsSync(join(workDir(root, 'c1'), 'gates', 'G3.json')), 'refused decision writes no gate file');
+  assert.equal(recordGate(root, 'c1', gd('G3', 'approve')).change.state, 'build');
+  assert.equal(verifyAuditChain(root, 'c1').ok, true);
+});
+
+test('loop cap: verify fails until blocked with loop-cap:build, then resume', () => {
+  const root = setup('fast');   // build cap 2
+  saveChange(root, { ...loadChange(root, 'c1'), state: 'verify' });
+  assert.equal(transition(root, 'c1', 'checks_fail', { actor: ENGINE }).change.loops.build, 1);
+  transition(root, 'c1', 'builder_done', { actor: ENGINE });
+  transition(root, 'c1', 'checks_fail', { actor: ENGINE });
+  transition(root, 'c1', 'builder_done', { actor: ENGINE });
+  const r = transition(root, 'c1', 'checks_fail', { actor: ENGINE });
+  assert.equal(r.change.state, 'blocked');
+  assert.equal(r.change.blockedReason, 'loop-cap:build');
+  assert.equal(r.change.previousState, 'verify');
+  assert.ok(readTelemetry(root, 'c1').some((e) => e.name === 'loop.capped'));
+  const back = transition(root, 'c1', 'resume', { actor: { kind: 'human', name: 'pat' } });
+  assert.equal(back.change.state, 'verify');
+  assert.equal(back.change.previousState, undefined);
+});
+
+test('P4: budget ceiling blocks the change', () => {
+  const root = setup('fast');   // maxUsd 3 → ceiling 3.75, degrade at threshold
+  saveChange(root, { ...loadChange(root, 'c1'), state: 'build' });
+  const a = debitCall(root, 'c1', 3.7, { seat: 'builder', model: 'sonnet' });
+  assert.equal(a.change.state, 'build');
+  const b = debitCall(root, 'c1', 0.1, { seat: 'builder' });
+  assert.equal(b.overCeiling, true);
+  assert.equal(b.change.state, 'blocked');
+  assert.equal(b.change.blockedReason, 'budget-ceiling');
+  assert.ok(readAudit(root, 'c1').some((r) => r.type === 'budget.debit'));
+  assert.equal(verifyAuditChain(root, 'c1').ok, true);
+});
+
+test('pause profile blocks at threshold; degrade profile degrades instead', () => {
+  const root = setup('standard');   // 80% of 10 = 8, pause
+  saveChange(root, { ...loadChange(root, 'c1'), state: 'council' });
+  assert.equal(debitCall(root, 'c1', 8).change.blockedReason, 'budget-threshold');
+
+  const root2 = setup('fast');      // 80% of 3 = 2.4, degrade
+  saveChange(root2, { ...loadChange(root2, 'c1'), state: 'council' });
+  const d = debitCall(root2, 'c1', 2.5, { projectedUsd: 1 });
+  assert.equal(d.change.state, 'council');
+  assert.equal(d.change.profile.models.tiers.medium, 'haiku');
+  assert.equal(readAudit(root2, 'c1').filter((r) => r.type === 'budget.degraded').length, 3);
+});

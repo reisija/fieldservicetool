@@ -1,0 +1,30 @@
+meta:
+  type: semantic-dimensions
+  owner: PM-ABC
+  source: [docs/17-semantic-and-context-layer.md §3, https://getserviceminder.com/platform/reporting, https://getserviceminder.com/]
+  reviewBy: 2027-03-01
+  status: draft
+  confidence: inferred
+
+dimensions:
+  - id: location
+    entity: e.franchisee
+    key: franchisee_id
+    note: Visible to a franchisee only for itself (tenancy T2).
+  - id: franchisor
+    entity: e.franchisor
+    key: franchisor_id
+  - id: portfolio
+    entity: e.portfolio
+    key: portfolio_id
+    note: Aggregates only (tenancy T4, hypothesis).
+  - id: period
+    values: [day, week, month, royalty_period]
+    note: Weeks start Monday, UTC (hypothesis). royalty_period follows e.royalty_period.
+  - id: service_category
+    source: https://getserviceminder.com/ (verticals) and https://getserviceminder.com/platform/reporting (revenue by service line)
+    values: [cleaning, commercial, handyman, landscaping, painting, pest_control, remodeling, roofing, windows]
+    note: Taken from the site's industry list; per-brand service lines are finer and not modelled.
+  - id: territory
+    entity: e.territory
+    key: territory_id

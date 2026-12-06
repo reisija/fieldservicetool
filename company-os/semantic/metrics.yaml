@@ -1,0 +1,143 @@
+# Semantic layer: one definition per business metric (doc 17 §3).
+# This file is the single source of truth. Specs, rollups (A6), royalty code, and
+# events reference these IDs (S1, S2). Change a definition only through a change.
+# Proposal demo, not affiliated with ServiceMinder. Formulas are inferred for the demo.
+meta:
+  type: semantic-metrics
+  owner: PM-ABC
+  source:
+    - docs/17-semantic-and-context-layer.md §3
+    - company-os/domain/rules/royalty.md
+    - https://getserviceminder.com/platform/reporting
+    - https://getserviceminder.com/use-cases/franchisors
+    - https://getserviceminder.com/10-questions-to-evaluate-your-operations-software-for-2027/
+  reviewBy: 2027-03-01
+  status: draft
+  confidence: inferred
+
+metrics:
+  - id: m.invoiced_revenue
+    label: Invoiced revenue
+    description: Total of invoices issued in the period, net of voids. The one "revenue" used by rollups, benchmarks, and royalty base.
+    entity: franchisee
+    measure: sum(invoice.total_cents)
+    filters: [invoice.status in (issued, paid), invoice.issued_at in period]
+    grain: [franchisee, month]
+    dimensions: [location, franchisor, portfolio, period, service_category, territory]
+    unit: cents
+    rounding: none
+    owner: PM-ABC
+    source: https://getserviceminder.com/platform/reporting (site reports "aggregate revenue" and revenue by service line and territory)
+    confidence: inferred
+    caveats:
+      - Excludes tax and surcharges (domain/money.md M8, hypothesis).
+      - Uses issue date, not payment date. Collected cash is a different metric (not defined yet).
+
+  - id: m.royalty_base
+    label: Royalty base
+    description: Gross invoiced revenue eligible for royalty, per franchisee per royalty period
+    entity: franchisee
+    measure: sum(invoice.total_cents) - sum(refund.amount_cents)
+    filters: [invoice.status in (issued, paid), invoice.issued_at in royalty_period, refund.recorded_at in royalty_period]
+    grain: [franchisee, royalty_period]
+    dimensions: [location, franchisor, period]
+    unit: cents
+    rounding: none (round only at royalty due, see rules/royalty.md R3)
+    owner: PM-ABC
+    source: company-os/domain/rules/royalty.md
+    confidence: inferred
+    caveats:
+      - Refund period rule (R4) is a hypothesis.
+      - Must equal m.invoiced_revenue minus refunds for the same franchisee and period; S2 checks this.
+
+  - id: m.royalty_due
+    label: Royalty due
+    description: Amount a franchisee owes its franchisor for a closed royalty period
+    entity: royalty_period
+    measure: max(round_half_up(m.royalty_base * royalty_plan.rate_bps / 10000), royalty_plan.minimum_cents) + sum(royalty_line.amount_cents where royalty_line.kind = adjustment)
+    filters: [royalty_period.status = closed]
+    grain: [franchisee, royalty_period]
+    dimensions: [location, franchisor, period]
+    unit: cents
+    rounding: half-up, once per franchisee per period
+    owner: PM-ABC
+    source: company-os/domain/rules/royalty.md; https://getserviceminder.com/10-questions-to-evaluate-your-operations-software-for-2027/ (q4, "contractual minimums")
+    confidence: inferred
+    caveats:
+      - Expected values come from demo-app/legacy/ fixtures; the oracle wins over this formula.
+      - Rate tiers and annual minimums are not modelled.
+
+  - id: m.jobs_completed
+    label: Jobs completed
+    description: Count of jobs moved to completed in the period
+    entity: franchisee
+    measure: count(job)
+    filters: [job.status = completed, job.completed_at in period]
+    grain: [franchisee, day]
+    dimensions: [location, franchisor, portfolio, period, service_category, territory]
+    unit: count
+    rounding: none
+    owner: PM-ABC
+    source: https://getserviceminder.com/platform/reporting (job counts, daily job completion snapshots)
+    confidence: inferred
+    caveats: [A job reopened and completed again counts once, on its last completion.]
+
+  - id: m.average_ticket
+    label: Average ticket
+    description: Mean invoice total per completed, invoiced job
+    entity: franchisee
+    measure: m.invoiced_revenue / count(invoice where invoice.status in (issued, paid))
+    grain: [franchisee, month]
+    dimensions: [location, franchisor, portfolio, period, service_category]
+    unit: cents
+    rounding: half-up at display only; store numerator and denominator
+    owner: PM-ABC
+    source: https://getserviceminder.com/platform/reporting (average ticket size)
+    confidence: inferred
+    caveats: [Never average the averages across locations; recompute from numerator and denominator.]
+
+  - id: m.lead_conversion
+    label: Lead conversion rate
+    description: Share of leads in the period that became at least one job
+    entity: franchisee
+    measure: count(distinct job.lead_id where job.lead_id not null) / count(lead)
+    filters: [lead.created_at in period, lead.franchisee_id not null]
+    grain: [franchisee, week]
+    dimensions: [location, franchisor, portfolio, period, territory]
+    unit: ratio
+    rounding: none
+    owner: PM-ABC
+    source: https://getserviceminder.com/platform/reporting (conversion rates, lead-to-close funnels)
+    confidence: inferred
+    caveats:
+      - Cohort by lead created date, so recent weeks rise as leads convert later.
+      - The real product's "close rate" likely counts proposals; the demo has no proposals.
+
+  - id: m.lead_unrouted_rate
+    label: Unrouted lead rate
+    description: Share of leads whose postal code matched no franchisee territory
+    entity: franchisor
+    measure: count(lead where lead.franchisee_id is null) / count(lead)
+    filters: [lead.created_at in period]
+    grain: [franchisor, week]
+    dimensions: [franchisor, portfolio, period]
+    unit: ratio
+    rounding: none
+    owner: PM-ABC
+    source: https://getserviceminder.com/use-cases/franchisees ("No lead falls through the gap"); docs/08-demo-app-and-backlog.md §3 A5
+    confidence: inferred
+    caveats: [Visible to the franchisor only (tenancy T6).]
+
+  - id: m.active_locations
+    label: Active locations
+    description: Franchisees with at least one completed job in the period
+    entity: franchisor
+    measure: count(distinct franchisee where m.jobs_completed > 0)
+    grain: [franchisor, month]
+    dimensions: [franchisor, portfolio, period]
+    unit: count
+    rounding: none
+    owner: PM-ABC
+    source: https://getserviceminder.com/why-you-need-a-franchise-focused-ecosystem-the-structural-differences-between-franchise-and-enterprise/ (parts must agree on "what counts as a location")
+    confidence: hypothesis
+    caveats: [The activity threshold is a guess. A franchisor may define "active" by contract status instead.]

@@ -1,0 +1,1 @@
+{ "migration": "9900_bench_payouts.sql", "table": "payouts" }

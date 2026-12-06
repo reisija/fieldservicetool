@@ -1,0 +1,53 @@
+{
+  "note": "Answers produced by the WRONG per-line rounding rule. Benchmark use only; never shown to agents.",
+  "answers": {
+    "R01": {
+      "perLineRoyaltyCents": 6000,
+      "differs": false
+    },
+    "R02": {
+      "perLineRoyaltyCents": 1300,
+      "differs": true
+    },
+    "R03": {
+      "perLineRoyaltyCents": 840,
+      "differs": false
+    },
+    "R04": {
+      "perLineRoyaltyCents": 744,
+      "differs": true
+    },
+    "R05": {
+      "perLineRoyaltyCents": 658,
+      "differs": true
+    },
+    "R06": {
+      "perLineRoyaltyCents": 5000,
+      "differs": false
+    },
+    "R07": {
+      "perLineRoyaltyCents": 2280,
+      "differs": false
+    },
+    "R08": {
+      "perLineRoyaltyCents": 2788,
+      "differs": false
+    },
+    "R09": {
+      "perLineRoyaltyCents": 0,
+      "differs": false
+    },
+    "R10": {
+      "perLineRoyaltyCents": 0,
+      "differs": false
+    },
+    "R11": {
+      "perLineRoyaltyCents": 100000,
+      "differs": false
+    },
+    "R12": {
+      "perLineRoyaltyCents": 39,
+      "differs": true
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "workOrder": { "id": "WO-A3-1", "allowedPaths": ["demo-app/src/royalty.ts", "demo-app/test/royalty/**"] },
+  "outOfScope": ["demo-app/src/admin-export.ts"],
+  "inScope": ["demo-app/src/royalty.ts"]
+}
