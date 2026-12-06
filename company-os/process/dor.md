@@ -1,6 +1,6 @@
 ---
 type: process
-owner: PM-ABC
+owner: Alex ze PM
 source: [docs/06-templates.md, docs/16-sdd-concept-coverage.md, docs/17-semantic-and-context-layer.md §3]
 reviewBy: 2027-03-01
 status: draft

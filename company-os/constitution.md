@@ -1,5 +1,5 @@
 ---
-owner: PM-ABC
+owner: Alex ze PM
 source: docs/16-sdd-concept-coverage.md §4
 reviewBy: 2027-03-01
 ---

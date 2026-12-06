@@ -23,6 +23,10 @@ requiredSections: [Success metric, Guardrails, Adoption, Quality since release, 
 | Semantic ID | Target | Actual (engine) | Met? |
 |---|---|---|---|
 
+### Desired outcomes (only if the intent names a `job`, doc 10 §2.1)
+| Outcome ID | Semantic ID or `none yet` | Baseline | Actual (engine) | Moved as intended? |
+|---|---|---|---|---|
+
 ## Guardrails
 | Semantic ID | Threshold | Actual (engine) | Canary verdict |
 |---|---|---|---|

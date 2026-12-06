@@ -2,7 +2,7 @@
 type: policy
 pack: security
 extends: owasp-api
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - docs/12-governance-traceability.md §9
   - https://owasp.org/API-Security/

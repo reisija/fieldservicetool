@@ -1,6 +1,6 @@
 ---
 type: persona
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - https://getserviceminder.com/use-cases/for-service-technicians
   - https://getserviceminder.com/platform/mobile-app

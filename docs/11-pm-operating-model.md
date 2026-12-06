@@ -47,6 +47,7 @@ flowchart LR
 | Section | Content | Source |
 |---|---|---|
 | Success metric | Actual vs target for the spec's semantic metric ID | semantic layer (doc 17 §3), telemetry |
+| Desired outcomes | For an intent with a `job`: each listed outcome from the job map (doc 10 §2.1), measured through its semantic metric ID. An outcome marked `metric: none yet` shows as "not measured", never as met. | job map, semantic layer, telemetry |
 | Guardrails | The change's counter-metrics (doc 13) and the canary analysis record | canary record (doc 12 §10.2), telemetry |
 | Adoption | Flag exposure (locations in each step) and usage events | flag registry, event taxonomy |
 | Quality since release | Escaped defects and incidents attributed to the change | `defect.escaped`, doc 21 attribution |
@@ -54,6 +55,8 @@ flowchart LR
 | Qualitative feedback | Quotes and notes, each labelled by source. Synthetic feedback is labelled synthetic and never counted as evidence. | inbox, interviews |
 | Experiment readout | If the intent had an experiment: the engine-computed readout (P26, `templates/experiment.md`) | doc 12 §10.3 |
 | Decision | keep / iterate / roll back / cancel, with reasons | G5 |
+
+**The outcome loop.** A job map's desired outcome is named in the intent (`desiredOutcomes[]`), framed by the PM and UX seats, carried into the spec's success metric as a semantic ID, released behind a flag, and measured here at G5. That closes the loop job → intent → spec → release → outcome. A G5 miss on an outcome is evidence against the job map's hypothesis and feeds a retro proposal to revise the map.
 
 Where the outcome goes:
 - **Scoring calibration.** Predicted impact vs the G5 outcome feeds DiagMtrc15 (doc 19 §8).

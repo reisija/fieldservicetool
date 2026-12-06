@@ -1,6 +1,6 @@
 ---
 type: strategy
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - https://getserviceminder.com/
   - https://getserviceminder.com/10-questions-to-evaluate-your-operations-software-for-2027/

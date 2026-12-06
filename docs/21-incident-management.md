@@ -39,6 +39,22 @@ stateDiagram-v2
 | `postmortem` | Resolved | Postmortem reviewed at gate **PM1**, and **all action items filed as changes** | IC + PM |
 | `closed` | PM1 approved | n/a | n/a |
 
+### 2.1 Incident types
+
+Every incident record has a type (`templates/incident.md`, field `incidentType`). The type picks the default runbook and the postmortem focus. Severity is set separately.
+
+| Type | Target | Typical signal | Default first mitigation | Demo scenario (§11) |
+|---|---|---|---|---|
+| `performance` | demo-app | p95 SLO burn, slow rollup | Roll back (Argo) or disable the flag | Seeded slow rollup |
+| `money-correctness` | demo-app | Parity break on `main`, wrong royalty totals | Revert, freeze the area | Parity break on `main` |
+| `tenant-leak` | demo-app | Tenant-leak test fails on `main`, manual report | Disable the endpoint, freeze the area | n/a |
+| `outage` | demo-app | Health check down, error-rate alert | Roll back | n/a |
+| `data-loss` | demo-app | Dropped table, deleted volume, failed restore drill | Lock writes, restore from backup within RTO (`RB-db-backup-restore`), measure loss against RPO | Data loss in prod (DR) |
+| `canary-failure` | demo-app | A canary step fails analysis (doc 12 §10.2) | Automatic rollback or flag off | Canary failure |
+| `factory-release` | factory | Benchmark regression after activation | `factory rollback` to the previous release | Bad factory release |
+| `factory-self-check` | factory | Stuck change, runaway spend, broken audit hash chain (§3) | Pause the affected change or pipeline | n/a |
+| `other` | either | Anything else. The postmortem proposes a new type if it recurs. | IC decides | n/a |
+
 ### Severity (configurable, `incidents/severity.md`)
 
 | Sev | Definition (demo app) | Definition (factory) | Response |

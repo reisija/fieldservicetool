@@ -2,7 +2,7 @@
 type: rule
 critical: true
 applies-to: [tenancy]
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - https://getserviceminder.com/10-questions-to-evaluate-your-operations-software-for-2027/
   - https://getserviceminder.com/why-you-need-a-franchise-focused-ecosystem-the-structural-differences-between-franchise-and-enterprise/

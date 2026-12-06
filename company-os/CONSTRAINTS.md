@@ -1,7 +1,7 @@
 ---
 type: constraints
 critical: true
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - company-os/constitution.md
   - docs/01-context-research.md §1

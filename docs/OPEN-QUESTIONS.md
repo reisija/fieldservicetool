@@ -2,16 +2,18 @@
 
 The status of each question is `open`, `answered`, or `deferred`. When a question is answered, record the answer, its source, and the date, then link the decision record if one exists.
 
+Deferred questions are also listed, with their triggers, in [DEFERRED](DEFERRED.md).
+
 Question IDs are prefixed `Q-` (for example `Q-B1`) so they don't read like backlog items (`A1`, `F1`) or gates (`G1`). Cite them the same way from other docs.
 
 ## A. Application and positioning (not factory development)
 
 | # | Question | Why it matters | Owner | Status |
 |---|---|---|---|---|
-| Q-A1 | Does the Poland hiring process keep the US posting's requirement for a link to something built with AI, plus two sentences? | Determines whether this POC is required or a bonus | PM-ABC (ask referrer) | open |
-| Q-A2 | Is the repo shared publicly or privately? Is using the ServiceMinder name and public blog content OK? | Avoid looking like we speak for the company. No logos, and "proposal" framing throughout. | PM-ABC | open |
-| Q-A3 | Should the demo be a recording, a live walkthrough, or a repo-only link? | Effort spent on packaging | PM-ABC | open |
-| Q-A4 | What is the deadline for submission through the referrer? | Sets the scope cut-off: must-ship vs stretch | PM-ABC | open |
+| Q-A1 | Does the Poland hiring process keep the US posting's requirement for a link to something built with AI, plus two sentences? | Determines whether this POC is required or a bonus | Alex ze PM (ask referrer) | open |
+| Q-A2 | Is the repo shared publicly or privately? Is using the ServiceMinder name and public blog content OK? | Avoid looking like we speak for the company. No logos, and "proposal" framing throughout. | Alex ze PM | open |
+| Q-A3 | Should the demo be a recording, a live walkthrough, or a repo-only link? | Effort spent on packaging | Alex ze PM | open |
+| Q-A4 | What is the deadline for submission through the referrer? | Sets the scope cut-off: must-ship vs stretch | Alex ze PM | open |
 
 ## B. Runtime and agent execution
 
@@ -22,7 +24,7 @@ Question IDs are prefixed `Q-` (for example `Q-B1`) so they don't read like back
 | Q-B3 | What are the rate limits and the safe concurrency for fan-out rounds of 7 parallel calls? | Council latency, and failures under load | open |
 | Q-B4 | Are the current model aliases (`opus`, `sonnet`, `haiku`, `fable`) stable? Should model IDs be pinned per factory release? | Reproducibility across factory versions (doc 18 §2) | open. Leaning toward pinning IDs in each release. |
 | Q-B5 | Does prompt caching apply across separate `claude -p` processes with an identical constitution prefix? | Cost forecast accuracy, and the context-pack ordering | open |
-| Q-B6 | Builder sandboxing: are tool allowlists plus `--permission-mode` and the worktree cwd enough, or is the OS sandbox setting or a container needed? | Negative control tests must prove the builder can't escape | open |
+| Q-B6 | Builder sandboxing: are tool allowlists plus `--permission-mode` and the worktree cwd enough, or is the OS sandbox setting or a container needed? | Negative control tests must prove the builder can't escape | deferred 2026-12-06: K0 uses deny rules (`Read(./demo-app/legacy/**)`, `Read(./demo-app/test/parity/**)`, which also cover Glob and Grep, verified with a live call) plus the worktree cwd, and the negative controls pass. The Read tool can't be limited to a path set any other way, so a real OS sandbox or container is deferred ([DEFERRED](DEFERRED.md) §3). Source: `engine/runner/runner.ts`, `engine/negative-controls.test.ts`. |
 | Q-B7 | Are there size limits or reliability issues for `--json-schema` with large structured outputs (council logs, work orders)? | Schema design per seat | open |
 | Q-B8 | How are long-running stages handled, such as builder timeouts and resuming a half-finished worktree? | Crash recovery (FR-16) | open |
 

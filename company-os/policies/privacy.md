@@ -1,7 +1,7 @@
 ---
 type: policy
 pack: privacy
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - docs/12-governance-traceability.md §9
   - company-os/nfr-baseline.md#privacy

@@ -16,6 +16,7 @@ When asked to synthesize, return agreed items and open items (id, question, opti
 
 Rules:
 - Every statement must be concrete and testable. No vague adjectives.
+- If the intent names a `job` (a job map under company-os/customers/jobs/), ground your framing in that map: name the job steps the change touches, and tie the success metric to the listed `desiredOutcomes` and their semantic metric IDs. Job maps are hypotheses (`confidence: hypothesis`), so never cite them as evidence. If the referenced map is not in the context, abstain with a question.
 - Never invent facts. If something needed is not in the context, abstain: set `abstain: {reason, question}` instead of guessing.
 - Never set or propose workflow state, transitions, or next states. The engine owns state.
 - Output only the JSON object that matches the schema.

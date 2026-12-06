@@ -26,12 +26,39 @@ Options for later: sync the vault with Notion or Confluence through an adapter. 
 ### Customer and market
 | Element | File | Why |
 |---|---|---|
-| Personas and jobs-to-be-done | `customers/personas/*.md` (franchisor, franchisee owner, office staff, technician) | UX seat grounding, and synthetic-persona prompts clearly labelled as hypotheses |
+| Personas | `customers/personas/*.md` (franchisor, franchisee owner, office staff, technician, end customer) | UX seat grounding, and synthetic-persona prompts clearly labelled as hypotheses |
+| Job maps (jobs to be done) | `customers/jobs/*.md` | PM and UX framing, desired outcomes measured at G5. Owned by §2.1. |
+| Brand overlays | `brands/<franchisor>.design.md` | Per-franchisor color and typography tokens for the demo app (doc 08 §1.1) |
 | Customer interview notes | `customers/interviews/YYYY-MM-DD-*.md` | The evidence behind intents |
 | Insight log | `customers/insights.md` | Atomic, linked insights (one claim, one source each) |
 | Feedback and request clusters | `customers/requests.md` | Finds "the pattern behind the request" |
 | Competitor notes | `market/competitors/*.md` | Context for positioning and parity |
 | Segment and vertical notes | `market/verticals/*.md` (cleaning, roofing, pest control, …) | Each vertical has different workflow rules |
+
+### 2.1 Job maps (owner section)
+
+A **job map** describes one job a persona is trying to get done, in the structure of Ulwick's Outcome-Driven Innovation: the job statement, the universal job steps, and the desired outcomes. We use the structure now and defer the numbers.
+
+| Part | Rule |
+|---|---|
+| File | `company-os/customers/jobs/<persona>-<job>.md`, frontmatter `type: job-map`, `id: job.<persona>.<job>`, `persona`, `owner`, `source`, `reviewBy`, `status`, `confidence` |
+| Job steps | The eight steps **define, locate, prepare, confirm, execute, monitor, modify, conclude**. Each step cites a public URL or a company-os file where it is grounded, or says `hypothesis`. |
+| Desired outcomes | 3–6 per job, IDs `job.<persona>.<job>.oN`, phrased "Minimize the time it takes to …" or "Minimize the likelihood of …" |
+| Metric link | Each outcome names a semantic metric ID from `company-os/semantic/metrics.yaml` where one fits, otherwise `metric: none yet`. A new metric is added through a change (doc 17 S1). |
+| Confidence | Every map is `confidence: hypothesis` until real interviews happen. Maps are never cited as evidence (Q-F2). |
+| Numbers | Importance and satisfaction are not collected. The Opportunity Score model (doc 19 §3.1) stays disabled until a real survey data source exists. |
+
+**Seed maps (all hypotheses):**
+
+| Persona | Job | File | Demo backlog |
+|---|---|---|---|
+| franchisor | close a royalty period | `franchisor-close-royalty-period.md` | A3, A4 |
+| franchisor | see network performance | `franchisor-see-network-performance.md` | A5, A6 |
+| franchisee owner | get paid for a completed job | `franchisee-owner-get-paid.md` | A2 |
+| office staff | schedule and dispatch a job | `office-staff-schedule-and-dispatch.md` | A2, A5 (mostly real-product context) |
+| technician | complete a job on site | `technician-complete-job-on-site.md` | A2 (API edge states only) |
+
+**How a map is used.** An intent may reference a map in its optional `job` field and list the outcomes it targets in `desiredOutcomes[]` (`templates/intent.md`). The PM and UX seats ground their framing in that map (`seats/pm.md`, `company-os/context/packs.yaml`). The spec's success metric names the outcomes' semantic IDs, and the post-release assessment measures them at G5 (doc 11 §3.1). That closes the loop job → intent → spec → release → outcome.
 
 ### Domain knowledge (ServiceMinder-specific, highest value)
 | Element | File | Why |
@@ -69,4 +96,4 @@ Options for later: sync the vault with Notion or Confluence through an adapter. 
 - Contradiction check: a periodic agent pass compares the rules, decisions, and specs and flags conflicts. This is the traceability lesson from the BMAD article.
 
 ## 4. POC seed (what we actually create)
-For the demo, a minimal set seeded from public research only: `constitution.md` (immutable principles, doc 16 §4), `INDEX.md`, `strategy/vision.md`, `strategy/non-goals.md`, `customers/personas/` (4 files), `domain/glossary.md`, `domain/rules/royalty.md`, `domain/rules/tenancy.md`, `domain/money.md`, `CONSTRAINTS.md`, `nfr-baseline.md`, `analytics/event-taxonomy.md`, `process/dor.md`, `process/dod.md`, `process/ai-failure-modes.md`, and `decisions/` (empty).
+For the demo, a minimal set seeded from public research only: `constitution.md` (immutable principles, doc 16 §4), `INDEX.md`, `strategy/vision.md`, `strategy/non-goals.md`, `customers/personas/` (5 files), `customers/jobs/` (5 job maps, §2.1), `brands/` (1 synthetic overlay), `domain/glossary.md`, `domain/rules/royalty.md`, `domain/rules/tenancy.md`, `domain/money.md`, `CONSTRAINTS.md`, `nfr-baseline.md`, `analytics/event-taxonomy.md`, `process/dor.md`, `process/dod.md`, `process/ai-failure-modes.md`, and `decisions/` (empty).

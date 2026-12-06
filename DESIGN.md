@@ -1,8 +1,19 @@
+---
+name: Intent-to-Ship control plane
+version: 1
+appliesTo: control plane (doc 07)
+---
 # Intent-to-Ship Design System
 
 Visual design for the **control plane** (doc 07): a local web app at `localhost:4400`, written in plain HTML, CSS, and JS with no build step. The palette and type match the slide deck (`deck/intent-to-ship.md`), so screenshots and slides look like one product.
 
 This is a neutral proposal look. Don't use ServiceMinder logos, colors, or typefaces.
+
+**Two design systems.** This file styles the control plane. The demo app's product UI has its own system in [demo-app/DESIGN.md](demo-app/DESIGN.md), with per-franchisor brand overlays (doc 08 §1.1).
+
+## Versioning
+
+This file is versioned like a template (doc 06 §4.1). The `version` in the frontmatter is the version a change pins as `design: DESIGN.md@<version>` in its profile's `templates`. Editing this file is its own change with the `ui` label, reviewed by the UX seat, and the edit bumps `version`. A running change keeps the version it pinned. The frontmatter is optional for [designmd.ai](https://designmd.ai/) readers; the rest is plain Markdown.
 
 ## Principles
 

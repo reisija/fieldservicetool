@@ -2,6 +2,8 @@
 
 A small local web app (`localhost:4400`) with no build step: a static HTML, CSS, and JS front end, served together with a REST and SSE API by the engine.
 
+**Look and feel.** The control plane is styled only from the tokens in [DESIGN.md](../DESIGN.md), its design system. Factory changes that touch the UI pin `templates.design` (for example `DESIGN.md@1`, doc 06 §4.1) and carry the `ui` label, so the token lint and the UX reviewer apply (doc 12 §9). The demo app has its own design system, `demo-app/DESIGN.md` (doc 08 §1.1). The control plane never uses brand overlays.
+
 ## 1. Screens
 
 ### Board (home)
@@ -37,7 +39,7 @@ Every gate requires an approver name and allows notes.
 List, view, edit, and duplicate presets, with a JSON or form editor. Policy-bounded fields show their hard limits.
 
 ### Templates
-List the registry and edit Markdown and frontmatter, with a version history, diffs, and template sets.
+List the registry and edit Markdown and frontmatter, with a version history, diffs, and template sets. The two design systems appear here as versioned artifacts too. Saving an edit to one opens a `ui` change rather than writing the file (doc 06 §4.1).
 
 ### Integrations
 | Adapter | Status | Would do |

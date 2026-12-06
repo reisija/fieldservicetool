@@ -65,6 +65,7 @@ Rules:
 - **S2:** demo-app rollups (backlog #6) are **validated against `metrics.yaml`** by a gate check, so "revenue" means the same thing in the dashboard, the royalty calculation, and the analytics events.
 - **S3 (dogfooding):** the factory's own metrics (doc 13) are also declared in `company-os/semantic/factory-metrics.yaml`, and the dashboard computes them from that file. One definition, one calculation.
 - **S4:** an experiment's primary metric and guardrail metrics (doc 12 §10.3) and a post-release assessment's success metric (doc 11 §3.1) **must be semantic IDs**. Pre-registration at G3 fails otherwise.
+- **S4 also covers job-map outcomes.** When an intent lists `desiredOutcomes[]` from a job map (doc 10 §2.1), each outcome with a semantic metric ID is measured through that ID in the post-release assessment at G5 (doc 11 §3.1). An outcome marked `metric: none yet` is reported as not measured. Turning it into a measured outcome means adding the metric through a change (S1).
 
 ## 4. Context layer: the context broker
 

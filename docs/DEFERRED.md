@@ -1,0 +1,66 @@
+# Deferred items
+
+One list of everything we chose **not** to build or decide yet, with the reason and what would make us revisit it. Anything deferred in another doc or in the code is listed here too (AGENTS.md rule). The owner doc stays the source of truth for the details. Stretch items are those that doc 18 §4 doesn't mark as must-ship.
+
+_Last updated: 2026-12-06 (manual)._
+
+## 1. K0 stubs (hand-built kernel, doc 18 §1)
+
+K0 is the smallest kernel that can run one change through the CLI. These parts of the design are stubbed in code today.
+
+| Item | Why deferred | Trigger to revisit | Owner doc | Backlog ID |
+|---|---|---|---|---|
+| No planner seat. Planning always writes a single slice, even when `planning.enabled` is true (`engine/orchestrator/stages.ts`). | K0 seat set is the `fast` council plus spec writer, builder, and one reviewer | The first intent that needs more than one slice, or a retro that blames slicing | doc 18 §1, doc 04 §1 | none yet |
+| No learn seat. `learn.enabled` is forced off at intake, so `released → done` (`engine/orchestrator/intent.ts`). | Learn needs outcome data, which needs the synthetic traffic generator (Q-D3) | F18 lands | doc 11 §3, doc 18 §4 | F18 |
+| No retro seat. The retro artifact says tuning proposals are written by hand. | Tuning automation comes after evidence from real changes | Three changes reach `done`, or F9 is pulled | doc 11 §1, doc 18 §4 | F9 |
+| Mini-gates are replaced by block-on-abstain. A seat that abstains (P11) sends the change to `blocked`, and a human resumes it with `factory resume`. | No UI or question queue in K0 | F2 (gate pages) adds a place to answer questions | doc 04 §4 (P11), doc 14 §4 | F2 |
+| Decision records are written to `work/<id>/decision-record.md`, not `company-os/decisions/`. | Agents never write the vault directly (doc 10 §3). Moving a record needs a reviewed change flow. | Retro proposals can open company-os changes (F9), or the first change reaches `done` | doc 10 §2, doc 12 §7 | F9 |
+| Work orders run one after another in a single `build` stage, in one worktree. | Parallel worktrees need rate-limit data (Q-B3) and merge rules | Q-B3 answered, and a change with independent work orders shows the wait | doc 14 §5 | none yet |
+| The K0 incident minimum (`factory incident open\|mitigate\|resolve`, post-merge detection, `factory rollback`) is not in the CLI. | The CLI covers the change lifecycle first: `new, submit, run, gate, status, resume, verify-audit` | The Tier A parity-break scenario is demoed, or F12 starts | doc 21 §12 | F12 |
+| `npm run status` (generate IMPLEMENTATION-STATUS from the event stores) doesn't exist. The file is still hand-maintained. | Needs a change to reach `done` first, so there is something to generate from | The first change reaches `done` | IMPLEMENTATION-STATUS §4, doc 13 | none yet |
+| Not all of P1–P27 is enforced. K0 enforces the doc 18 §1 core (P1, P3–P6, P8) plus parts of other rules where the code needed them (for example the P9 oracle deny and the P10 acceptance lock). | K0 scope (doc 18 §1). The other rules arrive with the changes that need them. | Each rule's owning backlog item | doc 04 §4, doc 09 Phase 1 | F4, F17, F18 |
+| Every profile is Opus-only (`models.tiers` all map to `opus`, allowlist `[opus]`). Tier routing to haiku, sonnet, or fable is not used. | One model keeps K0 runs comparable while the kernel is new | M11 cost data from the first changes, and Q-B4 (pinned model IDs) | doc 05 §2 | none yet |
+
+## 2. Factory capabilities scheduled as stretch
+
+| Item | Why deferred | Trigger to revisit | Owner doc | Backlog ID |
+|---|---|---|---|---|
+| MCP context broker (`context_pack`, `lookup_term`, `freshness`, `may`) and the `context:build` graph. Today `company-os/context/packs.yaml` is a static manifest. | Retro data on spec defects should justify it | Retro evidence that seats miss or misuse context | doc 17 §4–§6 | F5 |
+| Metrics dashboard and trace scorers | Needs enough changes to measure | About three changes reach `done` | doc 13 §6–§7 | F6 |
+| Profiles and templates editors, live cost forecast in the UI | Files and git review are enough while one PM runs the factory | Editing by hand becomes a retro complaint | doc 07 §1, doc 09 Phase 2 | F7 |
+| G5 gate page in the control plane | G1–G4 come first. G5 has no data until F18. | F18 lands | doc 09 Phase 2, doc 07 | F2 (extension) |
+| Experiment readout in the post-release assessment | It is the last part of F18 and may slip | F18's flags, canary, and assessment are done | doc 18 §4 row 7a, doc 12 §10.3 | F18 |
+| Delivery Tier B (Forgejo, CI, k3d, Argo CD, Prometheus, Alertmanager) | About 3 days of work. Tier A proves the workflow. | Q-G3 answered yes before the deadline (Q-A4) | doc 15, doc 09 Phase 6 | F8 |
+| Autonomy ladder and retro → tuning automation | Needs evidence per area first | Enough accepted changes per area to promote one | doc 14 §7 | F9 |
+| Pluggable scoring (model registry, estimator seat, backlog view). K0 uses the static order in doc 18 §4. | The static order is enough for a short backlog | The backlog grows past what one PM can order by hand | doc 19 §10 | F10 |
+| Work hierarchy (themes, epics, rollups) | Flat changes are enough for the POC backlog | Changes start needing parents | doc 20 | F11 |
+| Incident management (state machine, investigator seat, runbooks, freeze) | Needs Tier B for most scenarios | Tier B, or a real escaped defect | doc 21 | F12 |
+| Inbound triggers, cadence scheduler, live context tools, capability catalog and k8s sandbox | Integration work after the core loop | Q-H1 (a Linear workspace), Tier B for live metrics | doc 22 §7 | F13–F16 |
+| Demo-app backlog items 4–7 (period close, territories, rollups, brand templates and overlays) | Items 1–3 are the must-ship set | Must-ship done before the deadline | doc 08 §3 | A4–A7 |
+| Vault sync with Notion or Confluence, Loom-style code-linked memories | Plain files in git are enough for the POC | A team adopts the vault | doc 10 §1 | none yet |
+| Swap the file-based context graph for Loom or DataHub | Scale doesn't demand it | The graph gets too slow or too big for files | doc 17 §6 | none yet |
+
+## 3. Checks and security
+
+| Item | Why deferred | Trigger to revisit | Owner doc | Backlog ID |
+|---|---|---|---|---|
+| Automated axe accessibility scan (`accessibility.axe`) | Needs a headless browser in verify | The QA validator gets a headless browser | doc 12 §9, Q-I4 | F17 (follow-up) |
+| Real OS sandbox or container for the builder. The CLI's Read tool can't be limited to a path set except through deny rules (`Read(./demo-app/legacy/**)`, which also cover Glob and Grep). | Deny rules plus the worktree cwd pass the negative controls for P9 today | A negative control escapes, or the builder needs broader file access | doc 14 §9, Q-B6 | none yet |
+
+## 4. Discovery and scoring
+
+| Item | Why deferred | Trigger to revisit | Owner doc | Backlog ID |
+|---|---|---|---|---|
+| Opportunity Score model (Ulwick ODI). Registered with `enabled: false`. | No real survey data. P19 allows only human-confirmed inputs, and synthetic personas can't supply customer ratings. | A survey data source exists, with importance and satisfaction per desired outcome | doc 19 §3.1, doc 10 §2.1 | F10 |
+| Importance and satisfaction numbers for job maps | Same reason. Job maps use the structure now and defer the numbers. | Real interviews or a survey | doc 10 §2.1 | none yet |
+| Kano classification from synthetic interviews | A synthetic Kano answer is a guess presented as data | Q-S4 answered, or real interviews exist | doc 19 §3, Q-S4 | F10 |
+
+## 5. Decisions deferred until there is data (OPEN-QUESTIONS `deferred` rows)
+
+| Item | Why deferred | Trigger to revisit | Owner doc | Backlog ID |
+|---|---|---|---|---|
+| Spec size budgets | Need calibration | After 3 changes | doc 16 §5, Q-C3 | none yet |
+| WIP limit of 1 factory and 1 demo-app change in build | Need data | Retro shows waiting or starvation | doc 18 §5, Q-E4 | none yet |
+| 7 council seats vs 3–4 (profile A/B) | Need data | The A/B on backlog item 2 | doc 05 §5, Q-F1 | none yet |
+| Weights for composite AI-era effort | Need calibration | After 3 changes | doc 19 §4, Q-S3 | F10 |
+| Axe check in verify | See §3 | See §3 | doc 12 §9, Q-I4 | F17 (follow-up) |

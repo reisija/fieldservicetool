@@ -58,6 +58,8 @@
     "enabled": false
   },
   "templates": {
-    "intent": "intent@1"
+    "intent": "intent@1",
+    "design": "DESIGN.md@1",
+    "design-demo-app": "demo-app/DESIGN.md@1"
   }
 }

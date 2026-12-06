@@ -4,7 +4,7 @@
 # Proposal demo, not affiliated with ServiceMinder. Formulas are inferred for the demo.
 meta:
   type: semantic-metrics
-  owner: PM-ABC
+  owner: Alex ze PM
   source:
     - docs/17-semantic-and-context-layer.md §3
     - company-os/domain/rules/royalty.md
@@ -26,7 +26,7 @@ metrics:
     dimensions: [location, franchisor, portfolio, period, service_category, territory]
     unit: cents
     rounding: none
-    owner: PM-ABC
+    owner: Alex ze PM
     source: https://getserviceminder.com/platform/reporting (site reports "aggregate revenue" and revenue by service line and territory)
     confidence: inferred
     caveats:
@@ -43,7 +43,7 @@ metrics:
     dimensions: [location, franchisor, period]
     unit: cents
     rounding: none (round only at royalty due, see rules/royalty.md R3)
-    owner: PM-ABC
+    owner: Alex ze PM
     source: company-os/domain/rules/royalty.md
     confidence: inferred
     caveats:
@@ -60,7 +60,7 @@ metrics:
     dimensions: [location, franchisor, period]
     unit: cents
     rounding: half-up, once per franchisee per period
-    owner: PM-ABC
+    owner: Alex ze PM
     source: company-os/domain/rules/royalty.md; https://getserviceminder.com/10-questions-to-evaluate-your-operations-software-for-2027/ (q4, "contractual minimums")
     confidence: inferred
     caveats:
@@ -77,7 +77,7 @@ metrics:
     dimensions: [location, franchisor, portfolio, period, service_category, territory]
     unit: count
     rounding: none
-    owner: PM-ABC
+    owner: Alex ze PM
     source: https://getserviceminder.com/platform/reporting (job counts, daily job completion snapshots)
     confidence: inferred
     caveats: [A job reopened and completed again counts once, on its last completion.]
@@ -91,7 +91,7 @@ metrics:
     dimensions: [location, franchisor, portfolio, period, service_category]
     unit: cents
     rounding: half-up at display only; store numerator and denominator
-    owner: PM-ABC
+    owner: Alex ze PM
     source: https://getserviceminder.com/platform/reporting (average ticket size)
     confidence: inferred
     caveats: [Never average the averages across locations; recompute from numerator and denominator.]
@@ -106,7 +106,7 @@ metrics:
     dimensions: [location, franchisor, portfolio, period, territory]
     unit: ratio
     rounding: none
-    owner: PM-ABC
+    owner: Alex ze PM
     source: https://getserviceminder.com/platform/reporting (conversion rates, lead-to-close funnels)
     confidence: inferred
     caveats:
@@ -123,7 +123,7 @@ metrics:
     dimensions: [franchisor, portfolio, period]
     unit: ratio
     rounding: none
-    owner: PM-ABC
+    owner: Alex ze PM
     source: https://getserviceminder.com/use-cases/franchisees ("No lead falls through the gap"); docs/08-demo-app-and-backlog.md §3 A5
     confidence: inferred
     caveats: [Visible to the franchisor only (tenancy T6).]
@@ -137,7 +137,7 @@ metrics:
     dimensions: [franchisor, portfolio, period]
     unit: count
     rounding: none
-    owner: PM-ABC
+    owner: Alex ze PM
     source: https://getserviceminder.com/why-you-need-a-franchise-focused-ecosystem-the-structural-differences-between-franchise-and-enterprise/ (parts must agree on "what counts as a location")
     confidence: hypothesis
     caveats: [The activity threshold is a guess. A franchisor may define "active" by contract status instead.]

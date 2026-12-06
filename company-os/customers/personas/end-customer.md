@@ -1,6 +1,6 @@
 ---
 type: persona
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - https://getserviceminder.com/platform/pay
   - https://getserviceminder.com/use-cases/franchisees

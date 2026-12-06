@@ -1,6 +1,6 @@
 meta:
   type: semantic-dimensions
-  owner: PM-ABC
+  owner: Alex ze PM
   source: [docs/17-semantic-and-context-layer.md §3, https://getserviceminder.com/platform/reporting, https://getserviceminder.com/]
   reviewBy: 2027-03-01
   status: draft

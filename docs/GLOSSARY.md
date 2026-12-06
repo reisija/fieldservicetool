@@ -138,6 +138,13 @@ Terms used across the Intent-to-Ship docs. Domain terms (ServiceMinder / franchi
 | **Post-release assessment** | The engine-computed review of a released change (success metric, guardrails, adoption, escapes, cost, feedback) that G5 decides on (doc 11 §3.1) |
 | **Learn window** | Days after release before the assessment runs (`learn.windowDays`, 14 in the POC; the north star uses 30) |
 | **Seeded defect** | A deliberately planted latent bug used to demonstrate incident handling, labelled as seeded |
+| **Job (jobs to be done)** | What a persona is trying to get done, stated without a solution, e.g. "close a royalty period". The unit of a job map. |
+| **Job map** | A persona's job broken into the eight Ulwick steps (define, locate, prepare, confirm, execute, monitor, modify, conclude) with 3–6 desired outcomes. Lives in `company-os/customers/jobs/`, ID `job.<persona>.<job>`, always a hypothesis until real interviews (doc 10 §2.1). |
+| **Desired outcome** | A measurable statement of how a persona judges a job step, phrased "Minimize the time it takes to …" or "Minimize the likelihood of …". ID `job.<persona>.<job>.oN`. Linked to a semantic metric ID, or marked `metric: none yet`, and measured at G5 (doc 11 §3.1). |
+| **Opportunity score** | Ulwick's `importance + max(importance − satisfaction, 0)` for one desired outcome. Registered in doc 19 §3.1 but disabled until a real survey data source exists (P19). |
+| **Design system** | The versioned tokens and components that style a UI. Two exist: `DESIGN.md` (control plane) and `demo-app/DESIGN.md` (demo app). A change pins one as `<file>@<version>` (doc 06 §4.1). |
+| **Design token** | A named value in a design system, such as `--color-brand-primary` or `--font-body`, defined once as a CSS custom property. Component CSS uses tokens, never raw values. |
+| **Brand overlay** | A per-franchisor file, `company-os/brands/<franchisor>.design.md`, that overrides only the demo app's color and typography tokens. Resolved per tenant and checked for AA contrast (doc 08 §1.1). |
 
 ## Metrics shorthand
 See [doc 13](13-metrics.md). In brief:

@@ -1,6 +1,6 @@
 ---
 type: analytics
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - docs/17-semantic-and-context-layer.md §3 (S1)
   - docs/13-metrics.md

@@ -3,7 +3,8 @@
 This doc records **what has actually been built and what it cost**. It is the honest counterpart to the design docs.
 
 - Status values: `designed` (in the docs only), `in progress`, `built` (merged, with gate evidence), `released` (part of a pinned factory release, or deployed for the demo app).
-- From K0 onward, this file is **generated** from `audit.jsonl`, `telemetry.jsonl`, and `factory/releases/` by `npm run status`, so it can't drift. Until then it is maintained by hand.
+- **K0 exception.** K0 is hand-built outside the factory by design (doc 18 §1). Its rows say `built` because the code exists and its tests pass, but they are **not gate-evidenced**: no factory gate run and no G4 decision stand behind them. Its spec is to be written retroactively through the recover stage once F4 exists (doc 18 §5).
+- The plan is for this file to be **generated** from `audit.jsonl`, `telemetry.jsonl`, and `factory/releases/` by `npm run status`, so it can't drift. That command doesn't exist yet ([DEFERRED](DEFERRED.md) §1), so the file is still maintained by hand.
 
 _Last updated: 2026-12-06 (manual)._
 
@@ -11,32 +12,32 @@ _Last updated: 2026-12-06 (manual)._
 
 | Area | Status | Factory version | Evidence |
 |---|---|---|---|
-| Design documentation | **built** | n/a | 26 docs (00–22 plus status, open questions, glossary), 23 templates, 1 deck, README, AGENTS.md, DESIGN.md (53 Markdown files, ~5,050 lines) |
-| K0 kernel (engine, runner, gate, CLI gates) | designed | n/a | doc 18 §1 |
+| Design documentation | **built** | n/a | 27 docs (00–22 plus status, open questions, glossary, deferred), 23 templates, 1 deck, README, AGENTS.md, DESIGN.md, demo-app/DESIGN.md (55 Markdown files, ~5,360 lines) |
+| K0 kernel (engine, runner, seats, gate, CLI gates, benchmark, negative controls) | **built** (hand-built, not gate-evidenced) | v0 (not yet tagged) | `engine/`, `seats/`, `bench/`. `npm run check:factory`: 155 tests pass (last run 2026-12-06), benchmark caught 5/5. |
 | Control plane UI | designed | n/a | doc 07, factory backlog F1–F2, F7 |
 | PM factory (council, clarify, spec, readiness) | designed | n/a | docs 03, 14, 16, backlog F3–F4 |
 | Build factory (worktree, work orders, gate, reviewers) | designed | n/a | docs 12, 14, K0 + F4 |
 | Context broker + semantic layer | designed | n/a | doc 17, F5 |
 | Metrics dashboard + trace scorers | designed | n/a | doc 13, F6 |
-| Company OS vault seed | in progress | n/a | 25 files in `company-os/` (24 drafted plus the constitution, incl. `semantic/` and `context/packs.yaml`), drafted from public site, unreviewed. doc 10 §4 |
-| Demo app seed + parity oracle | designed | n/a | doc 08 |
-| Demo app backlog A1–A7 | designed | n/a | doc 08 §3 |
+| Company OS vault seed | in progress | n/a | 36 files in `company-os/` (35 drafted plus the constitution), incl. `semantic/`, `policies/`, `context/packs.yaml`, 5 job maps in `customers/jobs/`, and 1 synthetic brand overlay. Drafted from the public site, `status: draft`, unreviewed. doc 10 §4 |
+| Demo app seed + parity oracle | **built** (hand-built, not gate-evidenced) | n/a | `demo-app/` (server, PGlite with RLS, migration runner, gate scripts, `legacy/` oracle, parity harness). `cd demo-app && npm run check` passes (parity skipped until A3 adds the royalty module). |
+| Demo app backlog A1–A7 | A1 in progress, A2–A7 designed | n/a | doc 08 §3 |
 | Delivery Tier B | designed | n/a | doc 15, F8 |
 
-**Nothing executable exists yet.** No repo has been initialized, no npm packages are installed, and no agent pipeline has run.
+**What runs today:** the K0 CLI (`npm run factory -- new|submit|run|gate|status|resume|verify-audit`), the factory tests, and the demo-app gate. The first live change, A1, is running through K0. Nothing has reached G4, so no row here is gate-evidenced yet. There is no git history.
 
 ## 2. Component checklist (updated per change)
 
 | ID | Component | Target | Status | Change ID | Version | Gate evidence | Cost (USD) | Human min |
 |---|---|---|---|---|---|---|---|---|
-| K0.1 | State machine + file store | factory | designed | n/a (bootstrap) | n/a | n/a | n/a | n/a |
-| K0.2 | Policy core (P1, P3–P6, P8) | factory | designed | n/a (bootstrap) | n/a | n/a | n/a | n/a |
-| K0.3 | Agent runner (`claude -p` or Agent SDK, see Q-B1) | factory | designed | n/a (bootstrap) | n/a | n/a | n/a | n/a |
-| K0.4 | Seats: fast council, spec writer, builder, reviewer | factory | designed | n/a (bootstrap) | n/a | n/a | n/a | n/a |
-| K0.5 | Deterministic gate + diff scan + protected paths | factory | designed | n/a (bootstrap) | n/a | n/a | n/a | n/a |
-| K0.6 | CLI gates | factory | designed | n/a (bootstrap) | n/a | n/a | n/a | n/a |
-| K0.7 | Benchmark seed (5) + negative controls (5) | factory | designed | n/a (bootstrap) | n/a | n/a | n/a | n/a |
-| A1 | Tenant hierarchy and isolation | demo-app | designed | n/a | n/a | n/a | n/a | n/a |
+| K0.1 | State machine + file store | factory | **built** (hand-built) | n/a (bootstrap) | v0 | not gate-evidenced; tests in `npm run check:factory` | n/a | n/a |
+| K0.2 | Policy core (P1, P3–P6, P8) | factory | **built** (hand-built) | n/a (bootstrap) | v0 | not gate-evidenced; tests in `npm run check:factory` | n/a | n/a |
+| K0.3 | Agent runner (`claude -p`, Q-B1 answered) | factory | **built** (hand-built) | n/a (bootstrap) | v0 | not gate-evidenced; tests in `npm run check:factory` | n/a | n/a |
+| K0.4 | Seats: fast council, spec writer, builder, reviewer | factory | **built** (hand-built) | n/a (bootstrap) | v0 | not gate-evidenced; tests in `npm run check:factory` | n/a | n/a |
+| K0.5 | Deterministic gate + diff scan + protected paths | factory | **built** (hand-built) | n/a (bootstrap) | v0 | not gate-evidenced; tests in `npm run check:factory` | n/a | n/a |
+| K0.6 | CLI gates | factory | **built** (hand-built) | n/a (bootstrap) | v0 | not gate-evidenced; tests in `npm run check:factory` | n/a | n/a |
+| K0.7 | Benchmark seed (5) + negative controls (5) | factory | **built** (hand-built) | n/a (bootstrap) | v0 | not gate-evidenced; benchmark 5/5 in `bench/bench.test.ts` | n/a | n/a |
+| A1 | Tenant hierarchy and isolation | demo-app | in progress (live run, G1 approved, in `council` at last check) | A1-tenancy | v0 | none yet | 3.64 at last check, still running (`work/A1-tenancy/state.json`) | not tracked |
 | F1 | Board + change detail | factory | designed | n/a | n/a | n/a | n/a | n/a |
 | F2 | Gate pages G1–G4 | factory | designed | n/a | n/a | n/a | n/a | n/a |
 | A2 | Jobs and invoices | demo-app | designed | n/a | n/a | n/a | n/a | n/a |
@@ -45,17 +46,18 @@ _Last updated: 2026-12-06 (manual)._
 | F17 | Non-functional review (labels, packs, perf smoke, migration reversibility) | factory | designed | n/a | n/a | n/a | n/a | n/a |
 | A3 | Royalty parity | demo-app | designed | n/a | n/a | n/a | n/a | n/a |
 | F18 | Release control (flags, canary, synthetic traffic, post-release assessment, experiments) | factory | designed | n/a | n/a | n/a | n/a | n/a |
-| F5–F16, A4–A7 | see doc 18 §4 (F13–F16: doc 22 §7) | both | designed | n/a | n/a | n/a | n/a | n/a |
+| F5–F16, A4–A7 | see doc 18 §4 (F13–F16: doc 22 §7). Stretch, and listed with their triggers in [DEFERRED](DEFERRED.md) §2. | both | designed | n/a | n/a | n/a | n/a | n/a |
 
 ## 3. Cost ledger
 
-### 3.1 Design phase (this Claude Code session, before K0)
+### 3.1 Design and K0 build session (Claude Code, hand-built)
 
 | Item | Value | Source |
 |---|---|---|
-| Model spend, design session | **not yet recorded** | Run `/cost` in the Claude Code session, or check the Anthropic Console usage for the date range, then paste the number here. I can't read my own token bill. |
+| Model spend, design + K0 build session | **$27.03** at the last reading (2026-12-06) | the user's `/cost` output in the Claude Code session |
 | Parallel doc agents (design spec, README, deck) | included in the session total | n/a |
 | Web research fetches | included in the session total | n/a |
+| Live A1 run (factory spend, separate from the session) | $3.64 at last check (2026-12-06), still running | `work/A1-tenancy/telemetry.jsonl`, `state.json` `budget.spentUsd` |
 | Human time | not tracked | n/a |
 
 ### 3.2 Build phase (from K0 onward, automatic)
@@ -63,15 +65,15 @@ Each accepted change appends one row, computed from telemetry (doc 13: M11, M11w
 
 | Change | Target | Profile | Forecast USD | Actual USD | Waste % | Calls | Loops (spec/build/review) | Human min | Factory ver |
 |---|---|---|---|---|---|---|---|---|---|
-| n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| A1-tenancy (in progress, not accepted) | demo-app | thorough | n/a | 3.64 at last check | n/a | n/a | n/a | not tracked | v0 |
 
 ### 3.3 Budget vs plan
 | Scope | Planned (doc 09) | Actual to date |
 |---|---|---|
-| Must-ship (K0 + A1–A3 + F1–F4 + F17–F18) | about $25–50 in model spend, plus a K0 build session (estimate pending). F17 and F18 not yet estimated. | $0 in factory runs, with the design session not yet recorded |
+| Must-ship (K0 + A1–A3 + F1–F4 + F17–F18) | about $25–50 in model spend, plus a K0 build session (estimate pending). F17 and F18 not yet estimated. | $27.03 for the design + K0 build session (last `/cost` reading), plus $3.64 in factory runs so far (A1, in progress) |
 | Stretch (F5–F16, A4–A7, Tier B) | not estimated | n/a |
 
 ## 4. How this file stays honest
-- It is generated from the event stores after K0 (`npm run status`), and a diff check in `check:factory` fails if the file was hand-edited.
-- Every "built" row must link gate evidence, meaning a gate run ID and a G4 decision.
+- Once `npm run status` exists, it is generated from the event stores, and a diff check in `check:factory` fails if the file was hand-edited.
+- Every "built" row must link gate evidence, meaning a gate run ID and a G4 decision. K0 rows are the one exception and say so (doc 18 §1).
 - Costs come only from `agent.call.completed.usd`. Estimates are labelled as forecasts.

@@ -1,6 +1,6 @@
 ---
 type: nfr
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - docs/02-product-spec.md (NFR-1..NFR-7)
   - docs/08-demo-app-and-backlog.md §3
@@ -42,12 +42,12 @@ The local demo can't meet these. They are the targets a production design must a
 **Hypothesis.** The site gives no backup schedule. Its privacy page only says data "is stored on secure servers" (https://getserviceminder.com/privacy).
 - Continuous WAL / point-in-time recovery for money data, plus a full snapshot daily.
 - Retain daily snapshots for 35 days and monthly snapshots for 7 years, because financial records are kept: the privacy page says client data "will be retained for financial record keeping purposes" (https://getserviceminder.com/privacy). The 7-year figure is a hypothesis.
-- A restore test runs quarterly.
+- A restore test (drill) runs monthly (hypothesis), so ops readiness at R1 always has a drill from the last 30 days (`resilience.ops-readiness`, doc 15 §10.3).
 - Demo: the PGlite data dir is copied per test run. There are no real backups.
 
 ## Accessibility target {#accessibility}
 - **WCAG 2.2 AA** for the demo-app pages and the control plane. This is our target, not a claim the site makes.
-- Styling follows DESIGN.md tokens.
+- Styling follows the pinned design system tokens: `DESIGN.md` (control plane) and `demo-app/DESIGN.md` plus brand overlays (demo app). Overlays are checked for AA contrast (`accessibility.overlay`).
 
 ## Privacy jurisdictions in scope {#privacy}
 | Jurisdiction | In scope? | Public site support |

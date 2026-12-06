@@ -1,7 +1,7 @@
 ---
 type: policy
 pack: performance
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - docs/12-governance-traceability.md §9
   - docs/14-validation-handoffs-autonomy.md §11

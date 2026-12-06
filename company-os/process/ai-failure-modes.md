@@ -1,6 +1,6 @@
 ---
 type: process
-owner: PM-ABC
+owner: Alex ze PM
 source: [docs/08-demo-app-and-backlog.md §3, docs/01-context-research.md §2, docs/17-semantic-and-context-layer.md §1]
 reviewBy: 2027-03-01
 status: draft

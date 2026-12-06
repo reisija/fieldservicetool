@@ -1,6 +1,6 @@
 ---
 type: strategy
-owner: PM-ABC
+owner: Alex ze PM
 source: [docs/08-demo-app-and-backlog.md §3, https://getserviceminder.com/platform/overview]
 reviewBy: 2027-03-01
 status: draft

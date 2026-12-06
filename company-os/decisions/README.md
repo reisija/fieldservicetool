@@ -1,6 +1,6 @@
 ---
 type: index
-owner: PM-ABC
+owner: Alex ze PM
 source: [docs/10-company-os.md §2, docs/12-governance-traceability.md]
 reviewBy: 2027-03-01
 status: draft

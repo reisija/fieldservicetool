@@ -259,7 +259,7 @@ Intent → requirement → scenario → work order → commit/files → test/evi
 | Learning loop | `retro.enabled`, `learn.enabled` (default on in standard and thorough), `learn.windowDays` |
 | Release | `release.flag` (required / optional), `release.flagMaxAgeDays`, `experiment.enabled` |
 | Delivery | `delivery.tier` (A / B) |
-| Templates and adapters | `templates.<artifact> = id@version`, `adapters[]` |
+| Templates and adapters | `templates.<artifact> = id@version`, `templates.design` and `templates.design-demo-app` (design system pins, doc 06 §4.1), `adapters[]` |
 
 **Presets:** `fast` ($3, PM + architect + skeptic, 0 rounds), `standard` ($10, + UX, analytics, and performance/NFR, 1 round, learn on), `thorough` ($30, all 7 standing seats, 2 rounds, planning on). Labels add the privacy and security seats in any preset (P23). The resolved profile is **snapshotted at G1** and clamped by the policy rules.
 
@@ -268,7 +268,7 @@ Intent → requirement → scenario → work order → commit/files → test/evi
 **Forecast** (doc 05 §4): Σ planned calls × expected tokens (running average per seat and stage) × price. It is shown as a range at G1 and compared with the actual cost afterwards (DiagMtrc5).
 
 ### Templates (doc 06)
-Versioned Markdown files with frontmatter (`id`, `version`, `fields`, `requiredSections`). Fields drive the UI forms and the generated JSON schemas. A missing required section fails the stage. Changes pin `id@version`. Template sets group versions. The registry: intent, triage, plan, council-position, council-log, decision-card, openspec-extensions, work-order, readiness-rubric, handoff, review-finding, acceptance, decision-record, retro, experiment, outcome-review (`templates/`).
+Versioned Markdown files with frontmatter (`id`, `version`, `fields`, `requiredSections`). Fields drive the UI forms and the generated JSON schemas. A missing required section fails the stage. Changes pin `id@version`. Template sets group versions. The two design systems (`DESIGN.md` for the control plane, `demo-app/DESIGN.md` for the demo app, plus per-franchisor brand overlays) are versioned the same way (doc 06 §4.1). The registry: intent, triage, plan, council-position, council-log, decision-card, openspec-extensions, work-order, readiness-rubric, handoff, review-finding, acceptance, decision-record, retro, experiment, outcome-review (`templates/`).
 
 ---
 
@@ -438,6 +438,8 @@ The live list of open questions is in [OPEN-QUESTIONS](OPEN-QUESTIONS.md). The i
 | [22 Operating cadence and integration](22-operating-cadence-and-integration.md) | Inbound triggers, night shift and morning gate queue, live context, DPMO |
 | [IMPLEMENTATION-STATUS](IMPLEMENTATION-STATUS.md) | Build progress and cost ledger |
 | [OPEN-QUESTIONS](OPEN-QUESTIONS.md) | Unresolved decisions |
+| [DEFERRED](DEFERRED.md) | Intentionally deferred items, with triggers to revisit |
 | [templates/](../templates/) | Default artifact templates |
 | [AGENTS.md](../AGENTS.md) | Instructions for AI agents working in this repo |
 | [DESIGN.md](../DESIGN.md) | Visual design system for the control plane |
+| [demo-app/DESIGN.md](../demo-app/DESIGN.md) | Design system for the demo app's product UI, with brand overlays |

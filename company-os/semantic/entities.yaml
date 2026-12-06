@@ -3,7 +3,7 @@
 # core: true = the 9 entities doc 17 §3 asks for.
 meta:
   type: semantic-entities
-  owner: PM-ABC
+  owner: Alex ze PM
   source:
     - docs/08-demo-app-and-backlog.md §2
     - docs/17-semantic-and-context-layer.md §3

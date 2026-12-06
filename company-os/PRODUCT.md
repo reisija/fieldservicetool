@@ -1,6 +1,6 @@
 ---
 type: product
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - https://getserviceminder.com/
   - https://getserviceminder.com/platform/overview

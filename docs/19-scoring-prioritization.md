@@ -46,6 +46,7 @@ explain: "RICE favours broad, well-evidenced, cheap work."
 
 - **Formula language**: a safe arithmetic expression subset (`+ - * / ^ min max avg round`, input keys, constants). It is parsed, never passed to `eval`, so a model file can't run code.
 - **Categorical models** define `classes` and a `classify` rule table instead of a formula.
+- **`enabled`** (default true) and **`disabledReason`**: a disabled model is listed in the registry but can't rank a backlog or fill a scoring card (§3.1).
 - **Composite models** chain other models: `class` from one model, then `score` within each class from another (§5).
 - Model files are versioned like templates (doc 06 §4), and edits create `@n+1`.
 
@@ -60,6 +61,7 @@ explain: "RICE favours broad, well-evidenced, cheap work."
 | **MoSCoW** | Class: Must / Should / Could / Won't (this time) | Categorical, ordered by class | Clear scope for a release or milestone | Usually composite: MoSCoW class first, then RICE or WSJF within each class |
 | **Kano** | Functional and dysfunctional answers (like it / expect it / neutral / tolerate / dislike) | The Kano evaluation table gives Must-be, Performance, Attractive, Indifferent, Reverse, Questionable | Customer satisfaction and delight | Answers come from interviews (`company-os/customers/interviews`). Synthetic-persona answers are allowed only when labelled `hypothesis`, and they cap confidence. |
 | **Cost of Delay / CD3** | CoD per week, Duration | `cod / duration` | When the cost of waiting is quantifiable (e.g. royalty leakage) | Uses semantic metrics, e.g. `m.royalty_base` leakage |
+| **Opportunity Score** (Ulwick ODI) | Importance and Satisfaction of one desired outcome (0–10, from a survey) | `importance + max(importance − satisfaction, 0)` | Finding under-served outcomes in a job map (doc 10 §2.1) | **Registered, disabled** until a real survey data source exists (§3.1) |
 | **Value vs Effort** | Value, Effort (1–5) | Quadrant classes: quick win, big bet, fill-in, money pit | Workshops and quick sorting | n/a |
 | **Weighted scoring** (custom) | Any N criteria, with weights | `Σ wᵢ·xᵢ` | Org-specific criteria (e.g. franchisor vs franchisee value, compliance) | Template for custom models |
 
@@ -74,6 +76,36 @@ explain: "RICE favours broad, well-evidenced, cheap work."
 | **Dislike** | R | R | R | R | Q |
 
 M = must-be, P = performance, A = attractive, I = indifferent, R = reverse, Q = questionable. The class is the majority vote across respondents. The default ranking policy orders the classes as: unmet M → P → A → I, with R excluded.
+
+### 3.1 Opportunity Score (registered, disabled)
+
+The Opportunity Score ranks the desired outcomes of a job map (doc 10 §2.1) by how important and how badly served they are. It is registered so job maps and intents can name it, but it is **disabled**.
+
+```yaml
+id: opportunity-score
+version: 1
+kind: prioritization
+output: score
+enabled: false
+disabledReason: >
+  No real survey data source exists. Importance and satisfaction must come from
+  customers rating each desired outcome. P19 allows only human-confirmed inputs,
+  and synthetic personas can't supply them.
+inputs:
+  - key: importance        # share of respondents rating the outcome 4–5 of 5, scaled to 0–10
+    scale: { type: number, min: 0, max: 10 }
+    source: [survey]
+  - key: satisfaction      # same scaling, for how well today's solution serves it
+    scale: { type: number, min: 0, max: 10 }
+    source: [survey]
+formula: "importance + max(importance - satisfaction, 0)"
+higherIsBetter: true
+explain: "Under-served outcomes (high importance, low satisfaction) score highest. Above 10 is an opportunity; above 15 is extreme."
+```
+
+- **Why disabled.** P19 says the engine computes scores only from inputs a human has confirmed. Here the inputs are customer ratings, so a PM confirming a guess wouldn't make it real. The estimator seat can't propose these inputs, and `hypothesis` sources (synthetic personas) are rejected outright rather than capped at `low` confidence.
+- **Enable when** a survey source is connected (a `survey` adapter or an imported results file with respondent counts), and each outcome has at least one confirmed importance and satisfaction pair. Enabling it is a change to this model file (`enabled: true`, `@2`). The trigger is tracked in [DEFERRED](DEFERRED.md).
+- **Until then** job-map outcomes are listed unranked, and intents pick them by PM judgment, recorded at G1.
 
 ## 4. Sizing models (feed effort, ease, and job-size inputs)
 

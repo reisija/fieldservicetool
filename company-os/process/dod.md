@@ -1,6 +1,6 @@
 ---
 type: process
-owner: PM-ABC
+owner: Alex ze PM
 source: [company-os/constitution.md, docs/04-workflow-state-machine.md §4, docs/14-validation-handoffs-autonomy.md]
 reviewBy: 2027-03-01
 status: draft

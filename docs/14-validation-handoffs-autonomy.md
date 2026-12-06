@@ -119,7 +119,7 @@ The non-functional packs (doc 12 §9) add these deterministic checks to `verify`
 |---|---|---|---|
 | Data-classification tags | `pii` | Every new column in a migration carries `-- class: pii\|sensitive\|internal\|public` | `policy.violation(privacy.classification)` |
 | Dependency audit | `security` | `npm audit --omit=dev --audit-level=high` against the public registry, plus the secret scan (P6) | `policy.violation(security.audit)` |
-| Token conformance | `ui` | No hard-coded colors outside DESIGN.md tokens. An axe check waits for a headless browser (Q-I4). | `policy.violation(accessibility.tokens)` |
+| Token conformance | `ui` | No hard-coded colors outside the pinned design system's tokens, and brand overlays pass the override-only and AA contrast check. An axe check waits for a headless browser (Q-I4). | `policy.violation(accessibility.tokens)` or `policy.violation(accessibility.overlay)` |
 | Load smoke | `perf` (auto when routes change) | A Node script with no dependencies drives each touched endpoint on a scratch database and measures p95 against the `nfr-baseline.md` budget **and** against base. More than 10% worse than base fails, like the P13 ratchet. | `policy.violation(performance.p95)` |
 | Migration reversibility | `data-migration` (auto on any schema change) | Apply up → down → up on a scratch database. Each migration ships a down file or a tested restore. | `policy.violation(resilience.reversible)` |
 | Flag registration | feature changes (P25) | New routes and UI sit behind a registered flag that has an owner and an expiry | `policy.violation(P25)` |

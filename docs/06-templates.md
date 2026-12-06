@@ -61,6 +61,23 @@ requiredSections: [Problem, Who is affected, Evidence, Constraints, Out of scope
 - A change records the exact `id@version` it used for every artifact, which is part of the audit trail.
 - Templates are files in git, so they can also be reviewed through normal code review.
 - **Pre-K0 exception.** `intent@1` gained the labels `pii`, `security`, `ui`, and `perf` and the optional `experiment` field, and `review-finding@1` gained the reviewers `privacy` and `accessibility`, without a version bump, because no change had pinned them yet. `openspec-extensions@1` added `conditionalSections` (doc 12 §9, §10) without changing `requiredSections`.
+- **Optional-field exception (2026-12-06).** `intent@1` gained the optional fields `job` (a job map ref, doc 10 §2.1) and `desiredOutcomes[]` (outcome IDs from that map) and an optional "Job and desired outcomes" section, without a version bump. Both are optional and outside `requiredSections`, so an intent that omits them, such as the running A1 change that pinned `intent@1`, validates exactly as before.
+- **`incident@2`** (2026-12-06) added the required field `incidentType` (doc 21 §2.1) and shows it in the title line. `incident@1` had the same fields and sections without `incidentType`. No change had pinned `incident@1`.
+
+### 4.1 Design systems are versioned artifacts
+
+The two design systems are versioned like templates, so a UI change is built against a fixed look.
+
+| Artifact | File | Profile key | Pinned as | Styles |
+|---|---|---|---|---|
+| Control plane design system | `DESIGN.md` | `templates.design` | `DESIGN.md@1` | control plane (doc 07) |
+| Demo app design system | `demo-app/DESIGN.md` | `templates.design-demo-app` | `demo-app/DESIGN.md@1` | demo-app product UI (doc 08 §1.1) |
+| Brand overlay, one per franchisor | `company-os/brands/<franchisor>.design.md` | none (tenant data, resolved at request time) | its `extends: demo-app/DESIGN.md@<version>` | one franchisor's color and typography tokens |
+
+- The version is the `version` line in the file's frontmatter. The frontmatter is optional for designmd.ai readers, and the body stays plain Markdown.
+- **Editing a design system is its own change** with the `ui` label, reviewed by the UX seat (doc 12 §9). The edit bumps `version`. It is never folded into a feature change.
+- A running change keeps the design version it pinned at G1, like any template. The builder and the UX seat get that version in their context packs (`company-os/context/packs.yaml`, `design`).
+- An overlay that `extends` a version older than the current base still resolves. The `accessibility.overlay` check re-runs against the new base when the base changes.
 
 ## 5. Template sets
 A **template set** is a named bundle, such as "ServiceMinder default" or "Lightweight bugfix." Profiles reference a set, and individual entries can still be overridden. A set can later be imported from a team's existing Confluence or Notion templates through an adapter.

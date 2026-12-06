@@ -3,9 +3,12 @@
 # Least privilege (C1): anything not listed is not returned. `deny` wins over `include`.
 # Runtime inputs (intent, spec, diff, prior artifacts) come from work/<id>/ and are listed
 # under `runtime` for reference only; the engine supplies them.
+# `design` lists the design system per change target (repo paths, outside the vault). The
+# broker returns the version pinned in profile.templates (`design`, `design-demo-app`; doc 06 §4.1)
+# plus the brand overlays in company-os/brands/ for demo-app changes (doc 08 §1.1).
 meta:
   type: context-manifest
-  owner: PM-ABC
+  owner: Alex ze PM
   source:
     - docs/17-semantic-and-context-layer.md §4
     - docs/03-architecture-design.md §4 (seat table)
@@ -60,8 +63,9 @@ seats:
     deny: [company-os/context/**]
     runtime: [intent, change artifacts]
   ux:
-    include: [company-os/customers/personas/**, company-os/domain/glossary.md, company-os/strategy/non-goals.md]
-    runtime: [intent]
+    include: [company-os/customers/personas/**, company-os/customers/jobs/**, company-os/domain/glossary.md, company-os/strategy/non-goals.md]
+    design: { demo-app: [demo-app/DESIGN.md, company-os/brands/*.design.md], factory: [DESIGN.md] }
+    runtime: [intent, referenced job map]
   architect:
     include: [company-os/CONSTRAINTS.md, company-os/decisions/**, company-os/semantic/entities.yaml, company-os/domain/rules/tenancy.md]
     runtime: [intent, code index]
@@ -72,7 +76,7 @@ seats:
     include: [company-os/domain/glossary.md, company-os/domain/money.md, company-os/domain/rules/royalty.md, company-os/semantic/metrics.yaml]
     runtime: [intent, demo-app/legacy/** (parity fixtures, per doc 03 §4; P9 binds the builder only)]
   analytics:
-    include: [company-os/analytics/event-taxonomy.md, company-os/semantic/**]
+    include: [company-os/analytics/event-taxonomy.md, company-os/semantic/**, company-os/customers/jobs/**]
     runtime: [intent]
   skeptic:
     include: [company-os/process/ai-failure-modes.md, company-os/domain/rules/**, company-os/domain/money.md, company-os/domain/glossary.md]
@@ -92,12 +96,14 @@ seats:
   builder:
     include: [company-os/CONSTRAINTS.md, company-os/domain/glossary.md, company-os/domain/rules/**, company-os/domain/money.md, company-os/semantic/**, company-os/analytics/event-taxonomy.md, company-os/process/dod.md]
     deny: [demo-app/legacy/**, company-os/domain/legacy/**]   # P9 oracle blindness; non-overridable
+    design: { demo-app: [demo-app/DESIGN.md, company-os/brands/*.design.md], factory: [DESIGN.md] }   # `ui` changes
     runtime: [spec, tasks, work order, code in worktree]
   reviewers:
     include: [company-os/CONSTRAINTS.md, company-os/domain/rules/**, company-os/domain/money.md, company-os/process/dod.md, company-os/process/ai-failure-modes.md]
+    design: { demo-app: [demo-app/DESIGN.md, company-os/brands/*.design.md], factory: [DESIGN.md] }   # ux reviewer on `ui` changes
     runtime: [diff, spec]
   qa-validator:
-    include: [company-os/customers/personas/**, company-os/process/dod.md]
+    include: [company-os/customers/personas/**, company-os/customers/jobs/**, company-os/process/dod.md]
     runtime: [running app, scenarios]
   recovery:
     include: [company-os/domain/**]
@@ -106,8 +112,8 @@ seats:
     include: [company-os/process/**, company-os/decisions/**, company-os/INDEX.md]
     runtime: [change audit, telemetry, gate results]
   learn:
-    include: [company-os/semantic/metrics.yaml, company-os/strategy/vision.md]
-    runtime: [outcome metrics]
+    include: [company-os/semantic/metrics.yaml, company-os/strategy/vision.md, company-os/customers/jobs/**]
+    runtime: [outcome metrics, the intent's job and desiredOutcomes]
   trace-scorers:
     include: [company-os/domain/rules/**, company-os/process/ai-failure-modes.md]
     runtime: [sampled traces]

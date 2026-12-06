@@ -6,7 +6,7 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, and others) worki
 
 **Intent-to-Ship**: a local proof of concept of an AI-native PM workflow, written as a proposal for ServiceMinder. A deterministic engine moves a change from intent to shipped code through agent stages and human gates (G1–G5).
 
-**Current state: design documents only.** No code, no `package.json`, no git history. Don't claim that anything runs, and don't run `npm` scripts. The README's run commands are planned, not built yet. [IMPLEMENTATION-STATUS](docs/IMPLEMENTATION-STATUS.md) is the source of truth for what exists.
+**Current state: the K0 kernel exists.** It was hand-built by design (doc 18 §1): the engine (`engine/`), seat prompts (`seats/`), the benchmark and negative controls (`bench/`, `engine/negative-controls.test.ts`), profile presets (`profiles/`), and the demo-app seed with its parity oracle (`demo-app/`). The control plane, Tier B, and most of the factory backlog are still design only. The first live change (A1) runs under `work/A1-tenancy/`. [IMPLEMENTATION-STATUS](docs/IMPLEMENTATION-STATUS.md) is the source of truth for what exists, and [DEFERRED](docs/DEFERRED.md) for what was intentionally left out. There is no git history yet.
 
 ## Layout
 
@@ -19,9 +19,18 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, and others) worki
 | `docs/GLOSSARY.md` | Domain, factory, and metric terms |
 | `templates/*.md` | Versioned artifact templates: YAML frontmatter (`id`, `version`, `fields`, `requiredSections`) plus a `{{field}}` body |
 | `deck/intent-to-ship.md` | Marp slide deck |
-| `DESIGN.md` | Visual design system for the control plane UI ([designmd.ai](https://designmd.ai/) format). Read it before writing any HTML or CSS. |
+| `docs/DEFERRED.md` | Every intentionally deferred item: why, the trigger to revisit, owner doc, backlog ID |
+| `DESIGN.md` | Visual design system for the control plane UI ([designmd.ai](https://designmd.ai/) format), versioned (`DESIGN.md@1`). Read it before writing any control-plane HTML or CSS. |
+| `demo-app/DESIGN.md` | Design system for the demo app's product UI, versioned (`demo-app/DESIGN.md@1`). Read it before writing any demo-app HTML or CSS. Per-franchisor brand overlays live in `company-os/brands/` and may override only color and typography tokens (doc 08 §1.1). |
+| `engine/` | K0 workflow engine, runner, gate runner, CLI (`engine/cli.ts`) |
+| `seats/` | Seat prompts (`*.md`), renderer, and output schemas |
+| `bench/` | Factory benchmark: 5 fixtures with planted defects |
+| `profiles/` | Profile presets `fast`, `standard`, `thorough` (JSON) |
+| `company-os/` | The Company OS vault (doc 10), including personas, job maps (`customers/jobs/`), and the semantic layer |
+| `demo-app/` | The demo app seed, gate scripts, and `legacy/` parity oracle |
+| `backlog/`, `work/` | Intent files not yet submitted, and per-change state, audit, and telemetry |
 
-Planned code layout (doc 09 Phase 0, doc 18 §1): `factory/`, `demo-app/`, `company-os/`, `openspec/`, `profiles/`, `backlog/`.
+Still planned (doc 09, doc 18 §1): `control-plane/`, `openspec/`, `factory/releases/`.
 
 ## Sources of truth
 
@@ -35,6 +44,9 @@ Several facts are repeated across docs. Edit the owning doc first, then update e
 | Metrics (M1–M12, north star) | doc 13 | README "Metrics", doc 00, deck |
 | Demo-app domain and backlog A1–A7 | doc 08 | doc 18 |
 | Templates list | `templates/` folder | doc 06, README template list |
+| Design system versions (`DESIGN.md`, `demo-app/DESIGN.md`, brand overlays) | doc 06 §4.1 | doc 05 (profile `templates.design`), doc 08 §1.1, doc 12 §9, `profiles/*.json` |
+| Job maps and desired outcomes | doc 10 §2.1 | `company-os/customers/jobs/`, GLOSSARY, doc 11 §3.1 |
+| Deferred items | `docs/DEFERRED.md` | the owning doc of each item, OPEN-QUESTIONS (`deferred` rows) |
 | Doc count and doc map | `docs/` folder | README doc map, doc 00 §doc list, IMPLEMENTATION-STATUS §1 |
 
 After an edit, grep for the old value (for example `grep -rn 'P1–P1[78]' .`) to find stale copies.
@@ -59,6 +71,7 @@ The IDs below are in use. Don't invent new prefixes that overlap them.
 | `I1`–`I8` | Incident metrics | doc 21 |
 | `L0`–`L3` | Autonomy levels | doc 14 |
 | `Q-A1`, `Q-B1`… | Open questions, by section letter | OPEN-QUESTIONS |
+| `job.<persona>.<job>`, `job.<persona>.<job>.oN` | Job maps and their desired outcomes (lower case, dotted, like semantic `m.` IDs) | doc 10 §2.1 |
 
 `P` means policy rules only. Production metrics are `O1–O5` (doc 13), and implementation phases are written out as "Phase 0" to "Phase 6", never `P0`. Diagnostic metrics are `DiagMtrc1`–`DiagMtrc27`, and design decisions are `DesDcsn1`–`DesDcsn8` (doc 03). Plain `D` plus a number is no longer used.
 
@@ -75,16 +88,27 @@ The IDs below are in use. Don't invent new prefixes that overlap them.
 ## Editing rules
 
 - **Scope discipline.** The design is already larger than the must-ship scope (doc 09). Don't add a new numbered doc or a new stage, seat, or policy rule unless the user asks for it. Prefer tightening existing docs.
-- **Status honesty.** Never mark anything `built` in IMPLEMENTATION-STATUS without gate evidence (a gate run ID and a G4 decision). Update the hand-maintained counts and the `_Last updated_` date when you add or remove files.
+- **Status honesty.** Never mark anything `built` in IMPLEMENTATION-STATUS without gate evidence (a gate run ID and a G4 decision). The one exception is K0, which is hand-built by design (doc 18 §1): its rows may say `built` on test evidence only, and must say they are not gate-evidenced. Update the hand-maintained counts and the `_Last updated_` date when you add or remove files.
+- **Deferred items.** Anything you defer, stub, or mark stretch or "later" goes in [docs/DEFERRED.md](docs/DEFERRED.md), with why, the trigger to revisit, the owner doc, and the backlog ID if any. Remove a row only when the item is built or dropped, and say which.
 - **Open questions.** To answer one, set its status to `answered` and record the answer, the source, and the date. Don't delete rows.
 - **Templates.** Bump `version` when you change `fields` or `requiredSections`, and keep the old shape documented in doc 06. A running change pins `id@version`.
 - **Numbering.** Don't renumber existing docs, rules, or backlog items, because other files cite them. Append new ones.
 
-## When code starts (K0 onward)
+## Working with the code (K0)
 
-Doc 18 §1 and doc 09 define what K0 is. Until K0 exists, check these open questions before you write code: Q-B1 (`claude -p` or the Agent SDK), Q-B2 (billing), Q-C1 (OpenSpec non-interactive), and Q-D1 (PGlite RLS). The planned conventions are:
+Doc 18 §1 and doc 09 define K0. Q-B1, Q-B2, Q-C1, and Q-D1 are answered (OPEN-QUESTIONS). Node 23.6 or later runs the TypeScript directly, with no build step.
 
-- Node and TypeScript. The control plane is plain HTML with no build step, styled from the tokens in [DESIGN.md](DESIGN.md).
-- Only the engine changes state (P1). Agents write artifacts and never edit `state.json` or `audit.jsonl` directly.
-- The gate is `npm run check`. Protected paths (validation contracts, `legacy/` parity fixtures) are never edited by the builder.
-- After K0, IMPLEMENTATION-STATUS is generated by `npm run status`. Don't hand-edit it after that point.
+| Task | Command |
+|---|---|
+| Factory tests (engine, seats, benchmark 5/5, negative controls) | `npm run check:factory` |
+| Engine and seat tests only | `npm run test:engine`, or `node --test 'seats/**/*.test.ts'` after editing seats |
+| The CLI | `npm run factory -- new\|submit\|run\|gate\|status\|resume\|verify-audit` (`run <id> --dry-run` uses canned $0 seat outputs in a temp copy) |
+| The demo-app gate | `cd demo-app && npm run check` |
+
+Rules:
+- **Never make real `claude` calls in tests.** Tests inject a fake executor or use `--dry-run`. A real call spends money and is recorded in a change's ledger.
+- **All profiles are Opus-only.** Every tier in `profiles/*.json` maps to `opus` and the allowlist is `[opus]`. Don't add another model without the user's say-so.
+- Only the engine changes state (P1). Agents write artifacts and never edit `state.json` or `audit.jsonl` directly. Don't hand-edit anything under `work/`.
+- The demo-app gate is `npm run check`. Protected paths (validation contracts, `legacy/` parity fixtures, `bench/`) are never edited by the builder.
+- UI work uses the pinned design system: `DESIGN.md` for the control plane, `demo-app/DESIGN.md` plus brand overlays for the demo app. Editing a design system is its own `ui` change (doc 06 §4.1).
+- IMPLEMENTATION-STATUS is hand-maintained until `npm run status` exists ([DEFERRED](docs/DEFERRED.md)). After that, don't hand-edit it.

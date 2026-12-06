@@ -110,7 +110,7 @@ Tier B is a **stretch goal after Phase 5**. The must-ship demo doesn't depend on
 - Tier A has no real backups. The PGlite data directory is copied per test run.
 
 ### 10.3 Restore drill
-- **Cadence.** Monthly, in the doc 22 §2 monthly window. This is stricter than the quarterly test in `nfr-baseline.md#backup` because R1 needs a drill within 30 days.
+- **Cadence.** Monthly, in the doc 22 §2 monthly window, matching `nfr-baseline.md#backup` (monthly, hypothesis). R1 needs a drill within 30 days.
 - **Form.** A `fast` change with evidence: restore the latest backup into a scratch namespace, run the parity and tenant-leak suites and row counts, and record restore time against RTO and backup age against RPO.
 - **Failure.** A failed drill opens a SEV3 incident and blocks R1 until a drill passes.
 

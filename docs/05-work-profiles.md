@@ -33,6 +33,7 @@ The policy rules in doc 04 §4 always win over profile settings.
 | | `experiment.enabled` | Allows the intent's optional `experiment` block (doc 12 §10.3). Off by default. The intent turns it on. |
 | **Learning loop** | `retro.enabled`, `learn.enabled`, `learn.windowDays` | The post-acceptance retro (factory tuning), plus the post-release assessment and G5 (doc 11 §3). The window defaults to 14 days in the POC; the north star uses 30 days (doc 13 §1). For feature changes a profile may lengthen the window but can't turn learn off (P27). |
 | **Templates** | `templates.<artifact>` = `id@version` | Which template version each stage uses (doc 06) |
+| | `templates.design`, `templates.design-demo-app` = `<file>@version` | Which design system version a `ui` change builds against: `DESIGN.md@1` for the control plane, `demo-app/DESIGN.md@1` for the demo app (doc 06 §4.1). Pinned with the rest of the profile, so a running change keeps its version. |
 | **Integrations** | `adapters[]` | Where state is mirrored. The POC uses `local-kanban`. |
 
 ## 2. Presets
@@ -53,6 +54,9 @@ The policy rules in doc 04 §4 always win over profile settings.
 | release.flagMaxAgeDays | 30 | 30 | 30 |
 | experiment.enabled | false | false | false |
 | learn.enabled (window) | false (14 days) | true (14 days) | true (14 days) |
+| templates (intent, design, design-demo-app) | intent@1, DESIGN.md@1, demo-app/DESIGN.md@1 | same | same |
+
+**K0 note.** The shipped presets in `profiles/*.json` map every complexity tier to `opus`, with `models.allowlist: [opus]`, so all profiles are Opus-only today. The tier column above is the design target (see [DEFERRED](DEFERRED.md)).
 
 In every preset, labels add the privacy and security seats (`pii`, `security`) and the performance/NFR seat (`perf`), per P23. Feature changes always get a canary and a post-release assessment, even under `fast` (P27).
 

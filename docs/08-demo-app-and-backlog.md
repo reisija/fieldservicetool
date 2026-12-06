@@ -8,13 +8,27 @@ A deliberately small franchise-operations app that is grown **only through the f
 |---|---|
 | API | REST, JSON, Node (`node:http` or a tiny router), OpenAPI document kept by the factory |
 | DB | PGlite (embedded Postgres), with SQL migrations and **row-level security** |
-| Web | Static HTML and JS pages per feature, no build step |
+| Web | Static HTML and JS pages per feature, no build step, styled from `demo-app/DESIGN.md` plus the tenant's brand overlay (§1.1) |
 | Tests | `node --test`: unit, API, tenant-leak, and parity suites |
 | Gate commands | `npm run check` = lint + tests + parity + tenancy + secret scan |
 
 ### Seed (built by hand in Phase 0, before any factory run)
 - Server skeleton, `/health`, DB bootstrap, migration runner, an empty test suite, and gate scripts.
 - `legacy/`: the **parity oracle**. Fixtures that represent the "current system" behavior for money logic (royalty amounts per location and period, rounding, refunds). They are written by hand and are never edited by agents. Policy P2 protects this path.
+
+### 1.1 Product UI: design system and brand overlays
+
+The demo app has its own design system, separate from the control plane's `DESIGN.md` (doc 07).
+
+| Layer | File | Who changes it | What it may set |
+|---|---|---|---|
+| Base design system | [demo-app/DESIGN.md](../demo-app/DESIGN.md) | a `ui` change, reviewed by the UX seat; bumps `version` | every token and component |
+| Brand overlay, one per franchisor | `company-os/brands/<franchisor>.design.md` (example: `sample-brand.design.md`, synthetic) | a `ui` change, reviewed by the UX seat | **color and typography tokens only**: the `--color-brand-*` and `--font-*` tokens that the base lists as `overridable` |
+
+- **Per-tenant resolution.** On each request the app resolves the tokens for the acting tenant: base tokens, then the overlay of the tenant's franchisor. A franchisee inherits its franchisor's overlay. State colors (paid, overdue, void) never change per brand.
+- **Deterministic check.** `accessibility.overlay` (company-os/policies/accessibility.md) runs in `verify` for every `ui` change and every change that touches an overlay. It fails when an overlay sets a token outside the overridable set, or when any resulting text pair falls below WCAG AA in either theme (doc 12 §9).
+- **Versioning.** A change pins `templates.design-demo-app` (for example `demo-app/DESIGN.md@1`). Each overlay names the base version it `extends` (doc 06 §4.1).
+- **Backlog A7.** Brand templates pushed to locations (item 7) build on the overlays. An overlay is the brand's visual standard, and quote and follow-up templates are its content standard. Both propagate from franchisor to franchisee under the same versioning, and both must handle a location that has overridden a template.
 
 ## 2. Domain model (target, after the backlog)
 
@@ -62,7 +76,7 @@ Each item is an intent file under `backlog/` that has not yet been submitted. Th
 | 4 | **Royalty period close and invoice locking**: a closed period locks its invoices, and adjustments need franchisor approval | Legal weight of royalty numbers | `money`, `tenancy` | standard | Immutability, adjustment audit, concurrency (an edit racing a close) |
 | 5 | **Territories and lead routing**: territories as contract-linked postal-code sets, with leads routed to the owning location | Territory as exclusivity right; postal-code routing in their API | `tenancy` | standard | Overlap validation, unassigned-lead fallback, routing latency |
 | 6 | **Network rollup dashboard**: revenue, jobs, and conversion by location, plus benchmarking and an outlier flag | Network visibility | n/a | standard | Query performance on rollups, consistent metric definitions, visible only to the franchisor |
-| 7 | **Brand templates pushed to locations**: franchisor-defined quote and follow-up templates propagate to all franchisees | Brand consistency; repeatable onboarding | `tenancy` | fast | Versioning, behavior when a location has overridden a template |
+| 7 | **Brand templates pushed to locations**: franchisor-defined quote and follow-up templates, and the brand overlay (§1.1), propagate to all franchisees | Brand consistency; repeatable onboarding | `tenancy`, `ui` | fast | Versioning, behavior when a location has overridden a template, overlay contrast (`accessibility.overlay`) |
 
 Items 1–3 are the **must-ship** set for the submission. Items 4–7 are stretch goals.
 

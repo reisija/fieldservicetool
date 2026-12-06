@@ -76,7 +76,7 @@ flowchart LR
 | Planning | on or off, max slices, throwaway prototype |
 | Complexity → models | low→haiku, medium→sonnet, high→opus, critical→fable, plus per-seat overrides |
 | QoS | readiness threshold, loop caps, reviewer breadth, G2 policy |
-| Templates | `id@version` per artifact, or template sets |
+| Templates | `id@version` per artifact, or template sets. Design systems are pinned too (`DESIGN.md@1`, `demo-app/DESIGN.md@1`). |
 | Learning loop / delivery | retro, learn window (on by default in `standard` and `thorough`), delivery tier A or B |
 | Release | flag required or optional, flag max age, experiments on or off |
 
@@ -97,13 +97,20 @@ Presets are `fast`, `standard`, and `thorough`, with per-field overrides. Policy
 
 Full definitions, formulas, events, and counter-metrics are in [doc 13](docs/13-metrics.md).
 
-## Run locally (planned, not built yet)
+## Run locally
+
+The K0 kernel runs today from the CLI. The control plane and Tier B are planned, not built yet.
 
 ```bash
-# Tier A, lite: Node only, release = merge to main
-npm install && npm run control-plane      # → http://localhost:4400
+# Built (K0): tests, CLI, demo-app gate
+npm install && npm run check:factory       # engine, seat, and benchmark tests
+npm run factory -- new|submit|run|gate|status|resume|verify-audit
+cd demo-app && npm run check               # the demo-app gate
 
-# Tier B, full delivery path: Docker via Colima
+# Planned: Tier A control plane
+npm run control-plane                      # → http://localhost:4400
+
+# Planned: Tier B, full delivery path, Docker via Colima
 make stack-up                              # Forgejo + CI runner + k3d + Argo CD + Prometheus
 ```
 
@@ -111,7 +118,7 @@ Model calls go to Anthropic through headless `claude -p`. Everything else (state
 
 ## Status
 
-**Design documents only. Nothing has been built yet.** See [implementation status](docs/IMPLEMENTATION-STATUS.md). The factory will build itself after a minimal hand-built kernel ([doc 18](docs/18-self-hosting-factory.md)). The build plan, cost estimate (about $25–50 for the must-ship scope), and submission package are in [doc 09](docs/09-implementation-plan.md).
+**The K0 kernel is built by hand** (engine, runner, seats, gate, CLI gates, benchmark, negative controls), with the demo-app seed and parity oracle. The first live change, A1, is in progress. See [implementation status](docs/IMPLEMENTATION-STATUS.md) for what exists and [deferred items](docs/DEFERRED.md) for what we chose not to build yet. The factory will build itself after a minimal hand-built kernel ([doc 18](docs/18-self-hosting-factory.md)). The build plan, cost estimate (about $25–50 for the must-ship scope), and submission package are in [doc 09](docs/09-implementation-plan.md).
 
 ## Doc map
 
@@ -142,10 +149,12 @@ Model calls go to Anthropic through headless `claude -p`. Everything else (state
 | 22 | [Operating cadence and integration](docs/22-operating-cadence-and-integration.md) | Inbound triggers from Slack, Linear, and GitHub, 24×7 night shift with a morning gate queue, live context, curated capabilities, DPMO |
 | — | [Implementation status](docs/IMPLEMENTATION-STATUS.md) | What is actually built, and the cost ledger |
 | — | [Open questions](docs/OPEN-QUESTIONS.md) | Unresolved decisions about factory development, by area |
+| — | [Deferred items](docs/DEFERRED.md) | Everything intentionally deferred, with the reason and the trigger to revisit |
 | — | [Glossary](docs/GLOSSARY.md) | Domain, factory, and metric terms |
 | — | [Slide deck](deck/intent-to-ship.md) | The whole story as slides (Marp Markdown) |
 | — | [AGENTS.md](AGENTS.md) | Instructions for AI agents working in this repo |
-| — | [DESIGN.md](DESIGN.md) | Visual design system for the control plane UI |
+| — | [DESIGN.md](DESIGN.md) | Visual design system for the control plane UI (versioned, pinned per change) |
+| — | [demo-app/DESIGN.md](demo-app/DESIGN.md) | Design system for the demo app's product UI, plus per-franchisor brand overlays in `company-os/brands/` |
 
 **Templates** ([`templates/`](templates/)):
 [intent](templates/intent.md) ·

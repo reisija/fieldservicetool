@@ -1,6 +1,6 @@
 ---
 type: glossary
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - https://getserviceminder.com/platform/overview
   - https://getserviceminder.com/platform/fleet-routing

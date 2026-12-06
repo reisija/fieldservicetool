@@ -2,7 +2,7 @@
 type: domain
 critical: true
 applies-to: [money, invoicing, payments, royalty]
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - https://getserviceminder.com/platform/pay
   - https://getserviceminder.com/10-questions-to-evaluate-your-operations-software-for-2027/

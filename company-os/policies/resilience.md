@@ -1,7 +1,7 @@
 ---
 type: policy
 pack: resilience
-owner: PM-ABC
+owner: Alex ze PM
 source:
   - docs/12-governance-traceability.md §9
   - docs/15-local-delivery-stack.md §10
