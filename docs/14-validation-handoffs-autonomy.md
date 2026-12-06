@@ -83,6 +83,18 @@ Autonomy is granted **per area**, where an area is a label or a Company OS domai
 - **Demotion is automatic:** an escaped defect or a revert in an area drops it one level.
 - Levels are stored in `company-os/autonomy.md`, which is human-edited and versioned. The engine only *proposes* promotions, in the retro.
 
+### 7.1 Digital twins: the human-side counterpart
+
+The ladder above relaxes gates per **area**. Digital twins (doc 04 §3.1, doc 10 §2.2) are the counterpart per **person**: instead of skipping a gate, a twin would one day stand in for one person at one gate. K0 builds only the first rung.
+
+| Rung | What the twin does | Status |
+|---|---|---|
+| Shadow | Predicts silently. Agreement is measured but not shown. | skipped: K0 shows suggestions from the start, because a suggestion never decides |
+| **Suggest (K0)** | "We think <name>'s twin would say: …" in the gate brief. The human decides and the decision is recorded as theirs (P28). `twin.agreement` feeds DiagMtrc28. | in progress (K0 scope) |
+| Delegate | The twin decides on a gate × label pair the person opted into, after enough agreement evidence | deferred (F19, [DEFERRED](DEFERRED.md) §6). Never for G4 Acceptance on `money`, `tenancy`, `pii`, or `security`, rejects, budget raises, or promoting a twin. |
+
+Twins don't change the autonomy level of an area, and an area's level doesn't change what a twin may do. P5 still holds: G3 Spec freeze and G4 Acceptance always need a human.
+
 ## 8. Keep audit, telemetry, and traces distinct
 
 > Audit events, telemetry, and session records answer different questions.

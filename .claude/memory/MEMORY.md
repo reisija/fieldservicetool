@@ -1,0 +1,2 @@
+- [Use Opus for subagents](use-opus-for-subagents.md) — Intent-to-Ship build: spawn agents on Opus, not Sonnet
+- [Spend target and credit](frontier-credit-budget.md) — target ~$200 (was $100); $20k credit is headroom; Opus only, ask before Fable

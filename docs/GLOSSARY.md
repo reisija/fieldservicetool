@@ -39,7 +39,10 @@ Terms used across the Intent-to-Ship docs. Domain terms (ServiceMinder / franchi
 | **Control plane** | The local web app: kanban board, gates, profiles, templates, integrations, metrics |
 | **Workflow engine** | Deterministic Node code that owns state transitions, policies, budgets, and loop caps. Agents can't change state. |
 | **State machine** | The defined states and allowed transitions (doc 04) |
-| **Gate** | A state where a human decides: G1 framing, G2 trade-offs, G3 spec freeze, G4 acceptance, G5 outcome, R1 release |
+| **Gate** | A state where a human decides: G1 Framing, G2 Trade-offs, G3 Spec freeze, G4 Acceptance, G5 Outcome, R1 release. The CLI accepts the number or the name (`framing`, `trade-offs`, `spec-freeze`, `acceptance`, `outcome`), doc 04 §3. |
+| **Gate owner** | A person in the org chart who is asked at a gate for a change: the gate is in their `owns.gates`, and their `owns.targets` match the change's target or their `owns.labels` intersect its labels. Advisory in K0: listed in the brief, not enforced (doc 04 §3.1). |
+| **Org chart** | `company-os/org/people.json` (with `org/ORG.md`): 10 people, their gates, labels, targets, and twin consent. Only Alex ze PM is real; the other 9 are synthetic and never count as evidence (doc 10 §2.2). |
+| **Digital twin** | A per-person model built from that person's past gate decisions and PM notes. At a gate it predicts what the person would decide ("We think <name>'s twin would say: …"), with rationale, confidence, and cited decisions. Needs the person's consent. Advises only, never decides (P28). |
 | **Mini-gate** | A small human decision on a card, such as an abstention question or a clarification |
 | **Deterministic gate / verify** | Code-run checks: tests, parity, tenancy, policy, health ratchet, secret scan. Not an LLM. |
 | **Seat** | An agent role with its own prompt, model, tools, and context needs: triage, PM, UX, architect, performance, money, analytics, skeptic, privacy, security, spec writer, validator, builder, reviewers, retro, learn |
@@ -68,7 +71,7 @@ Terms used across the Intent-to-Ship docs. Domain terms (ServiceMinder / franchi
 | **Vacuous check** | An acceptance check that passes before the build, so it doesn't test the change |
 | **Work order** | A machine-readable build task: `traces_to`, acceptance criteria, dependencies, out of scope, allowed paths, size (doc 12 §3) |
 | **Policy pack** | A versioned rule set (tenancy, money, owasp-api, observability, analytics, coding standards, privacy, security, accessibility, performance, resilience) checked during generation |
-| **Policy rules P1–P27** | Non-overridable engine rules (doc 04 §4) |
+| **Policy rules P1–P28** | Non-overridable engine rules (doc 04 §4) |
 | **Parity oracle** | Hand-written legacy fixtures for money logic. The builder can't read them, and they report typed mismatches only (P9). |
 | **Health ratchet** | Lint, type, duplication, and complexity can't get worse than base (P13) |
 | **Traceability matrix** | Intent → requirement → scenario → work order → code → test → gate → review → decision → deploy |
@@ -159,6 +162,7 @@ See [doc 13](13-metrics.md). In brief:
 - **M10** traceability coverage
 - **M11** cost per accepted change, **M11w** waste ratio
 - **M12** human minutes
+- **DiagMtrc28** twin agreement rate: share of gate decisions where the twin's prediction matched the human
 - **O1–O5** production metrics: deploy frequency, DORA lead time, MTTR, customer defects, outcome hit rate
 - **Ambiguity tax** = rework caused by vague requirements, seen in M8 and M3
 - **Human touches per outcome** = M1

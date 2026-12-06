@@ -134,14 +134,31 @@ stateDiagram-v2
 
 ## 3. Gates
 
-| Gate | The human sees | Decides |
-|---|---|---|
-| **G1 Framing** | Triage result, problem statement, labels, **cost forecast**, selected profile | approve / revise / reject. Can adjust the profile here. |
-| **G2 Trade-offs** | One card per open item: options, which seat holds each, and the arguments | pick an option per item, or write a custom decision |
-| **G3 Spec freeze** | OpenSpec proposal, delta specs, design, tasks, readiness score, events and metrics | approve / revise (with notes) |
-| **G4 Acceptance** | Scenario checklist, gate results, review findings, diff summary, cost actual vs forecast | accept / reject → build or spec |
+Each gate has a number and a name. Use both at first mention ("G3 Spec freeze"). The CLI prints the name and accepts either form (`gate <id> G3 approve` or `gate <id> spec-freeze approve`).
+
+| Gate | Name | CLI name | State | The human sees | Decides |
+|---|---|---|---|---|---|
+| **G1** | Framing | `framing` | `G1_framing` | Triage result, problem statement, labels, **cost forecast**, selected profile | approve / revise / reject. Can adjust the profile here. |
+| **G2** | Trade-offs | `trade-offs` | `G2_tradeoffs` | One card per open item: options, which seat holds each, and the arguments | pick an option per item, or write a custom decision |
+| **G3** | Spec freeze | `spec-freeze` | `G3_spec_freeze` | OpenSpec proposal, delta specs, design, tasks, readiness score, events and metrics | approve / revise (with notes) |
+| **G4** | Acceptance | `acceptance` | `G4_acceptance` | Scenario checklist, gate results, review findings, diff summary, cost actual vs forecast | accept / reject → build or spec |
+| **G5** | Outcome | `outcome` | `G5_outcome` | Post-release assessment and any experiment readout (doc 11 §3.1) | keep / iterate / roll back / cancel |
 
 Every decision is written to `gates/G<n>.json` and to the event log, together with the approver name and timestamp.
+
+### 3.1 Gate owners and twin suggestions
+
+**Gate owners (advisory routing).** The org chart (`company-os/org/people.json`, doc 10 §2.2) says who is asked at each gate. A person owns a gate for a change when their `owns.gates` includes it **and** either their `owns.targets` includes the change's target or their `owns.labels` intersects the change's labels. The gate brief lists the owners. K0 does not enforce this: any human may still decide. Enforced routing is deferred ([DEFERRED](DEFERRED.md)).
+
+**Twin suggestions.** When a change enters a gate, the engine looks at each owner:
+
+| Owner | What the brief shows | Cost |
+|---|---|---|
+| Twin consent and at least 1 past gate decision | "We think <name>'s twin would say: <decision> (confidence x) — <rationale>", with the cited past decisions | One `twin` seat call (Opus, no tools), about $0.1–0.5 |
+| Twin consent, no past decisions | "twin: no history yet" | none |
+| No twin consent | "twin: <name>: no twin (no consent)" | none |
+
+The twin seat reads only that person's past gate decisions (decision, notes, G2 choices) from `work/*/gates/` and their PM notes (`work/*/pm-notes.json`). It returns a predicted decision, a rationale, a confidence from 0 to 1, and the past decisions it cites. The output is stored as `work/<id>/twins/<gate>-<n>.json`, audited as `twin.suggested`, and emitted as telemetry `twin.suggested`. After the human decides, the engine emits `twin.agreement` `{person, predicted, actual, matched}`, which feeds DiagMtrc28 (doc 13 §3). A twin failure or a budget shortage never blocks the change: the suggestion is skipped with a note in the brief. Twins advise and never decide (P28). The profile switch is `twins.enabled` (doc 05).
 
 ## 4. Policy rules (non-overridable)
 
@@ -176,6 +193,7 @@ These rules are enforced by the engine. Profiles cannot relax them, and agent ou
 | P25 Flag discipline | Every feature change ships behind a registered flag with an owner and an expiry. Each prod enablement step needs approval under P21. A flag past its expiry, or at 100% longer than `release.flagMaxAgeDays`, creates a `fast` cleanup change (doc 12 §10.1). |
 | P26 Pre-registered experiments | An experiment's primary metric, guardrails, and sample size are fixed at G3. The engine computes the readout statistics, as it computes scores under P19. Agents never compute or report significance. Changing the metric after G3 requires a new pre-registration (doc 12 §10.3). |
 | P27 Release by canary, judge by outcome | Every feature change is released through a canary with automated analysis (doc 12 §10.2) and gets a post-release assessment at G5 within its learn window (doc 11 §3). Profiles may lengthen the window but can't skip either for feature changes. A change counts toward the north star and O5 only after its assessment exists. |
+| P28 Twins advise, never decide | A digital twin's output (§3.1) is only a suggestion shown in the gate brief. The engine refuses a gate decision whose approver is a twin (an approver starting with `twin:`) or whose actor is not human, and always records the human decision as the human's. Twin delegation is out of scope ([DEFERRED](DEFERRED.md), F19). |
 
 ## 5. Timeouts and SLAs (optional)
 

@@ -6,7 +6,7 @@ The target is about 6–8 working days for the must-ship scope. Each phase ends 
 >
 > The phase tables below still describe *what* gets built. Doc 18 §4 governs *when* and *how*.
 >
-> Items added by later docs are scheduled there too: clarify and the validation contract (F4), non-functional review (F17: labels, packs, perf smoke, migration reversibility), release control (F18: flags, canary, synthetic traffic, post-release assessment, experiments), the context broker and semantic layer (F5), the metrics dashboard and scorers (F6), and Tier B (F8). The constitution and benchmark seed are part of K0 and Phase 0.
+> Items added by later docs are scheduled there too: clarify and the validation contract (F4), non-functional review (F17: labels, packs, perf smoke, migration reversibility), release control (F18: flags, canary, synthetic traffic, post-release assessment, experiments), the context broker and semantic layer (F5), the metrics dashboard and scorers (F6), Tier B (F8), and twin delegation and shadow scoring (F19, stretch). The constitution and benchmark seed are part of K0 and Phase 0. The org chart and twins in suggest mode (P28) are K0 scope (doc 18 §1).
 >
 > Status and actual cost are tracked in [IMPLEMENTATION-STATUS](IMPLEMENTATION-STATUS.md).
 
@@ -29,6 +29,7 @@ The target is about 6–8 working days for the must-ship scope. Each phase ends 
 | Template renderer and required-section checker | A missing section fails the stage |
 | Agent runner (`claude -p`, json output, schema, budget, tool allowlist) | One dry-run seat call records cost in the ledger |
 | Budget ledger, forecast, degrade ladder | A simulated overspend triggers degrade, then blocked |
+| Org chart, advisory gate owners, twin seat in suggest mode, P28 (doc 04 §3.1) | The gate brief lists owners and a twin suggestion with no-history fallbacks, a twin approver is refused, and a twin failure never blocks |
 
 ## Phase 2: Control plane UI (days 3–4)
 | Task | Done when |

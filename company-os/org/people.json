@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "note": "Org chart for the POC (doc 10). Everyone except Alex ze PM is synthetic: invented for the demo, with no decision history, and never counted as evidence. `owns` says which gates a person is asked at; twins only advise (P28).",
+  "people": [
+    { "id": "morgan-head-of-product", "name": "Morgan Lee", "title": "Head of Product", "role": "head-of-product", "synthetic": true, "reportsTo": null,
+      "owns": { "gates": ["G1", "G5"], "labels": ["money"] }, "twin": { "consent": true } },
+    { "id": "alex-ze-pm", "name": "Alex ze PM", "aliases": ["PM-ABC"], "title": "Product Manager, demo app", "role": "product-manager", "synthetic": false, "reportsTo": "morgan-head-of-product",
+      "owns": { "gates": ["G1", "G2", "G3", "G4", "G5"], "targets": ["demo-app"] }, "twin": { "consent": true } },
+    { "id": "riley-pm-factory", "name": "Riley Chen", "title": "Product Manager, factory", "role": "product-manager", "synthetic": true, "reportsTo": "morgan-head-of-product",
+      "owns": { "gates": ["G1", "G2", "G3", "G4", "G5"], "targets": ["factory"] }, "twin": { "consent": true } },
+    { "id": "jamie-design-lead", "name": "Jamie Ortiz", "title": "Design Lead", "role": "design-lead", "synthetic": true, "reportsTo": "morgan-head-of-product",
+      "owns": { "gates": ["G3", "G4"], "labels": ["ui"] }, "twin": { "consent": true } },
+    { "id": "taylor-em-product", "name": "Taylor Brooks", "title": "Engineering Manager, product", "role": "engineering-manager", "synthetic": true, "reportsTo": "sam-vp-engineering",
+      "owns": { "gates": ["G2", "G3"], "targets": ["demo-app"] }, "twin": { "consent": true } },
+    { "id": "sam-vp-engineering", "name": "Sam Novak", "title": "VP Engineering / EM, platform", "role": "engineering-manager", "synthetic": true, "reportsTo": null,
+      "owns": { "gates": ["G2", "G4"], "labels": ["perf", "data-migration", "integration"] }, "twin": { "consent": true } },
+    { "id": "casey-ciso", "name": "Casey Morgan", "title": "CISO", "role": "ciso", "synthetic": true, "reportsTo": null,
+      "owns": { "gates": ["G3", "G4"], "labels": ["security", "tenancy"] }, "twin": { "consent": true } },
+    { "id": "drew-dpo", "name": "Drew Patel", "title": "Compliance Lead / DPO", "role": "compliance", "synthetic": true, "reportsTo": "casey-ciso",
+      "owns": { "gates": ["G3", "G4"], "labels": ["pii"] }, "twin": { "consent": true } },
+    { "id": "kai-swe", "name": "Kai Nakamura", "title": "Senior Software Engineer", "role": "swe", "synthetic": true, "reportsTo": "taylor-em-product",
+      "owns": { "gates": [] }, "twin": { "consent": false } },
+    { "id": "rowan-swe", "name": "Rowan Ali", "title": "Software Engineer", "role": "swe", "synthetic": true, "reportsTo": "taylor-em-product",
+      "owns": { "gates": [] }, "twin": { "consent": false } }
+  ]
+}

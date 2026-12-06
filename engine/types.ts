@@ -82,6 +82,7 @@ export interface Profile {
   };
   retro: { enabled: boolean };
   learn: { enabled: boolean; windowDays: number };
+  twins?: { enabled: boolean };                 // P28: advisory twin suggestions at gates (default on)
   templates: Record<string, string>;            // artifact -> 'id@version'
 }
 
@@ -109,7 +110,7 @@ export interface ChangeState {
 
 // ---------- Policy (doc 04 §4) ----------
 
-export interface PolicyViolation { rule: string; message: string }   // rule: 'P1'..'P27'
+export interface PolicyViolation { rule: string; message: string }   // rule: 'P1'..'P28'
 
 export interface TransitionResult {
   ok: boolean;
@@ -143,7 +144,7 @@ export interface GateDecision {
 export interface AuditRecord {
   ts: string;
   changeId: string;
-  type: 'transition' | 'gate.decided' | 'policy.violation' | 'budget.debit' | 'budget.degraded' | 'loop.capped' | 'waiver' | 'created';
+  type: 'transition' | 'gate.decided' | 'policy.violation' | 'budget.debit' | 'budget.degraded' | 'loop.capped' | 'waiver' | 'created' | 'twin.suggested';
   actor: Actor;
   data: Record<string, unknown>;
   prevHash: string;                             // sha256 hex of the previous line, '0'.repeat(64) for the first

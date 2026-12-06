@@ -118,6 +118,9 @@ export function applyEvent(change: ChangeState, event: TransitionEvent, ctx: Eng
     }
     const d = ctx.gateDecision;
     if (!d || !d.approver?.trim()) return refuse(from, 'gate-decision', `${gate} needs a decision with a named approver`);
+    if (/^twin\b/i.test(d.approver.trim()) || (actor.kind === 'human' && /^twin\b/i.test(actor.name.trim()))) {
+      return refuse(from, 'P28', `twins advise, never decide: '${d.approver}' cannot record ${gate}`);
+    }
     if (d.gate !== gate) return refuse(from, 'gate-decision', `decision is for ${d.gate}, change is at ${gate}`);
     if (d.decision !== event) return refuse(from, 'gate-decision', `decision '${d.decision}' does not match event '${event}'`);
   }

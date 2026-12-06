@@ -20,7 +20,7 @@ This is the single document that explains the whole Intent-to-Ship factory. It s
 flowchart TD
   H["Humans (PM, engineer, reviewer)<br/>kanban · gates G1–G5, R1 · mini-gates · profiles · templates · metrics · adapters"]
   CP["CONTROL PLANE (web)<br/>Board · Change detail · Gate pages · New intent · Profiles · Templates · Integrations · Factory dashboard"]
-  WE["WORKFLOW ENGINE (deterministic Node)<br/>state machine · policy rules P1–P27 · budget ledger + forecast + degrade ladder · loop caps · scheduler<br/>autonomy ladder · audit/telemetry/trace stores · adapters (local-kanban; Jira/Linear/Slack/GitHub stubs)"]
+  WE["WORKFLOW ENGINE (deterministic Node)<br/>state machine · policy rules P1–P28 · budget ledger + forecast + degrade ladder · loop caps · scheduler<br/>autonomy ladder · audit/telemetry/trace stores · adapters (local-kanban; Jira/Linear/Slack/GitHub stubs)"]
   PMF["PM FACTORY<br/>triage · recover · planner · council (7)<br/>clarify · spec writer · validator · readiness"]
   BF["BUILD FACTORY<br/>builder (git worktree, serial work orders)<br/>QA validator · reviewers (risk-routed) · retro · learn"]
   GR["GATE RUNNER (code)<br/>tests · validation contract · parity (P9)<br/>tenancy · policy packs · health ratchet (P13)<br/>scope · secret scan"]
@@ -131,6 +131,7 @@ The prompt is assembled from: the constitution (first, which also helps prompt c
 | QA validator | opus | run app, headless browser, read | evidence |
 | retro / learn | opus / sonnet | read-only | proposals / outcome |
 | trace scorers | ≠ author model | read traces | pass / fail / n/a |
+| twin (per gate owner with consent and history, doc 04 §3.1) | opus | none (input built by the engine) | suggested decision, rationale, confidence, cited decisions (advisory, P28) |
 
 Routing by role (doc 14 §6): judgment seats use opus, workers use cost-efficient models, and validators are thorough and skeptical. Models are evaluated in their roles (DiagMtrc2).
 
@@ -220,6 +221,7 @@ Routing by role (doc 14 §6): judgment seats use opus, workers use cost-efficien
 | P25 | Every feature change ships behind a registered flag with owner and expiry. Prod enablement steps need P21 approval. |
 | P26 | Experiments are pre-registered at G3. The engine computes the readout. Agents never report significance. |
 | P27 | Every feature change is released by canary with automated analysis and assessed at G5 within its learn window. |
+| P28 | Twins advise, never decide: a digital twin's prediction is only a suggestion in the gate brief. The engine refuses a `twin:` approver or a non-human actor (doc 04 §3.1). |
 
 ### Policy packs (doc 12 §4)
 `tenancy`, `money`, `owasp-api`, `observability`, `analytics`, `coding-standards`, `privacy`, `security`, `accessibility`, `performance`, `resilience`. Each is a file in `company-os/policies/<pack>.md` plus `<pack>.checks.json`. Each rule declares the stages it applies to (spec, work order, verify, review). A **violation blocks the stage.** The policy coverage view shows the rules checked per stage (DiagMtrc9).
@@ -240,6 +242,9 @@ Feature changes ship behind a registered flag (P25) and release through a canary
 
 G4 is never automatic. **Demotion is automatic** on an escape or revert. Levels live in `company-os/autonomy.md`, and the engine only proposes promotions.
 
+### Gate owners and digital twins (doc 04 §3.1, doc 10 §2.2)
+The org chart (`company-os/org/people.json`, 10 people, 9 synthetic) names each gate's owners by gate, target, and label. Routing is advisory in K0. For each owner with consent and past decisions, a `twin` seat (Opus, one call, no tools) predicts their decision from their own gate records and PM notes, and the brief shows "We think <name>'s twin would say: …". Twins never decide (P28). The agreement rate is DiagMtrc28, and delegation is deferred to F19 (doc 14 §7.1). Twins are employee profiling, so they need consent and stay advisory (doc 12 §9.3).
+
 ### Traceability (doc 12 §7)
 Intent → requirement → scenario → work order → commit/files → test/evidence → gate run → review → decision → deploy. These are generated from the context graph. Any gap blocks G4. Coverage is M10.
 
@@ -258,6 +263,7 @@ Intent → requirement → scenario → work order → commit/files → test/evi
 | QoS | `qos.tier`, `readinessThreshold`, `loopCaps`, `reviewers`, `gates.G2`, `requireParity`, `requireTenancyTests` |
 | Learning loop | `retro.enabled`, `learn.enabled` (default on in standard and thorough), `learn.windowDays` |
 | Release | `release.flag` (required / optional), `release.flagMaxAgeDays`, `experiment.enabled` |
+| People | `twins.enabled` (on in all presets; suggestions only, P28) |
 | Delivery | `delivery.tier` (A / B) |
 | Templates and adapters | `templates.<artifact> = id@version`, `templates.design` and `templates.design-demo-app` (design system pins, doc 06 §4.1), `adapters[]` |
 
@@ -293,15 +299,16 @@ Versioned Markdown files with frontmatter (`id`, `version`, `fields`, `requiredS
 | **Telemetry** | `work/<id>/telemetry.jsonl` | factory performance (events in doc 13 §4) | append-only, backfill allowed (`outcome`, `final`) |
 | **Traces** | `work/<id>/traces/<call>.json` | what the agent saw and did | write-once |
 | Gates | `work/<id>/gates/G<n>.json` | decision, approver, notes, choices | write-once per decision |
+| Twins | `work/<id>/twins/<gate>-<n>.json` | what a gate owner's twin predicted, with confidence and cited decisions | write-once |
 
 The audit/telemetry/trace split supersedes the single `events.jsonl` in doc 03 §7 (doc 14 §8).
 
 ```
 company-os/   constitution.md INDEX.md strategy/ customers/ market/ domain/ analytics/ process/ team/
-              decisions/ policies/ semantic/ autonomy.md
+              decisions/ policies/ semantic/ org/ autonomy.md
 templates/  profiles/  seats/        process configuration (versioned)
 openspec/     specs/ changes/<id>/{proposal,design,tasks}.md specs/ work-orders/
-work/<id>/    state.json audit.jsonl telemetry.jsonl traces/ gates/ council/ build/
+work/<id>/    state.json audit.jsonl telemetry.jsonl traces/ gates/ twins/ council/ build/
 context/      graph.json             compiled foundation
 engine/  control-plane/  context-broker/       (kernel-protected: engine state machine, policies, gate runner)
 factory/      releases/vN/            pinned running version (build with N, ship N+1)
@@ -332,7 +339,7 @@ delivery/     (Tier B) compose, k3d, argo apps, env/{staging,prod}, alerts
 | M12 | Human minutes per accepted change, by activity | M7b |
 | O1–O5 | Deploy frequency, DORA lead time, MTTR, customer defects, outcome hit rate (measured in Tier B) | n/a |
 
-**Rules:** every metric is computed from events, shows its raw count next to the rate, uses percentiles, is segmented like-with-like, has a baseline first, versioned definitions, no composite score, and acceptance is not treated as impact (doc 13 §5a). **Playbook:** "if X, look at Y" (doc 13 §5b). **Trace scorers:** task-compliance, efficiency, verbosity, quality, redundant-tests, seat-discipline, domain-rules. They are sampled and read as trends, never gates. Each judge is calibrated against PM labels and must reach ≥ 80% agreement (doc 13 §6).
+**Rules:** every metric is computed from events, shows its raw count next to the rate, uses percentiles, is segmented like-with-like, has a baseline first, versioned definitions, no composite score, and acceptance is not treated as impact (doc 13 §5a). **Playbook:** "if X, look at Y" (doc 13 §5b). **Trace scorers:** task-compliance, efficiency, verbosity, quality, redundant-tests, seat-discipline, domain-rules. They are sampled and read as trends, never gates. Each judge is calibrated against PM labels and must reach ≥ 80% agreement (doc 13 §6). **Twin agreement** (DiagMtrc28) is the share of gate decisions where a twin's prediction matched the human.
 
 ---
 
@@ -417,13 +424,13 @@ The live list of open questions is in [OPEN-QUESTIONS](OPEN-QUESTIONS.md). The i
 | [01 Context and research](01-context-research.md) | ServiceMinder challenges, sources, orchestration patterns |
 | [02 Product spec](02-product-spec.md) | Problem, users, scope, FR and NFR, POC success |
 | [03 Architecture and design](03-architecture-design.md) | Components, decisions DesDcsn1–DesDcsn8, runner, seats, council, adapters |
-| [04 Workflow state machine](04-workflow-state-machine.md) | States, transitions, gates, policy rules P1–P27 |
+| [04 Workflow state machine](04-workflow-state-machine.md) | States, transitions, gates, policy rules P1–P28 |
 | [05 Work profiles](05-work-profiles.md) | Configuration dimensions, presets, degrade ladder, forecast |
 | [06 Templates](06-templates.md) | Template registry, format, versioning, sets |
 | [07 Control plane UI](07-control-plane-ui.md) | Screens, gate pages, API, integrations panel |
 | [08 Demo app and backlog](08-demo-app-and-backlog.md) | Franchise-ops app, domain model, backlog 1–7 |
 | [09 Implementation plan](09-implementation-plan.md) | Phases 0–6, cost estimate, risks, submission |
-| [10 Company OS](10-company-os.md) | Vault form, elements, hygiene, seed |
+| [10 Company OS](10-company-os.md) | Vault form, elements, job maps, org chart and digital twins, hygiene, seed |
 | [11 PM operating model](11-pm-operating-model.md) | Role shift, friction countermeasures, retro, learn, G5, evidence |
 | [12 Governance and traceability](12-governance-traceability.md) | Stages, living specs, work orders, policy packs, recover, traceability, non-functional review, release control |
 | [13 Metrics catalog](13-metrics.md) | Hierarchy, north star, core and diagnostic metrics, events, reporting, scorers |

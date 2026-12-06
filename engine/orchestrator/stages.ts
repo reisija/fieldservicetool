@@ -20,6 +20,7 @@ import { changedFiles, commitAll, createWorktree, diffText, removeWorktree } fro
 import { runGate } from '../gate-runner/gate.ts';
 import { verifyHandoff } from '../gate-runner/handoff.ts';
 import { DEFAULT_PROTECTED } from '../gate-runner/scans.ts';
+import { scoreTwins, suggestTwins } from './twins.ts';
 import { checkArtifact } from '../templates/check.ts';
 import { buildContextPack, renderPrompt } from './context.ts';
 import type { PackSection } from './context.ts';
@@ -618,10 +619,22 @@ export async function advance(root: string, repo: string, id: string, deps: Orch
     steps.push({ from: before, to: after });
     if (after === before && before !== 'spec' && before !== 'build') break;   // spec→spec is a legal loop
   }
+  if ((GATE_STATES as readonly string[]).includes(loadChange(root, id).state)) await twinsAtGate(root, repo, id, deps);
   const c = loadChange(root, id);
   const waiting = (GATE_STATES as readonly string[]).includes(c.state) ? ` (waiting for ${gateLabel(c.state.slice(0, 2) as GateId)})` : '';
   const summary = `${id}: ${c.state}${c.blockedReason ? ` [${c.blockedReason}]` : ''}${waiting} · loops s${c.loops.spec}/b${c.loops.build}/r${c.loops.review} · $${c.budget.spentUsd.toFixed(4)}/${c.budget.hardCeilingUsd}`;
   return { state: c.state, blockedReason: c.blockedReason, steps, summary };
+}
+
+/** P28: advisory twin suggestions for the gate the change waits at. Never throws, never blocks. */
+export async function twinsAtGate(root: string, repo: string, id: string, deps: OrchestratorDeps = {}): Promise<void> {
+  const names = ['triage', 'council-log', 'spec', 'spec-feedback', 'pm-notes', 'gate-run', 'review'];
+  const prior = names.flatMap((n) => artifactSection(root, id, n, n));
+  try {
+    await suggestTwins(root, id, { home: home(deps), repo, executor: deps.executor, log: deps.log, intentPath: intentPath(root, id), prior, seatTimeoutMs: deps.seatTimeoutMs });
+  } catch (e) {
+    deps.log?.(`  twins skipped: ${(e as Error).message}`);
+  }
 }
 
 // ---------- gates and their side effects ----------
@@ -637,6 +650,7 @@ export async function decideGate(root: string, repo: string, id: string, decisio
   }
   const r = recordGate(root, id, decision, { randomAudit: deps.randomAudit });
   if (r.ok) {
+    try { scoreTwins(root, id, decision); } catch { /* advisory only */ }
     try {
       await onGateDecided(root, repo, id, decision, deps);
     } catch (e) {

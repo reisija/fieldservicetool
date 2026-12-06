@@ -141,6 +141,22 @@ ISO 27001 and SOC 2 apply to an organization, not to a tool. The factory doesn't
 | A.8.13 | Information backup | Restore drill records, backup runbook |
 | A.5.29 / A.5.30 | Information security during disruption / ICT readiness for business continuity | Restore drill records against RPO and RTO, ops-readiness checklists at R1, DR incident records |
 
+### 9.3 Digital twins of people: privacy review
+
+A digital twin (doc 04 §3.1, doc 10 §2.2) models how one employee decides. That is **profiling** of an employee, so it gets its own review even though no product data is involved. The legal reading below is a hypothesis until legal confirms (Q-I1).
+
+| Concern | Public source | Rule in the factory |
+|---|---|---|
+| Automated decisions with significant effect | [GDPR Art. 22](https://gdpr-info.eu/art-22-gdpr/), and profiling in [Art. 4(4)](https://gdpr-info.eu/art-4-gdpr/) | Twins are **advisory only** (P28). The engine refuses a decision whose approver is a twin or whose actor is not human. No decision about the person is ever made from their twin. |
+| Employee data and monitoring | [GDPR Art. 88](https://gdpr-info.eu/art-88-gdpr/) (employment context). In Germany, technical systems that can monitor employee behaviour need works-council co-determination ([BetrVG §87(1) no. 6](https://www.gesetze-im-internet.de/betrvg/__87.html)). | A twin exists only with the person's **consent** (`twin.consent` in `company-os/org/people.json`). Consent is per person and can be withdrawn, which stops new suggestions. A deployment in a jurisdiction with works councils needs their agreement first. |
+| Canadian private-sector employees | [PIPEDA fair information principles](https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/p_principle/) (consent, limiting use, openness, individual access) | The same consent rule. Purpose is limited to gate suggestions and the agreement metric. |
+| Data minimisation | GDPR Art. 5(1)(c) | Inputs are only factory decision records: the person's gate decisions and PM notes. **No chat, email, or meeting ingestion** in K0 (deferred, [DEFERRED](DEFERRED.md) §6). |
+| Transparency and access | GDPR Art. 13–15 | A person can see every suggestion their twin made (`work/*/twins/`) and its agreement rate. A view, correct, and delete UI is deferred until the control plane exists. |
+| Impact assessment | [GDPR Art. 35](https://gdpr-info.eu/art-35-gdpr/) | A DPIA is expected before twins run on real employees beyond the POC. In the POC only Alex ze PM is real; the other 9 people are synthetic. |
+| Retention | GDPR Art. 5(1)(e) | Open (Q-I6). Until it is answered, twin outputs live with the change in `work/<id>/twins/`. |
+
+The rules are listed in `company-os/policies/privacy.md` under `privacy.twin.*`.
+
 ## 10. Release control: flags, canary, and experiments
 
 The flow already ends in `released → learn → G5_outcome`. This section adds how a feature reaches users and how we judge it, with **no new states**. Rules P25–P27 (doc 04 §4). The post-release assessment that G5 reads is owned by doc 11 §3.

@@ -18,7 +18,8 @@ A compiler needs a first compiler, and the factory has the same chicken-and-egg 
 | Agent runner | `claude -p` with model, JSON schema, per-call budget, tool allowlist, cwd, and trace capture |
 | Seats | triage, PM (also synthesizes), architect, skeptic, spec writer, builder, one reviewer. This is the `fast` council. |
 | Deterministic gate | `npm run check` in a worktree, plus a diff scan and protected paths |
-| Gates | **CLI only** (`factory gate <id> G3 approve --by martalorenc`). The web UI comes later and is built by the factory. |
+| Gates | **CLI only** (`factory gate <id> G3 approve --by martalorenc`, or by name: `gate <id> spec-freeze approve`). The web UI comes later and is built by the factory. |
+| Org chart and twins (suggest only) | `company-os/org/people.json`, advisory gate owners in the brief, one `twin` seat call per owner with consent and history, P28 (twins never decide). Added to K0 at the user's request; delegation is F19 (doc 04 §3.1). |
 | Profiles and templates | `fast` and `standard` presets. Templates loaded from `templates/`, with no editor yet. |
 | Benchmark seed | 5 frozen fixtures with planted defects (doc 14 §9), so the first factory changes have a safety net |
 | Negative control tests | The 5 from doc 14 §9 |
@@ -94,8 +95,9 @@ Policy **P18 (kernel changes):**
 | 14 | F10 Pluggable scoring (doc 19) | factory | v11+ | Stretch. Replaces this static order. |
 | 15 | F11 Work hierarchy (doc 20) | factory | v11+ | Stretch |
 | 16 | F12 Incident management (doc 21) | factory | v11+ | Stretch |
+| 17 | F19 Twin delegation and shadow scoring (doc 14 §7.1, doc 04 §3.1) | factory | v11+ | Stretch. Needs DiagMtrc28 agreement data per person on a gate × label pair first. Also covers enforced gate routing. K0 already has twins in suggest mode. |
 
-Later factory items: **F11, work hierarchy** (doc 20) and **F12, incident management** (doc 21). F13–F16 are listed in doc 22 §7. **F17** (non-functional review) and **F18** (release control) are must-ship because they guard and assess the A3 showcase. Both are under theme TH-F. This static order is used until **F10, pluggable scoring (doc 19)** ships. After that, the backlog is ranked by the configured models: WSJF for `factory` and RICE for `demo-app` by default, combined with the hard constraints. The order is a *proposal*. The planner may re-propose it, and G1 confirms. The rule: **a factory capability is built when the retro evidence from the previous changes asks for it.** That is how "build it when needed" becomes explicit.
+Later factory items: **F11, work hierarchy** (doc 20) and **F12, incident management** (doc 21). F13–F16 are listed in doc 22 §7. **F19** (twin delegation and shadow scoring) is stretch: K0 ships twins as suggestions only (P28), and delegation waits for agreement evidence. **F17** (non-functional review) and **F18** (release control) are must-ship because they guard and assess the A3 showcase. Both are under theme TH-F. This static order is used until **F10, pluggable scoring (doc 19)** ships. After that, the backlog is ranked by the configured models: WSJF for `factory` and RICE for `demo-app` by default, combined with the hard constraints. The order is a *proposal*. The planner may re-propose it, and G1 confirms. The rule: **a factory capability is built when the retro evidence from the previous changes asks for it.** That is how "build it when needed" becomes explicit.
 
 ## 5. Risks specific to self-hosting
 

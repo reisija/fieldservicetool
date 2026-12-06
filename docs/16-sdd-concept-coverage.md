@@ -18,7 +18,7 @@ Böckeler distinguishes three levels:
 
 | specdriven.ai stage | Checkpoint | Our equivalent | Gap closed in this doc |
 |---|---|---|---|
-| 0 **Constitution** (setup guardrails) | Team alignment | `company-os/constitution.md` (new, §4), plus policy packs (doc 12) and the policy rules P1–P27 (doc 04) | Constitution named as one explicit file |
+| 0 **Constitution** (setup guardrails) | Team alignment | `company-os/constitution.md` (new, §4), plus policy packs (doc 12) and the policy rules P1–P28 (doc 04) | Constitution named as one explicit file |
 | 1 **Specify** (what and why) | Stakeholder review | intent → triage → G1 framing → council → OpenSpec `proposal.md` + delta `specs/` | n/a |
 | 2 **Clarify** (remove ambiguity) | Developer verification | Previously implicit in the skeptic seat and readiness | **An explicit clarify step** (§3) |
 | 3 **Plan** (technical blueprint) | Architectural review | `design.md` (data model, API contracts, NFRs, tenancy, money, events), approved at G3 | An "Integration points" section added (§5) |

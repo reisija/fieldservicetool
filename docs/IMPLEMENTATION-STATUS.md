@@ -12,14 +12,15 @@ _Last updated: 2026-12-06 (manual)._
 
 | Area | Status | Factory version | Evidence |
 |---|---|---|---|
-| Design documentation | **built** | n/a | 27 docs (00–22 plus status, open questions, glossary, deferred), 23 templates, 1 deck, README, AGENTS.md, DESIGN.md, demo-app/DESIGN.md (55 Markdown files, ~5,360 lines) |
+| Design documentation | **built** | n/a | 27 docs (00–22 plus status, open questions, glossary, deferred), 23 templates, 1 deck, README, AGENTS.md, DESIGN.md, demo-app/DESIGN.md (55 Markdown files, ~5,500 lines) |
 | K0 kernel (engine, runner, seats, gate, CLI gates, benchmark, negative controls) | **built** (hand-built, not gate-evidenced) | v0 (not yet tagged) | `engine/`, `seats/`, `bench/`. `npm run check:factory`: 155 tests pass (last run 2026-12-06), benchmark caught 5/5. |
 | Control plane UI | designed | n/a | doc 07, factory backlog F1–F2, F7 |
 | PM factory (council, clarify, spec, readiness) | designed | n/a | docs 03, 14, 16, backlog F3–F4 |
 | Build factory (worktree, work orders, gate, reviewers) | designed | n/a | docs 12, 14, K0 + F4 |
 | Context broker + semantic layer | designed | n/a | doc 17, F5 |
 | Metrics dashboard + trace scorers | designed | n/a | doc 13, F6 |
-| Company OS vault seed | in progress | n/a | 36 files in `company-os/` (35 drafted plus the constitution), incl. `semantic/`, `policies/`, `context/packs.yaml`, 5 job maps in `customers/jobs/`, and 1 synthetic brand overlay. Drafted from the public site, `status: draft`, unreviewed. doc 10 §4 |
+| Org chart + digital twins (suggest only, P28) | built (K0 scope, hand-built, test-evidenced only, not gate-evidenced) | v0 (not yet tagged) | `company-os/org/`, `engine/orchestrator/twins.ts`, `seats/twin.md`, doc 04 §3.1, doc 10 §2.2. 7 tests in `engine/orchestrator/twins.test.ts`. Delegation is F19 (stretch). |
+| Company OS vault seed | in progress | n/a | 38 files in `company-os/` (37 drafted plus the constitution), incl. `semantic/`, `policies/`, `context/packs.yaml`, 5 job maps in `customers/jobs/`, 1 synthetic brand overlay, and the org chart in `org/` (10 people, 9 synthetic, doc 10 §2.2). Drafted from the public site, `status: draft`, unreviewed. doc 10 §4 |
 | Demo app seed + parity oracle | **built** (hand-built, not gate-evidenced) | n/a | `demo-app/` (server, PGlite with RLS, migration runner, gate scripts, `legacy/` oracle, parity harness). `cd demo-app && npm run check` passes (parity skipped until A3 adds the royalty module). |
 | Demo app backlog A1–A7 | A1 in progress, A2–A7 designed | n/a | doc 08 §3 |
 | Delivery Tier B | designed | n/a | doc 15, F8 |
@@ -37,6 +38,7 @@ _Last updated: 2026-12-06 (manual)._
 | K0.5 | Deterministic gate + diff scan + protected paths | factory | **built** (hand-built) | n/a (bootstrap) | v0 | not gate-evidenced; tests in `npm run check:factory` | n/a | n/a |
 | K0.6 | CLI gates | factory | **built** (hand-built) | n/a (bootstrap) | v0 | not gate-evidenced; tests in `npm run check:factory` | n/a | n/a |
 | K0.7 | Benchmark seed (5) + negative controls (5) | factory | **built** (hand-built) | n/a (bootstrap) | v0 | not gate-evidenced; benchmark 5/5 in `bench/bench.test.ts` | n/a | n/a |
+| K0.8 | Org chart, advisory gate owners, twin seat (suggest only), P28 | factory | built (hand-built, not gate-evidenced) | n/a (bootstrap) | v0 | not gate-evidenced; `npm run check:factory` 164/164 | n/a | n/a |
 | A1 | Tenant hierarchy and isolation | demo-app | in progress (live run, G1 approved, in `council` at last check) | A1-tenancy | v0 | none yet | 3.64 at last check, still running (`work/A1-tenancy/state.json`) | not tracked |
 | F1 | Board + change detail | factory | designed | n/a | n/a | n/a | n/a | n/a |
 | F2 | Gate pages G1–G4 | factory | designed | n/a | n/a | n/a | n/a | n/a |
@@ -46,7 +48,7 @@ _Last updated: 2026-12-06 (manual)._
 | F17 | Non-functional review (labels, packs, perf smoke, migration reversibility) | factory | designed | n/a | n/a | n/a | n/a | n/a |
 | A3 | Royalty parity | demo-app | designed | n/a | n/a | n/a | n/a | n/a |
 | F18 | Release control (flags, canary, synthetic traffic, post-release assessment, experiments) | factory | designed | n/a | n/a | n/a | n/a | n/a |
-| F5–F16, A4–A7 | see doc 18 §4 (F13–F16: doc 22 §7). Stretch, and listed with their triggers in [DEFERRED](DEFERRED.md) §2. | both | designed | n/a | n/a | n/a | n/a | n/a |
+| F5–F16, F19, A4–A7 | see doc 18 §4 (F13–F16: doc 22 §7; F19 twin delegation: doc 14 §7.1). Stretch, and listed with their triggers in [DEFERRED](DEFERRED.md) §2 (F19: §6). | both | designed | n/a | n/a | n/a | n/a | n/a |
 
 ## 3. Cost ledger
 

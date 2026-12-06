@@ -60,6 +60,23 @@ A **job map** describes one job a persona is trying to get done, in the structur
 
 **How a map is used.** An intent may reference a map in its optional `job` field and list the outcomes it targets in `desiredOutcomes[]` (`templates/intent.md`). The PM and UX seats ground their framing in that map (`seats/pm.md`, `company-os/context/packs.yaml`). The spec's success metric names the outcomes' semantic IDs, and the post-release assessment measures them at G5 (doc 11 §3.1). That closes the loop job → intent → spec → release → outcome.
 
+### 2.2 Org chart and digital twins (owner section)
+
+The factory learns about the humans who decide at its gates. The org chart says who they are and which gates they own. A digital twin per person predicts what that person would decide, from their own past gate decisions, and shows it as a suggestion. Twins advise and never decide (P28, doc 04 §3.1).
+
+| Part | Rule |
+|---|---|
+| File | `company-os/org/people.json` (the data, read by the engine) and `company-os/org/ORG.md` (the human view, with the chart) |
+| People | 10 people. Only Alex ze PM (alias `PM-ABC`, the user acting as PM) is real. The other 9 are **synthetic**: invented for the demo, with no decision history, and never counted as evidence. |
+| `owns` | `{gates, labels?, targets?}`. A person owns a gate for a change when `owns.gates` includes it and either `owns.targets` includes the change's target or `owns.labels` intersects its labels. The gate brief lists the owners. K0 does not enforce this. |
+| `twin.consent` | Per person. No consent, no twin. SWEs have `consent: false` in the seed. |
+| Twin inputs | Only factory decision records: that person's gate decisions in `work/*/gates/` and their PM notes in `work/*/pm-notes.json`. No chat, email, or meeting ingestion in K0 ([DEFERRED](DEFERRED.md)). |
+| Twin output | `work/<id>/twins/<gate>-<n>.json`: predicted decision, rationale, confidence 0–1, cited past decisions. An owner with no history gets "twin: no history yet" and no model call. |
+| Privacy | Modelling an employee is profiling. Consent, visibility to the person, data limits, and the advisory-only rule are in `policies/privacy.md` and doc 12 §9.3. |
+| Evidence | Twin agreement with the human (DiagMtrc28, doc 13 §3) is the only evidence that could ever justify delegation. Delegation is deferred (F19). |
+
+The org chart is a POC stand-in. A real HR or directory source is deferred.
+
 ### Domain knowledge (ServiceMinder-specific, highest value)
 | Element | File | Why |
 |---|---|---|
@@ -84,6 +101,7 @@ A **job map** describes one job a persona is trying to get done, in the structur
 ### Team operating system
 | Element | File | Why |
 |---|---|---|
+| Org chart and gate ownership | `org/people.json`, `org/ORG.md` (§2.2) | Who is asked at which gate, and who has a digital twin |
 | Team charter, RACI, decision rights | `team/charter.md` | Who approves which gate |
 | Rituals | `team/rituals.md` | Async-first: written updates, decision meetings only |
 | Stakeholder map | `team/stakeholders.md` | Who to consult per area (finance for royalties, …) |
@@ -96,4 +114,4 @@ A **job map** describes one job a persona is trying to get done, in the structur
 - Contradiction check: a periodic agent pass compares the rules, decisions, and specs and flags conflicts. This is the traceability lesson from the BMAD article.
 
 ## 4. POC seed (what we actually create)
-For the demo, a minimal set seeded from public research only: `constitution.md` (immutable principles, doc 16 §4), `INDEX.md`, `strategy/vision.md`, `strategy/non-goals.md`, `customers/personas/` (5 files), `customers/jobs/` (5 job maps, §2.1), `brands/` (1 synthetic overlay), `domain/glossary.md`, `domain/rules/royalty.md`, `domain/rules/tenancy.md`, `domain/money.md`, `CONSTRAINTS.md`, `nfr-baseline.md`, `analytics/event-taxonomy.md`, `process/dor.md`, `process/dod.md`, `process/ai-failure-modes.md`, and `decisions/` (empty).
+For the demo, a minimal set seeded from public research only: `constitution.md` (immutable principles, doc 16 §4), `INDEX.md`, `strategy/vision.md`, `strategy/non-goals.md`, `customers/personas/` (5 files), `customers/jobs/` (5 job maps, §2.1), `org/people.json` and `org/ORG.md` (10 people, 9 synthetic, §2.2), `brands/` (1 synthetic overlay), `domain/glossary.md`, `domain/rules/royalty.md`, `domain/rules/tenancy.md`, `domain/money.md`, `CONSTRAINTS.md`, `nfr-baseline.md`, `analytics/event-taxonomy.md`, `process/dor.md`, `process/dod.md`, `process/ai-failure-modes.md`, and `decisions/` (empty).

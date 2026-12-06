@@ -98,6 +98,7 @@ The runner records model, input and output tokens, cost, duration, exit status, 
 | Clarifier | opus (skeptic seat, clarify brief) | proposal, delta specs, glossary | ambiguities, answered with citations or raised as PM questions (doc 16 §3) |
 | Validator | opus (never the builder's model) | scenarios, API, existing tests | validation contract: acceptance checks that must fail first (doc 14 §1) |
 | QA validator | sonnet | running app, scenarios | user-path evidence: api-traces, screenshots (doc 14 §2) |
+| Twin (per gate owner with consent and history) | opus | that person's past gate decisions and PM notes only, plus the current gate brief | predicted decision, rationale, confidence 0–1, cited decisions. Advisory only (P28, doc 04 §3.1). |
 | Retro | sonnet | change audit and telemetry, gate results | tuning proposals (doc 11) |
 | Learn (optional) | sonnet | outcome metrics | success-metric verdict for G5 |
 | Trace scorers | sonnet or haiku (≠ author) | sampled traces | pass/fail per dimension (doc 13 §6) |

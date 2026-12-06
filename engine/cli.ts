@@ -8,8 +8,9 @@ import type { GateDecision, GateId } from './types.ts';
 import { raiseBudget, transition } from './engine.ts';
 import { appendTelemetry, loadChange, readJson, verifyAuditChain, workDir } from './store/store.ts';
 import { newChange } from './orchestrator/intent.ts';
-import { addPmNote, advance, decideGate, FACTORY_HOME, git, isGitRepo, latestGate } from './orchestrator/stages.ts';
+import { addPmNote, advance, decideGate, twinsAtGate, FACTORY_HOME, git, isGitRepo, latestGate } from './orchestrator/stages.ts';
 import type { OrchestratorDeps } from './orchestrator/stages.ts';
+import { gateOwners, latestTwins, loadPeople, twinBriefLines } from './orchestrator/twins.ts';
 import { makeFakeExecutor } from './orchestrator/fake.ts';
 
 const USAGE = `factory <command>
@@ -24,6 +25,7 @@ const USAGE = `factory <command>
   resume <id> --by <name> [--notes "..."] blocked -> previous state (notes go to the next seats as PM notes)
   budget <id> --max <usd> --by <name> --reason "..."   raise the budget (P14: reason required, audited)
   note <id> --by <name> --notes "..."     add a binding PM note for later seats
+  twins <id>                              (re)show twin suggestions for the gate the change waits at (P28: advice only)
   verify-audit <id>                       check the audit hash chain`;
 
 interface Args { _: string[]; flags: Record<string, string | boolean>; choices: Record<string, string> }
@@ -89,6 +91,7 @@ export function gateBrief(root: string, id: string, gate: GateId): string {
       ...(r?.findings ?? []).map((f: any) => `   [${f.severity}] ${f.file}${f.line ? `:${f.line}` : ''} ${f.issue}`),
       `cost: $${c.budget.spentUsd.toFixed(4)} vs forecast $${t?.forecastUsd?.expected ?? '?'} (max $${t?.forecastUsd?.max ?? '?'})`);
   }
+  lines.push(...twinBriefLines(latestTwins(root, id, gate), gateOwners(loadPeople(FACTORY_HOME, root), c, gate)));
   return lines.join('\n');
 }
 
@@ -207,6 +210,14 @@ export async function main(argv: string[], io: { log: (s: string) => void; cwd?:
       if (!id || typeof a.flags.notes !== 'string' || !a.flags.notes.trim()) throw new Error('usage: note <id> --by <name> --notes "..."');
       addPmNote(root, id, needBy(a), a.flags.notes);
       io.log(`${id}: PM note recorded in work/${id}/pm-notes.json`);
+      return 0;
+    }
+    case 'twins': {
+      if (!id) throw new Error('usage: twins <id>');
+      const c = loadChange(root, id);
+      if (!(GATE_STATES as readonly string[]).includes(c.state)) { io.log(`${id} is not at a gate (${c.state})`); return 1; }
+      await twinsAtGate(root, repo, id, deps);
+      io.log(gateBrief(root, id, c.state.slice(0, 2) as GateId));
       return 0;
     }
     case 'verify-audit': {

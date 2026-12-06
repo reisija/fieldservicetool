@@ -50,6 +50,9 @@
     "enabled": false,
     "windowDays": 14
   },
+  "twins": {
+    "enabled": true
+  },
   "release": {
     "flag": "optional",
     "flagMaxAgeDays": 30

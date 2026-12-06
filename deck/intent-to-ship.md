@@ -108,24 +108,26 @@ This framing borrows from software-factory projects and NTT's writing. The point
 
 ```mermaid
 flowchart LR
-    I["draft → intake"] --> G1{{"G1 framing"}} --> C["planning? → council"] --> G2{{"G2 trade-offs"}}
-    G2 --> S["clarify + spec ⇄ readiness"] --> G3{{"G3 spec freeze<br/>+ validation contract"}}
-    G3 --> B["build ⇄ verify ⇄ review"] --> G4{{"G4 acceptance"}} --> RT["retro"]
+    I["draft → intake"] --> G1{{"G1 Framing"}} --> C["planning? → council"] --> G2{{"G2 Trade-offs"}}
+    G2 --> S["clarify + spec ⇄ readiness"] --> G3{{"G3 Spec freeze<br/>+ validation contract"}}
+    G3 --> B["build ⇄ verify ⇄ review"] --> G4{{"G4 Acceptance"}} --> RT["retro"]
     RT --> CN["canary behind a flag → released"] --> L["learn: post-release assessment"]
-    L --> G5{{"G5 keep / iterate / roll back / cancel<br/>(always for features)"}} --> D["done"]
+    L --> G5{{"G5 Outcome<br/>(always for features)"}} --> D["done"]
     B -. "budget / loop cap / error" .-> BL["blocked"]
 ```
 
 | Gate | The human decides |
 |---|---|
-| G1 | Is this the right problem? Profile and cost forecast |
-| G2 | Open trade-offs the council couldn't settle |
-| G3 | Spec, design, work orders, and executable acceptance checks |
-| G4 | Each scenario against its evidence. Accept, or reject to build or spec. |
-| G5 | From the engine-computed assessment: did it move the success metric? Mandatory for feature changes (P27). |
+| **G1** Framing | Is this the right problem? Profile and cost forecast |
+| **G2** Trade-offs | Open trade-offs the council couldn't settle |
+| **G3** Spec freeze | Spec, design, work orders, and executable acceptance checks |
+| **G4** Acceptance | Each scenario against its evidence. Accept, or reject to build or spec. |
+| **G5** Outcome | Did it move the success metric (engine-computed assessment)? Keep, iterate, roll back, or cancel (P27). |
+
+**Twins, suggest only (P28):** per consenting gate owner with history, the brief adds *"We think <name>'s twin would say: …"*. The human decides.
 
 <!--
-Planning is optional. Learn and G5 are always on for feature changes; bug fixes and chores may skip them with a written reason. G3 and G4 can never be auto-approved (P5). The canary is flag-based in Tier A and Argo Rollouts in Tier B.
+Planning is optional. Learn and G5 are always on for feature changes; bug fixes and chores may skip them with a written reason. G3 and G4 can never be auto-approved (P5). The canary is flag-based in Tier A and Argo Rollouts in Tier B. Twins come from the org chart in company-os/org/ (only Alex ze PM is real; the other 9 people are synthetic). A twin predicts from that person's own past gate decisions and PM notes, needs their consent, and never decides. Delegation is deferred (F19).
 -->
 
 ---
@@ -270,18 +272,18 @@ Doc 12 §10, doc 11 §3.1, F18. The canary covers the deploy; the flag covers th
 - **Templates are configuration:** versioned Markdown (`fields` → form, `requiredSections` → checked on agent output). Running changes pin `id@version`. Changing the process means editing a template, not code.
 
 <!--
-Autonomy follows GitLab's advice: expand it only when there's evidence the controls work. Policy rules P1–P27 always win over profile settings. The cost forecast is shown at G1 as an expected and maximum range.
+Autonomy follows GitLab's advice: expand it only when there's evidence the controls work. Policy rules P1–P28 always win over profile settings. The cost forecast is shown at G1 as an expected and maximum range.
 -->
 
 ---
 
 ## Company OS and semantic layer
 
-- **Company OS:** a vault in git. Constitution, strategy, personas, glossary, **domain rules** (royalty, tenancy), NFR baseline, policy packs, event taxonomy, DoR/DoD, AI failure modes. Seeded from public sources only, each file labelled sourced, inferred, or hypothesis.
+- **Company OS:** a vault in git. Constitution, strategy, personas, glossary, **domain rules** (royalty, tenancy), NFR baseline, policy packs, event taxonomy, DoR/DoD, AI failure modes, and an **org chart** (10 people, 9 synthetic) for gate owners and twins. Seeded from public sources only, each file labelled sourced, inferred, or hypothesis.
 - **Semantic layer:** one definition per metric and entity (`m.royalty_base`, `m.lead_conversion`, …), so revenue means the same thing in specs, rollups, events, and dashboards
 - **Context layer (designed, F5):** a local **context broker (MCP)** serves each seat a scoped **context pack**. Every item carries provenance (file@commit), owner, **freshness**, and applicable policies. Today the packs are a static manifest.
 - Stale critical context → the agent abstains. Gaps found → retro proposals to the foundation.
-- Synthetic personas are hypotheses and never count as evidence
+- Synthetic personas and synthetic people are hypotheses and never count as evidence
 
 > "Both consume context. Neither produces it." Start with the foundation.
 

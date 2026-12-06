@@ -23,10 +23,12 @@ Agents don't read this whole vault. They get a per-seat pack from [[context/pack
 | Strategy | [[strategy/vision]], [[strategy/non-goals]] |
 | Customers | `customers/personas/`: [[franchisor]], [[franchisee-owner]], [[office-staff]], [[technician]], [[end-customer]] (all hypotheses) |
 | Jobs | `customers/jobs/` (job maps, doc 10 §2.1): [[franchisor-close-royalty-period]], [[franchisor-see-network-performance]], [[franchisee-owner-get-paid]], [[office-staff-schedule-and-dispatch]], [[technician-complete-job-on-site]] (all hypotheses) |
+| Org | `org/` (doc 10 §2.2): [[org/ORG]] (org chart, gate owners, twin consent) and `org/people.json` (the engine's data). 9 of 10 people are synthetic. |
 | Brands | `brands/` (brand overlays for the demo app, doc 08 §1.1): [[sample-brand.design]] (synthetic) |
 | Domain | [[domain/glossary]], [[domain/rules/royalty]], [[domain/rules/tenancy]], [[domain/money]] |
 | Semantic layer | `semantic/metrics.yaml`, `semantic/entities.yaml`, `semantic/dimensions.yaml` |
 | Analytics | [[analytics/event-taxonomy]] |
+| Policies | [[policies/privacy]] (includes the digital-twin rules), [[policies/security]], [[policies/accessibility]], [[policies/performance]], [[policies/resilience]] |
 | Process | [[process/dor]], [[process/dod]], [[process/ai-failure-modes]] |
 | Decisions | `decisions/` (empty; see [[decisions/README]]) |
 | Context layer | `context/packs.yaml` (static broker manifest) |

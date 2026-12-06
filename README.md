@@ -21,7 +21,7 @@
 | **Control plane** | A local web app with a kanban board showing every change and its state, gate pages where a human approves, rejects, or resolves trade-offs, and editors for profiles and templates. Jira, Linear, Slack, and GitHub appear as pluggable adapters. |
 | **PM factory** | Agent stages that turn an intent into an approved spec: triage, optional planning, a **multi-seat council** (PM, UX, architect, performance/NFR, money-correctness, analytics, skeptic), clarify, then an OpenSpec change checked by a readiness verifier. |
 | **Build factory** | It builds the approved spec through **work orders** in an isolated git worktree, runs a **deterministic gate** (tests, parity, tenancy, policy, health ratchet, secret scan), and applies **risk-routed reviewers**. |
-| **Demo app + Company OS** | A small franchise-ops REST API (PGlite with row-level security) grown *only* through the factories. Agents get scoped, fresh, provenance-tagged context from a **Company OS** (an Obsidian-style vault in git) through a **semantic and context layer**. |
+| **Demo app + Company OS** | A small franchise-ops REST API (PGlite with row-level security) grown *only* through the factories. Agents get scoped, fresh, provenance-tagged context from a **Company OS** (an Obsidian-style vault in git) through a **semantic and context layer**. The Company OS also holds the org chart (10 people, 9 synthetic) that gate owners and digital twins come from. |
 
 ## How a change flows
 
@@ -50,7 +50,9 @@ flowchart LR
 | **G4 Acceptance** | The human checks each scenario against its evidence. Unexercised scenarios show as UNVERIFIED. |
 | **Retro** | Proposes tuning edits to context, templates, seats, and evals, and each proposal must pass the factory benchmark. |
 | **Release** | Tier A merges to `main`. Tier B rolls out locally through CI to staging and then prod. |
-| **Release / learn / G5** | Feature changes release through a canary behind a flag. After the learn window the engine computes a post-release assessment, and the human decides to keep, iterate, roll back, or cancel. Optional for bug fixes and chores. |
+| **Release / learn / G5 Outcome** | Feature changes release through a canary behind a flag. After the learn window the engine computes a post-release assessment, and the human decides to keep, iterate, roll back, or cancel. Optional for bug fixes and chores. |
+
+At every gate the brief lists the gate's owners from the org chart (`company-os/org/`) and, for owners who consented and have history, what their digital twin predicts they would decide. The prediction is a suggestion only (P28, [doc 04 §3.1](docs/04-workflow-state-machine.md)).
 
 ## What makes it different
 
@@ -65,6 +67,7 @@ flowchart LR
 9. **Metrics with counter-metrics.** Every core metric is computed from events and paired with a guardrail, so speed can't be bought with quality.
 10. **Non-functional review and release control.** Privacy, security, accessibility, performance, and resilience get the same label → seat → reviewer → deterministic check treatment as money. Every feature change ships behind a flag, releases through a canary, and is judged by a post-release assessment at G5.
 11. **Full delivery path, locally.** Optional Tier B uses Forgejo, Actions CI, k3d, Argo CD, Prometheus, and Alertmanager, so DORA lead time, change failure rate, and MTTR are real numbers.
+12. **The factory learns its humans.** An org chart in the Company OS says who owns which gate. Each owner who consents gets a digital twin built from their own past gate decisions, and the gate brief shows "We think <name>'s twin would say: …". Twins only advise. The human always decides (P28), and the agreement rate is measured before any delegation is considered.
 
 ## Configurable per intent
 
@@ -79,8 +82,9 @@ flowchart LR
 | Templates | `id@version` per artifact, or template sets. Design systems are pinned too (`DESIGN.md@1`, `demo-app/DESIGN.md@1`). |
 | Learning loop / delivery | retro, learn window (on by default in `standard` and `thorough`), delivery tier A or B |
 | Release | flag required or optional, flag max age, experiments on or off |
+| People | `twins.enabled`: show digital-twin suggestions at gates (on in all presets) |
 
-Presets are `fast`, `standard`, and `thorough`, with per-field overrides. Policy rules P1–P27 always win over profile settings ([doc 04](docs/04-workflow-state-machine.md), [doc 05](docs/05-work-profiles.md)).
+Presets are `fast`, `standard`, and `thorough`, with per-field overrides. Policy rules P1–P28 always win over profile settings ([doc 04](docs/04-workflow-state-machine.md), [doc 05](docs/05-work-profiles.md)).
 
 ## Metrics
 
@@ -128,13 +132,13 @@ Model calls go to Anthropic through headless `claude -p`. Everything else (state
 | 01 | [Context and research](docs/01-context-research.md) | ServiceMinder's challenges and the sources and patterns we borrow from |
 | 02 | [Product spec](docs/02-product-spec.md) | Problem, users, scope, functional requirements and NFRs, acceptance |
 | 03 | [Architecture and design](docs/03-architecture-design.md) | Components, design decisions, agent runner, seats, council protocol |
-| 04 | [Workflow state machine](docs/04-workflow-state-machine.md) | States, transitions, gates, policy rules P1–P27 |
+| 04 | [Workflow state machine](docs/04-workflow-state-machine.md) | States, transitions, gates, policy rules P1–P28 |
 | 05 | [Work profiles](docs/05-work-profiles.md) | Per-intent configuration, presets, degrade ladder, cost forecast |
 | 06 | [Templates](docs/06-templates.md) | Configurable, versioned intent and artifact templates |
 | 07 | [Control plane UI](docs/07-control-plane-ui.md) | Board, gate pages, editors, integrations, API |
 | 08 | [Demo app and backlog](docs/08-demo-app-and-backlog.md) | Franchise-ops app, domain model, the 7-item backlog |
 | 09 | [Implementation plan](docs/09-implementation-plan.md) | Phases, cost estimate, risks, submission package |
-| 10 | [Company OS](docs/10-company-os.md) | Obsidian vault in git: elements, hygiene, POC seed |
+| 10 | [Company OS](docs/10-company-os.md) | Obsidian vault in git: elements, job maps, org chart and digital twins, hygiene, POC seed |
 | 11 | [PM operating model](docs/11-pm-operating-model.md) | Outcome over throughput, retro and learn, evidence requirements |
 | 12 | [Governance and traceability](docs/12-governance-traceability.md) | Work orders, policy packs, legacy intent recovery, traceability matrix, non-functional review, release control (flags, canary, experiments) |
 | 13 | [Metrics catalog](docs/13-metrics.md) | Metric hierarchy, core metrics, reporting rules, playbook, trace scorers |

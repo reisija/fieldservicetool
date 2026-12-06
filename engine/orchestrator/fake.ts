@@ -2,7 +2,7 @@
 // Used by orchestrator tests and by `factory run --dry-run`.
 import type { Executor } from '../types.ts';
 
-export type FakeSeat = 'triage' | 'pm' | 'architect' | 'skeptic' | 'synthesis' | 'spec-writer' | 'builder' | 'reviewer';
+export type FakeSeat = 'triage' | 'pm' | 'architect' | 'skeptic' | 'synthesis' | 'spec-writer' | 'builder' | 'reviewer' | 'twin';
 
 export interface FakeCall { seat: FakeSeat; model: string; cwd: string; prompt: string; args: string[]; n: number }
 export interface FakeReply { output?: unknown; usd?: number; model?: string; exitCode?: number; isError?: boolean; stderr?: string }
@@ -17,6 +17,7 @@ export function detectSeat(args: string[], prompt: string): FakeSeat {
   if (req.includes('changeName')) return 'spec-writer';
   if (req.includes('handoff')) return 'builder';
   if (req.includes('verdict')) return 'reviewer';
+  if (req.includes('predictedDecision')) return 'twin';
   if (/# Seat: Architect/.test(prompt)) return 'architect';
   if (/# Seat: Skeptic/.test(prompt)) return 'skeptic';
   return 'pm';
@@ -42,6 +43,7 @@ export const CANNED: Record<FakeSeat, (c: FakeCall) => unknown> = {
     handoff: { workOrders: [], commands: [], discovered: [], assumptions: [], procedure: 'followed', deviations: [], uncheckable: [] },
   }),
   reviewer: () => ({ findings: [], verdict: 'pass' }),
+  twin: () => ({ predictedDecision: 'approve', choices: [], rationale: 'Dry-run stub twin. No model was called.', confidence: 0.5, basedOn: [], caveats: ['stub'] }),
 };
 
 export function makeFakeExecutor(script: FakeScript = {}, opts: { defaultUsd?: number } = {}) {

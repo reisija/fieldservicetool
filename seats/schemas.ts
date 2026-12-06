@@ -89,8 +89,19 @@ export const reviewer = obj(['findings', 'verdict'], {
   verdict: { type: 'string', enum: ['pass', 'blocking'] },
 });
 
+// Twin seat (P28): a prediction of one person's gate decision. Advisory only; never applied as a decision.
+export const TWIN_DECISIONS = ['approve', 'revise', 'reject', 'decided', 'accept', 'reject_to_build', 'reject_to_spec'];
+export const twin = obj(['predictedDecision', 'choices', 'rationale', 'confidence', 'basedOn', 'caveats'], {
+  predictedDecision: { type: 'string', enum: TWIN_DECISIONS },
+  choices: { type: 'array', items: { type: 'object', required: ['item', 'option'], additionalProperties: false, properties: { item: str, option: str } } },
+  rationale: str,
+  confidence: { type: 'number', minimum: 0, maximum: 1 },
+  basedOn: strs,
+  caveats: strs,
+});
+
 export const SEAT_SCHEMAS: Record<string, object> = {
   triage, pm: council, architect: council, skeptic: council, privacy: council, security: council, synthesis,
-  'spec-writer': specWriter, builder, reviewer,
+  'spec-writer': specWriter, builder, reviewer, twin,
 };
 export { council as pm, council as architect, council as skeptic };

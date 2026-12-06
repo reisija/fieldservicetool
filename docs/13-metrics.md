@@ -73,6 +73,7 @@ Forecast accuracy, `|actual − forecast| ÷ forecast` from doc 05 §4, is a dia
 | DiagMtrc25 | Canary rollback rate | releases rolled back at a canary step ÷ releases | M2 rises. High acceptance with frequent canary rollbacks means G4 is too lenient. |
 | DiagMtrc26 | Outcome assessment completion | released feature changes with a post-release assessment inside their learn window ÷ released feature changes | The north star or O5 looks too good (P27) |
 | DiagMtrc27 | Release to G5 decision | p50/p90 time from `released` to `gate.decided(G5)` | Assessments lag the window |
+| DiagMtrc28 | Twin agreement rate | gate decisions where the twin's predicted decision matched the human's ÷ gate decisions with a twin suggestion, per person and per gate × label pair (from `twin.agreement`, doc 04 §3.1) | Judging whether a twin is useful. It is the evidence any future delegation would need (F19). Synthetic people never count. |
 
 ### Six Sigma-style diagnostics DiagMtrc19–DiagMtrc21 (DPMO per scenario, first-time yield, rolled throughput yield) are defined in doc 22 §6. Scoring diagnostics DiagMtrc14–DiagMtrc18 are in doc 19 §8.
 
@@ -107,6 +108,8 @@ Common properties on every event: `ts`, `change_id`, `parent_id?`, `profile`, `l
 | `edit.manual` | files | git hook on the worktree (should be ~0) |
 | `budget.threshold`, `budget.degraded`, `loop.capped`, `sla.breached`, `policy.violation` | details | engine |
 | `rework.measured` | change_id, lines_reworked, lines_released, window_days | nightly git analysis job |
+| `twin.suggested` | gate, person, predicted, confidence, cited[] | engine |
+| `twin.agreement` | gate, person, predicted, actual, matched | engine, after `gate.decided` |
 | `flag.changed`, `canary.step.completed`, `assessment.completed`, `experiment.readout` | flag key and step; step, metrics, verdict; decision inputs; test, effect, p-value, horizon reached (doc 12 §10, doc 11 §3.1) | engine |
 
 `outcome = discarded` is backfilled when an attempt is superseded or a change is rejected. This makes M3 and M11w exact rather than estimated.

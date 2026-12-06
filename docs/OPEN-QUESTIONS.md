@@ -98,6 +98,8 @@ Question IDs are prefixed `Q-` (for example `Q-B1`) so they don't read like back
 | Q-I2 | What are the real RPO and RTO values per data class? `company-os/nfr-baseline.md#rpo-rto` holds hypotheses only. | open |
 | Q-I3 | Does git count as a backup for factory state (`work/`, `factory/releases/`)? Today it is one copy on one laptop. Is a bare mirror on another disk or remote enough? | open. Leaning no: git is history, not a backup. |
 | Q-I4 | Should we add an axe check in verify, which needs a headless browser? Until then accessibility relies on token lint and the ux reviewer. | deferred until the QA validator has a headless browser |
+| Q-I5 | Should a person's twin learn from other people's decisions (cross-person learning, for example how the CISO decided on similar `security` changes)? It may predict better, but it mixes people's judgment and widens whose data each twin processes. K0 uses only the person's own decisions (doc 04 §3.1, doc 12 §9.3). | open |
+| Q-I6 | How long is twin data retained: the suggestions in `work/<id>/twins/`, the agreement telemetry, and the decision history a twin reads? What happens to it when a person withdraws consent or leaves? (doc 12 §9.3) | open |
 
 ## J. Release control: flags, canary, experiments (doc 12 §10)
 

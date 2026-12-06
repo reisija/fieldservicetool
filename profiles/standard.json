@@ -53,6 +53,9 @@
     "enabled": true,
     "windowDays": 14
   },
+  "twins": {
+    "enabled": true
+  },
   "release": {
     "flag": "required",
     "flagMaxAgeDays": 30

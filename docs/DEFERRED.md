@@ -18,7 +18,7 @@ K0 is the smallest kernel that can run one change through the CLI. These parts o
 | Work orders run one after another in a single `build` stage, in one worktree. | Parallel worktrees need rate-limit data (Q-B3) and merge rules | Q-B3 answered, and a change with independent work orders shows the wait | doc 14 §5 | none yet |
 | The K0 incident minimum (`factory incident open\|mitigate\|resolve`, post-merge detection, `factory rollback`) is not in the CLI. | The CLI covers the change lifecycle first: `new, submit, run, gate, status, resume, verify-audit` | The Tier A parity-break scenario is demoed, or F12 starts | doc 21 §12 | F12 |
 | `npm run status` (generate IMPLEMENTATION-STATUS from the event stores) doesn't exist. The file is still hand-maintained. | Needs a change to reach `done` first, so there is something to generate from | The first change reaches `done` | IMPLEMENTATION-STATUS §4, doc 13 | none yet |
-| Not all of P1–P27 is enforced. K0 enforces the doc 18 §1 core (P1, P3–P6, P8) plus parts of other rules where the code needed them (for example the P9 oracle deny and the P10 acceptance lock). | K0 scope (doc 18 §1). The other rules arrive with the changes that need them. | Each rule's owning backlog item | doc 04 §4, doc 09 Phase 1 | F4, F17, F18 |
+| Not all of P1–P28 is enforced. K0 enforces the doc 18 §1 core (P1, P3–P6, P8) plus parts of other rules where the code needed them (for example the P9 oracle deny and the P10 acceptance lock). | K0 scope (doc 18 §1). The other rules arrive with the changes that need them. | Each rule's owning backlog item | doc 04 §4, doc 09 Phase 1 | F4, F17, F18 |
 | Every profile is Opus-only (`models.tiers` all map to `opus`, allowlist `[opus]`). Tier routing to haiku, sonnet, or fable is not used. | One model keeps K0 runs comparable while the kernel is new | M11 cost data from the first changes, and Q-B4 (pinned model IDs) | doc 05 §2 | none yet |
 
 ## 2. Factory capabilities scheduled as stretch
@@ -64,3 +64,15 @@ K0 is the smallest kernel that can run one change through the CLI. These parts o
 | 7 council seats vs 3–4 (profile A/B) | Need data | The A/B on backlog item 2 | doc 05 §5, Q-F1 | none yet |
 | Weights for composite AI-era effort | Need calibration | After 3 changes | doc 19 §4, Q-S3 | F10 |
 | Axe check in verify | See §3 | See §3 | doc 12 §9, Q-I4 | F17 (follow-up) |
+
+## 6. Org chart and digital twins
+
+K0 has an org chart and twins in suggest mode only (doc 10 §2.2, doc 04 §3.1, P28).
+
+| Item | Why deferred | Trigger to revisit | Owner doc | Backlog ID |
+|---|---|---|---|---|
+| Twin delegation ladder: shadow → suggest → delegate, only on gate × label pairs the person opts into, after for example ≥20 decisions at ≥90% agreement. Never for G4 Acceptance on `money`, `tenancy`, `pii`, or `security`, never for rejects, budget raises, or promoting a twin. | P28 forbids a twin from deciding. There is no agreement data yet, and delegating a human's judgment needs evidence first. | DiagMtrc28 data exists for one person on one gate × label pair | doc 14 §7, doc 04 §4 (P28) | F19 |
+| Enforced gate routing (only a gate's owners may decide it) | One real person decides every gate in the POC. Routing is shown in the brief as advice. | A second real person decides gates, or a decision by a non-owner is flagged in a retro | doc 04 §3.1, doc 10 §2.2 | F19 |
+| Ingesting message history (Slack, email, meeting notes) into twins | Profiling from communications needs a stronger legal basis, consent scope, and works-council review (doc 12 §9.3). Gate decisions and PM notes are enough to start. | DiagMtrc28 plateaus and a retro blames missing context, and the privacy review approves a source | doc 12 §9.3, `company-os/policies/privacy.md` | none yet |
+| Twin transparency UI: a person can view, correct, and delete their twin and its inputs | No control plane yet. In K0 a person can read their twin's outputs in `work/*/twins/`. | The control plane (F2) exists | doc 07, doc 12 §9.3 | F2 (extension) |
+| A real HR or directory source for the org chart | The 9 synthetic people are a demo stand-in | A real team adopts the factory | doc 10 §2.2 | none yet |

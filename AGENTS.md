@@ -26,7 +26,7 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, and others) worki
 | `seats/` | Seat prompts (`*.md`), renderer, and output schemas |
 | `bench/` | Factory benchmark: 5 fixtures with planted defects |
 | `profiles/` | Profile presets `fast`, `standard`, `thorough` (JSON) |
-| `company-os/` | The Company OS vault (doc 10), including personas, job maps (`customers/jobs/`), and the semantic layer |
+| `company-os/` | The Company OS vault (doc 10), including personas, job maps (`customers/jobs/`), the org chart (`org/`, 9 of 10 people synthetic), and the semantic layer |
 | `demo-app/` | The demo app seed, gate scripts, and `legacy/` parity oracle |
 | `backlog/`, `work/` | Intent files not yet submitted, and per-change state, audit, and telemetry |
 
@@ -38,13 +38,14 @@ Several facts are repeated across docs. Edit the owning doc first, then update e
 
 | Fact | Owner | Copies to keep in sync |
 |---|---|---|
-| States, transitions, policy rules P1–P27 | doc 04 | README, doc 00, GLOSSARY, doc 09 |
+| States, transitions, policy rules P1–P28 | doc 04 | README, doc 00, GLOSSARY, doc 09 |
 | Backlog order (K0, F1–F18, A1–A7) | doc 18 §4 | doc 09, IMPLEMENTATION-STATUS |
 | Profiles and presets | doc 05 | README "Configurable per intent", doc 00 |
 | Metrics (M1–M12, north star) | doc 13 | README "Metrics", doc 00, deck |
 | Demo-app domain and backlog A1–A7 | doc 08 | doc 18 |
 | Templates list | `templates/` folder | doc 06, README template list |
 | Design system versions (`DESIGN.md`, `demo-app/DESIGN.md`, brand overlays) | doc 06 §4.1 | doc 05 (profile `templates.design`), doc 08 §1.1, doc 12 §9, `profiles/*.json` |
+| Org chart, gate owners, twin consent | `company-os/org/people.json` | `company-os/org/ORG.md`, doc 10 §2.2, GLOSSARY |
 | Job maps and desired outcomes | doc 10 §2.1 | `company-os/customers/jobs/`, GLOSSARY, doc 11 §3.1 |
 | Deferred items | `docs/DEFERRED.md` | the owning doc of each item, OPEN-QUESTIONS (`deferred` rows) |
 | Doc count and doc map | `docs/` folder | README doc map, doc 00 §doc list, IMPLEMENTATION-STATUS §1 |
