@@ -155,7 +155,7 @@ Model calls go to Anthropic through headless `claude -p`. Everything else (state
 | — | [Open questions](docs/OPEN-QUESTIONS.md) | Unresolved decisions about factory development, by area |
 | — | [Deferred items](docs/DEFERRED.md) | Everything intentionally deferred, with the reason and the trigger to revisit |
 | — | [Glossary](docs/GLOSSARY.md) | Domain, factory, and metric terms |
-| — | [Slide deck](deck/intent-to-ship.md) | The whole story as slides (Marp Markdown) |
+| — | [Slide deck](deck/intent-to-ship.md) | The pitch as slides (Marp Markdown), from the problem to the plan, simple to complex. The editable `.pptx` is pending regeneration; the previous deck is in `deck/archive/`. |
 | — | [AGENTS.md](AGENTS.md) | Instructions for AI agents working in this repo |
 | — | [DESIGN.md](DESIGN.md) | Visual design system for the control plane UI (versioned, pinned per change) |
 | — | [demo-app/DESIGN.md](demo-app/DESIGN.md) | Design system for the demo app's product UI, plus per-franchisor brand overlays in `company-os/brands/` |

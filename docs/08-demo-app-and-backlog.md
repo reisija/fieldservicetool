@@ -70,6 +70,7 @@ Each item is an intent file under `backlog/` that has not yet been submitted. Th
 
 | # | Intent | ServiceMinder challenge | Labels | Profile | Key NFRs the council must address |
 |---|---|---|---|---|---|
+| 0 | **App shell and status page**: `GET /` serves one static HTML page (no build step) styled from `demo-app/DESIGN.md` tokens, with the app name, a live status badge fed by `GET /health`, and an empty nav that later items add links to | A visible first screen to grow features onto | `ui` | fast | Design tokens only (no hard-coded hex), light and dark, works at 360px, `lang` and a `main` landmark, static part works without JS |
 | 1 | **Tenant hierarchy and isolation**: portfolio → franchisor → franchisee, roles that flow down, RLS on every table | Three-tier ownership; tenancy is non-negotiable | `tenancy` | thorough | Leak tests on every endpoint, policy on every query, performance of RLS joins |
 | 2 | **Jobs and invoices per location**: create and complete a job, issue an invoice, record a payment | Unit-level transactions; integrated payments | `money`, `tenancy` | standard | Integer money (cents), idempotent payment recording, audit trail |
 | 3 | **Royalty calculation with parity**: compute royalties per period from recorded invoices, and match the legacy oracle exactly | Royalties from recorded work, not self-reported; rewrite parity | `money` | thorough | Rounding rules, refunds and credits, parity on 100% of fixtures, explainable line items |
@@ -78,7 +79,9 @@ Each item is an intent file under `backlog/` that has not yet been submitted. Th
 | 6 | **Network rollup dashboard**: revenue, jobs, and conversion by location, plus benchmarking and an outlier flag | Network visibility | n/a | standard | Query performance on rollups, consistent metric definitions, visible only to the franchisor |
 | 7 | **Brand templates pushed to locations**: franchisor-defined quote and follow-up templates, and the brand overlay (§1.1), propagate to all franchisees | Brand consistency; repeatable onboarding | `tenancy`, `ui` | fast | Versioning, behavior when a location has overridden a template, overlay contrast (`accessibility.overlay`) |
 
-Items 1–3 are the **must-ship** set for the submission. Items 4–7 are stretch goals.
+Items 0–3 are the **must-ship** set for the submission. Items 4–7 are stretch goals.
+
+Item 0 is a cheap warm-up that was added after item 1 was already in flight. It shows the whole loop on a small, visible change, so it runs right after item 1 is accepted and its base includes the tenant model (doc 18 §4). Later items add their links to its nav: jobs (item 2), the dashboard (item 6), and the brand overlay (item 7).
 
 Item 3 is the showcase. It exercises the money-correctness seat, the parity gate, and the "plausible but wrong" failure mode. A typical agent bug is rounding per line instead of per period, and the oracle catches it.
 

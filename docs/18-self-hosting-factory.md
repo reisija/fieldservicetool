@@ -78,6 +78,7 @@ Policy **P18 (kernel changes):**
 |---|---|---|---|---|
 | 0 | **K0 kernel** | (bootstrap) | n/a | n/a |
 | 1 | **A1 Tenant hierarchy and isolation** | demo-app | v0 | First real test of K0 |
+| 1a | **A0 App shell and status page** | demo-app | v0 | Warm-up added while A1 was in flight. A cheap `fast` run (forecast $1–3) on a visible page that later items add links to. Runs after A1 is accepted, so its base includes the tenant model. |
 | 2 | **F1 Control plane: board + change detail (read-only)** | factory | v0 | Visibility before more automation |
 | 3 | **F2 Gate pages G1–G4 in the UI** | factory | v1 | Replaces CLI gates and lowers M12 human minutes |
 | 4 | **A2 Jobs and invoices** | demo-app | v2 | n/a |

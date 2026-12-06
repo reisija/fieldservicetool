@@ -2,7 +2,7 @@
 
 The target is about 6–8 working days for the must-ship scope. Each phase ends with a demoable checkpoint.
 
-> **Sequencing update (doc 18).** The factory is its own first target. Only **Phase 0 and a minimal Phase 1 (kernel K0)** are built by hand. Everything else in Phases 2–6 is delivered **through the factory** as changes F1–F9, interleaved with the demo-app changes A1–A7, in the order in doc 18 §4.
+> **Sequencing update (doc 18).** The factory is its own first target. Only **Phase 0 and a minimal Phase 1 (kernel K0)** are built by hand. Everything else in Phases 2–6 is delivered **through the factory** as changes F1–F9, interleaved with the demo-app changes A0–A7, in the order in doc 18 §4.
 >
 > The phase tables below still describe *what* gets built. Doc 18 §4 governs *when* and *how*.
 >
@@ -59,7 +59,7 @@ The target is about 6–8 working days for the must-ship scope. Each phase ends 
 ## Phase 5: Run the backlog and package (days 6–8)
 | Task | Done when |
 |---|---|
-| Run items 1 → 2 → 3 end to end | All three are done, with no manual edits to the demo app. Item 3 passes the F17 checks. |
+| Run items 1 → 0 → 2 → 3 end to end | All four are done, with no manual edits to the demo app. Item 3 passes the F17 checks. |
 | Capture a "caught it" story: a gate that stopped plausible-but-wrong output | Written up with links to events and artifacts |
 | Flag-based canary, learn, and G5 for item 3 on synthetic traffic (F18) | A canary analysis record and a post-release assessment exist, and G5 is decided on the board |
 | Write-up and submission package (below) | Ready to send to the referrer |

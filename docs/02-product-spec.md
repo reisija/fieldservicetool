@@ -74,7 +74,7 @@ Show a repeatable, configurable, auditable process that takes one intent to ship
 - 100% of transitions are present in the event log, with cost attributed.
 - At least one documented case where a gate (deterministic, verifier, or human) caught plausible-but-wrong output.
 - Actual versus forecast cost per change is reported, with a target within ±50%.
-- Total cost for items 1–3 is reported, with a target under $40.
+- Total cost for items 0–3 is reported, with a target under $40.
 
 ## Acceptance (POC done when)
 - A reviewer can clone the repo, run `npm install && npm run control-plane`, and see the board with the completed changes and their full audit trail.
