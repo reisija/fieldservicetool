@@ -5,7 +5,10 @@ import { applyEvent } from './state-machine/transitions.ts';
 import type { EngineContext, Result } from './state-machine/transitions.ts';
 import { canAfford, debit, degradeStep } from './budget/ledger.ts';
 import { hardCeiling } from './policies/policy.ts';
-import { actorLabel, appendAudit, appendTelemetry, loadChange, saveChange, writeGate } from './store/store.ts';
+import { matchesAny } from './gate-runner/scans.ts';
+import { actorLabel, appendAudit, appendTelemetry, loadChange, saveChange, workDir, writeGate } from './store/store.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 export type EngineResult = Result & { change: ChangeState };
 
@@ -108,4 +111,30 @@ export function raiseBudget(root: string, id: string, a: { maxUsd: number; by: s
   appendAudit(root, id, { type: 'waiver', actor, data });
   appendTelemetry(root, id, { name: 'budget.raised', actor: actorLabel(actor), props: data }, saved);
   return saved;
+}
+
+/** Only acceptance tests of other (already accepted) changes may be amended; never the oracle, parity harness or bench. */
+export const AMENDABLE = ['**/*.acceptance.test.ts'];
+export const NEVER_AMENDABLE = ['demo-app/legacy/**', 'demo-app/test/parity/**', 'bench/**'];
+
+/**
+ * Human-only authorization for this change to modify one protected file (P10 waiver). Needs a written reason,
+ * is audited as a waiver, and is honoured only by this change's gate runs. A change can't amend its own
+ * locked acceptance tests: that is a spec change and goes back through G3.
+ */
+export function authorizeAmendment(root: string, id: string, a: { path: string; by: string; reason: string }): void {
+  if (!a.by?.trim()) throw new Error('amend: approver is required');
+  if (!a.reason?.trim()) throw new Error('amend: a written reason is required');
+  const path = a.path.replace(/^\.\//, '');
+  if (matchesAny(NEVER_AMENDABLE, path)) throw new Error(`amend: ${path} is never amendable (oracle, parity harness or benchmark)`);
+  if (!matchesAny(AMENDABLE, path)) throw new Error(`amend: only acceptance tests can be amended, got ${path}`);
+  const change = loadChange(root, id);
+  if (change.artifacts['acceptance-hashes']) {
+    const own = Object.keys(JSON.parse(readFileSync(join(workDir(root, id), change.artifacts['acceptance-hashes']), 'utf8')));
+    if (own.includes(path)) throw new Error(`amend: ${path} is this change's own locked acceptance test; revise the spec at G3 instead`);
+  }
+  const actor: Actor = { kind: 'human', name: a.by };
+  const data = { kind: 'protected-amendment', path, reason: a.reason };
+  appendAudit(root, id, { type: 'waiver', actor, data });
+  appendTelemetry(root, id, { name: 'protected.amendment.authorized', actor: actorLabel(actor), props: data }, change);
 }

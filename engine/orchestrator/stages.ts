@@ -101,6 +101,17 @@ function artifactSection(root: string, id: string, name: string, title = name): 
   return rel && existsSync(wpath(root, id, rel)) ? [{ title, path: wpath(root, id, rel) }] : [];
 }
 
+/** Protected paths a human authorized this change to amend (audit waivers, kind protected-amendment). */
+export function amendedPathsOf(root: string, id: string): { path: string; reason: string; by: string }[] {
+  return readAudit(root, id).filter((a) => a.type === 'waiver' && a.data.kind === 'protected-amendment')
+    .map((a) => ({ path: String(a.data.path), reason: String(a.data.reason), by: a.actor.kind === 'human' ? a.actor.name : '?' }));
+}
+function amendmentSections(root: string, id: string): PackSection[] {
+  const am = amendedPathsOf(root, id);
+  return am.length ? [{ title: 'Authorized protected-file amendments (only these files; only what the reason allows)',
+    text: am.map((x) => `- ${x.path}: ${x.reason} (authorized by ${x.by})`).join('\n') }] : [];
+}
+
 /** Appends a PM note (binding clarification) to work/<id>/pm-notes.json. Later spec and build packs include it. */
 export function addPmNote(root: string, id: string, by: string, text: string): void {
   const notes = readArtifactJson<{ by: string; ts: string; state: State; text: string }[]>(root, id, 'pm-notes') ?? [];
@@ -450,6 +461,8 @@ async function build(root: string, repo: string, id: string, deps: OrchestratorD
       ...(vf ? [{ title: `Previous verify failures (loop ${loop}; typed, fix these)`, path: wpath(root, id, loadChange(root, id).artifacts['verify-feedback']) }] : []),
       ...artifactSection(root, id, 'review-feedback', 'Blocking review findings to fix'),
       ...(g4?.decision === 'reject_to_build' ? [{ title: 'G4 reject-to-build notes', text: g4.notes ?? '' }] : []),
+      ...artifactSection(root, id, 'pm-notes', 'PM notes (binding clarifications)'),
+      ...amendmentSections(root, id),
       { title: 'Attempt', text: `build loop ${loop}; do not repeat a failed approach (P12)` },
     ];
     const woText = JSON.stringify({ ...wo, allowedPaths: wo.allowedPaths }, null, 2);
@@ -502,6 +515,7 @@ async function verify(root: string, _repo: string, id: string, deps: Orchestrato
   const g = await runGate({
     worktree: wtPath, baseRef: base, command: checkCommandFor(change, deps),
     protectedPaths: DEFAULT_PROTECTED, allowedPaths: allowedPathsOf(root, id), timeoutMs: deps.gateTimeoutMs,
+    amendedPaths: amendedPathsOf(root, id).map((x) => x.path),
   });
   if (!g.blocking) {
     // P10 (K0): acceptance tests are locked by hash at G3 approve.
@@ -555,6 +569,8 @@ async function review(root: string, repo: string, id: string, deps: Orchestrator
   const prior: PackSection[] = [
     ...specSections(root, id),
     ...artifactSection(root, id, 'gate-run', 'Latest gate run'),
+    ...artifactSection(root, id, 'pm-notes', 'PM notes (binding clarifications)'),
+    ...amendmentSections(root, id).map((x) => ({ ...x, title: `${x.title}. Check that each amended file's diff does exactly what its reason allows and nothing else; anything more is blocking.` })),
     { title: 'Diff vs spec freeze', text: clip(diff, 60_000) },
   ];
   const s = readArtifactJson(root, id, 'spec');

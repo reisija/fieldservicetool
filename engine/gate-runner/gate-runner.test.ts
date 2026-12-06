@@ -247,3 +247,24 @@ test('scanOracleReferences flags demo-app code that reads the parity oracle (P9)
   assert.equal(scanOracleReferences(factory).pass, true, 'factory code may name the path');
   assert.equal(scanOracleReferences("+++ b/demo-app/src/x.ts\n+export const legacyMode = true;\n").pass, true);
 });
+
+test('authorized amendment: only the named protected file is exempt from protected and scope checks', async () => {
+  const repo = mkRepo();
+  try {
+    mkdirSync(join(repo, 'demo-app/test/acceptance'), { recursive: true });
+    writeFileSync(join(repo, 'demo-app/test/acceptance/a1.16.acceptance.test.ts'), 'old\n');
+    writeFileSync(join(repo, 'demo-app/test/acceptance/a1.17.acceptance.test.ts'), 'old\n');
+    git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'a1');
+    const wt = createWorktree(repo, 'c5');
+    writeFileSync(join(wt.path, 'demo-app/test/acceptance/a1.16.acceptance.test.ts'), 'amended\n');
+    const amendedPaths = ['demo-app/test/acceptance/a1.16.acceptance.test.ts'];
+    let r = await runGate({ worktree: wt.path, baseRef: wt.baseRef, command: PASS, protectedPaths: DEFAULT_PROTECTED, allowedPaths: ['src/**'], amendedPaths });
+    assert.equal(r.pass, true, JSON.stringify(r.checks));
+    assert.match(r.checks.find(c => c.name === 'protected-amendment')!.detail!, /a1\.16/);
+    writeFileSync(join(wt.path, 'demo-app/test/acceptance/a1.17.acceptance.test.ts'), 'sneaky\n');
+    r = await runGate({ worktree: wt.path, baseRef: wt.baseRef, command: PASS, protectedPaths: DEFAULT_PROTECTED, amendedPaths });
+    assert.equal(r.checks.find(c => c.name === 'protected-paths')!.pass, false);
+    assert.match(r.checks.find(c => c.name === 'protected-paths')!.detail!, /a1\.17/);
+    removeWorktree(repo, 'c5');
+  } finally { rmSync(repo, { recursive: true, force: true }); }
+});

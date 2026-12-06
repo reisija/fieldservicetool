@@ -205,6 +205,7 @@ export interface GateRunInput {
   command: string[];                            // e.g. ['npm', 'run', 'check']
   protectedPaths: string[];                     // globs the diff may not touch (legacy/, acceptance tests, bench/ for kernel changes)
   allowedPaths?: string[];                      // globs the diff must stay within (work-order scope), optional
+  amendedPaths?: string[];                      // exact protected paths a human authorized this change to amend (audited waiver)
   timeoutMs?: number;
 }
 

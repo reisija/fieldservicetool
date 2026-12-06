@@ -56,9 +56,14 @@ export async function runGate(input: GateRunInput, deps: GateDeps = {}): Promise
   checks.push(secrets);
   if (!secrets.pass) return { pass: false, blocking: true, checks, changedFiles: files, runId };
 
-  checks.push(scanProtectedPaths(files, input.protectedPaths));
+  // Amended paths: a human authorized these exact protected files for this change (audited waiver).
+  const amended = new Set(input.amendedPaths ?? []);
+  const guarded = files.filter(f => !amended.has(f));
+  checks.push(scanProtectedPaths(guarded, input.protectedPaths));
+  const touched = files.filter(f => amended.has(f));
+  if (amended.size) checks.push({ name: 'protected-amendment', pass: true, detail: touched.length ? `authorized amendments changed:\n${touched.join('\n')}` : 'authorized, not used' });
   checks.push(scanOracleReferences(diff));
-  if (input.allowedPaths) checks.push(scanScope(files, input.allowedPaths));
+  if (input.allowedPaths) checks.push(scanScope(guarded, input.allowedPaths));
 
   const r = await runCommand(input.command, input.worktree, input.timeoutMs ?? 600_000);
   let tail = r.output;
