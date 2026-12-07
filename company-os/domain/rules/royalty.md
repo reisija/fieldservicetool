@@ -32,6 +32,7 @@ confidence: inferred
 | R7 | Every royalty line cites the invoices behind it (explainability). |
 | R8 | Credits reduce the base of the period in which they are recorded, the same way refunds do: base = invoice totals − refunds − credits (PM decision for the POC, 2026-12-07; hypothesis, confirm with finance). |
 | R9 | If the plan has a cap, it applies last: `due = min(max(round_half_up(base × rate_bps / 10000), minimum_cents), cap_cents)`. With no cap, R2 applies unchanged (PM decision for the POC, 2026-12-07; hypothesis, confirm with finance). |
+| R10 | A refund whose invoice is void at read time is neither deducted nor cited: a void invoice never counted, so its refunds don't either (PM decision for the POC, 2026-12-07; hypothesis, confirm with finance). |
 
 ## Open questions for a human
 Rate tiers or flat rate? Minimum per period or per year? Which invoice date decides the period (issue date assumed)? Tax excluded from base?
