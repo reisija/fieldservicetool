@@ -44,4 +44,15 @@ One naming convention for product events in the demo app. Factory events (teleme
 | `franchisee.contact_updated` | `fields_changed`, `has_phone`, `has_full_address` (no contact values; postal_code excluded on e.franchisee) | |
 | `franchisee.contact_cleared` | `fields_cleared`, `has_phone`, `has_full_address` (no contact values; postal_code excluded on e.franchisee) | |
 
+## Invoicing events emitted (A2, `demo-app/src/invoicing/repo.ts`)
+Emitted after commit at `schema_version` 1 with `actor_role` `franchisee_owner`. Replays and rejected writes emit nothing.
+
+| Event | Properties beyond the required set |
+|---|---|
+| `job.completed` | `job_id` (first completion only) |
+| `invoice.issued` | `invoice_id`, `job_id`, `total_cents`, `line_count` |
+| `invoice.voided` | `invoice_id`, `from_status` |
+| `payment.recorded` | `payment_id`, `invoice_id`, `amount_cents`, `invoice_status_after` (no `kind` until deposits, M5) |
+| `refund.recorded` | `refund_id`, `payment_id`, `invoice_id`, `amount_cents` |
+
 No personal data in event properties: never names, emails, phone numbers, or street addresses. Postal code is allowed.

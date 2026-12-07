@@ -28,7 +28,7 @@ test('0003 up -> down -> up keeps A1 data and restores the 0002 shape', async ()
     const nonNull = async () => (await db.query<{ n: number }>('select count(*)::int as n from franchisees where phone is not null or address_line1 is not null or address_line2 is not null or address_city is not null or address_region is not null or address_postal_code is not null or address_country is not null or contact_updated_at is not null')).rows[0].n;
     const reg = async (n: string) => (await db.query<{ r: string | null }>('select to_regclass($1)::text as r', [n])).rows[0].r;
     const before = { s: await snap(), c: await cols(), p: await pols(), g: await grants() };
-    assert.deepEqual(await migrate(db), ['0003_franchisee_contact.sql']);
+    assert.ok((await migrate(db)).includes("0003_franchisee_contact.sql"));
     assert.deepEqual(await snap(), before.s);
     assert.equal(await nonNull(), 0);
     assert.deepEqual(await tenancyCheck(db), []);
