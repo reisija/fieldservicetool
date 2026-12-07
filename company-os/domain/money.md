@@ -31,6 +31,8 @@ confidence: inferred
 | M6 | The demo records payments only. It never processes cards or stores card data. |
 | M7 | Every change to money data writes an audit entry (constitution). |
 | M8 | Surcharges and tax are out of scope; invoice totals exclude them (hypothesis). |
+| M9 | A refund is recorded against one payment of an `issued` or `paid` invoice; any other status → 409 `invalid_state`. The sum of refunds on a payment may not exceed that payment's `amountCents`; a refund past the ceiling → 409 `over_refund`. Inferred, owner Alex ze PM (A2). |
+| M10 | A refund never changes the invoice status: an `issued` invoice stays `issued`, a `paid` invoice stays `paid`. `paidCents` = SUM(payments) − SUM(refunds) and `balanceCents` = `totalCents` − `paidCents`. On a `paid` invoice a balance above 0 is refunded money; a new payment on it → 409 `invalid_state`. Inferred, owner Alex ze PM (A2). |
 
 ## Edge cases the money-correctness seat checks
 Refund after period close; partial payments; void after payment; an edit racing a period close (A4); rounding per line instead of per period (see [[rules/royalty]] R3).

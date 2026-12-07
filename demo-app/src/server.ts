@@ -4,6 +4,7 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { migrate, openDb } from './db.ts';
 import type { Db } from './db.ts';
+import { registerInvoicingRoutes } from './invoicing/routes.ts';
 import { registerTenancyRoutes } from './tenancy/routes.ts';
 
 export interface Ctx {
@@ -77,6 +78,7 @@ route('GET', '/health', async ({ db }) => {
   return { body: { status: 'ok', db: 'ok' } };
 });
 registerTenancyRoutes(route);
+registerInvoicingRoutes(route);
 
 const readWeb = (name: string) => readFileSync(fileURLToPath(new URL(`./web/${name}`, import.meta.url)), 'utf8');
 const indexHtml = readWeb('index.html');

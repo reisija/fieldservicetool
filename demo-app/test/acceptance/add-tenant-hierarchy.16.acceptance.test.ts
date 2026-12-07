@@ -15,6 +15,17 @@ const COVERED = [
   'GET /franchisees/:id',
   'PATCH /franchisees/:id/contact',
   'DELETE /franchisees/:id/contact',
+  'POST /jobs',
+  'POST /jobs/:id/complete',
+  'GET /jobs',
+  'GET /jobs/:id',
+  'POST /invoices',
+  'POST /invoices/:id/issue',
+  'POST /invoices/:id/void',
+  'GET /invoices',
+  'GET /invoices/:id',
+  'POST /payments',
+  'POST /refunds',
 ];
 
 test('listRoutes minus GET /health equals the covered set', () => {
@@ -47,6 +58,29 @@ test('each covered route answers its happy path with a status other than 404', a
     assert.equal(await call('GET', `/franchisees/${id}`, A), 200);
     assert.equal(await call('PATCH', `/franchisees/${id}/contact`, A, { phone: '+15550100000' }), 200);
     assert.equal(await call('DELETE', `/franchisees/${id}/contact`, A), 204);
+    const post = async (path: string, body?: unknown) => {
+      const res = await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-tenant-id': id }, body: body === undefined ? undefined : JSON.stringify(body) });
+      return { status: res.status, body: (await res.json()) as { id: string } };
+    };
+    const lines = [{ itemCode: 'SVC', quantity: 1, unitCents: 10000 }];
+    const job = await post('/jobs', {});
+    assert.equal(job.status, 201);
+    assert.equal(await call('POST', `/jobs/${job.body.id}/complete`, id), 200);
+    assert.equal(await call('GET', '/jobs', id), 200);
+    assert.equal(await call('GET', `/jobs/${job.body.id}`, id), 200);
+    const invoice = await post('/invoices', { jobId: job.body.id, lines });
+    assert.equal(invoice.status, 201);
+    assert.equal(await call('POST', `/invoices/${invoice.body.id}/issue`, id), 200);
+    assert.equal(await call('GET', '/invoices', id), 200);
+    assert.equal(await call('GET', `/invoices/${invoice.body.id}`, id), 200);
+    const payment = await post('/payments', { invoiceId: invoice.body.id, amountCents: 10000, clientKey: 'route-cov-pay' });
+    assert.equal(payment.status, 201);
+    assert.equal(await call('POST', '/refunds', id, { paymentId: payment.body.id, amountCents: 1000, clientKey: 'route-cov-ref' }), 201);
+    const job2 = await post('/jobs', {});
+    assert.equal(await call('POST', `/jobs/${job2.body.id}/complete`, id), 200);
+    const draft = await post('/invoices', { jobId: job2.body.id, lines });
+    assert.equal(draft.status, 201);
+    assert.equal(await call('POST', `/invoices/${draft.body.id}/void`, id), 200);
   } finally {
     server.close();
     await db.close();

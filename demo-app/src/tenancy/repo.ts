@@ -1,5 +1,5 @@
 import { withTenant } from '../db.ts';
-import type { Db } from '../db.ts';
+import type { Db, Tx } from '../db.ts';
 import { randomUUID } from 'node:crypto';
 import { emit } from '../events.ts';
 import type { AppEvent } from '../events.ts';
@@ -36,6 +36,29 @@ const toFranchisee = (r: FranchiseeRow): Franchisee => ({
 function isDenied(e: unknown): boolean {
   const code = (e as { code?: unknown } | null)?.code;
   return code === '42501' || code === '23503';
+}
+
+export type CallerKind = 'franchisee' | 'franchisor' | 'portfolio';
+
+/**
+ * Read-only lookups for other modules (invoicing). Both run inside the caller's withTenant transaction,
+ * so RLS applies: an id outside the tenant's tree reads as null.
+ */
+export async function getCallerKind(tx: Tx, tenantId: string): Promise<CallerKind | null> {
+  const { rows } = await tx.query<{ kind: CallerKind }>(
+    `select 'franchisee' as kind from franchisees where id = $1
+     union all select 'franchisor' from franchisors where id = $1
+     union all select 'portfolio' from portfolios where id = $1`,
+    [tenantId],
+  );
+  return rows[0]?.kind ?? null;
+}
+
+export async function getFranchiseeParent(tx: Tx, franchiseeId: string): Promise<string | null> {
+  const { rows } = await tx.query<{ franchisor_id: string }>('select franchisor_id from franchisees where id = $1', [
+    franchiseeId,
+  ]);
+  return rows[0]?.franchisor_id ?? null;
 }
 
 export function listFranchisors(db: Db, tenantId: string): Promise<Franchisor[]> {
