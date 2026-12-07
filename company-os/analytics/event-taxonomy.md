@@ -41,5 +41,7 @@ One naming convention for product events in the demo app. Factory events (teleme
 | `royalty_period.closed` | `period_id`, `royalty_due_cents` | `m.royalty_due` |
 | `royalty_adjustment.approved` | `period_id`, `amount_cents` | `m.royalty_due` |
 | `brand_template.pushed` | `template_id`, `version`, `overridden_count` | |
+| `franchisee.contact_updated` | `fields_changed`, `has_phone`, `has_full_address` (no contact values; postal_code excluded on e.franchisee) | |
+| `franchisee.contact_cleared` | `fields_cleared`, `has_phone`, `has_full_address` (no contact values; postal_code excluded on e.franchisee) | |
 
 No personal data in event properties: never names, emails, phone numbers, or street addresses. Postal code is allowed.
