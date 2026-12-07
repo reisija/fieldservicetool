@@ -83,6 +83,7 @@ The org chart is a POC stand-in. A real HR or directory source is deferred.
 | Glossary | `domain/glossary.md` | Royalty, rollup, territory, unit, portfolio, Item 19, deposit |
 | Business rules | `domain/rules/*.md` (royalty math, rounding, tax, locked periods, territory exclusivity) | Stops agents from guessing domain rules, the #1 cause of plausible-but-wrong output |
 | Money-touching workflows | `domain/money.md` | Payments, invoicing, tax, and scheduling edge cases |
+| API conventions | `domain/api-conventions.md` | JSON key case (`api.case`: API camelCase, DB columns and event properties snake_case), error body, 404-not-403 for tenancy, route registration and `listRoutes()` coverage. Sourced from the built A1 code; the architect, spec-writer and reviewer packs include it, and the spec-time `api-case` check enforces `api.case` (doc 03 §4) |
 | Legacy behavior notes | `domain/legacy/*.md` | For rewrite parity: what the old system does, including bugs that customers depend on |
 | Data dictionary | `domain/data-dictionary.md` | Consistent fields across locations, the prerequisite for AI |
 
@@ -114,4 +115,4 @@ The org chart is a POC stand-in. A real HR or directory source is deferred.
 - Contradiction check: a periodic agent pass compares the rules, decisions, and specs and flags conflicts. This is the traceability lesson from the BMAD article.
 
 ## 4. POC seed (what we actually create)
-For the demo, a minimal set seeded from public research only: `constitution.md` (immutable principles, doc 16 §4), `INDEX.md`, `strategy/vision.md`, `strategy/non-goals.md`, `customers/personas/` (5 files), `customers/jobs/` (5 job maps, §2.1), `org/people.json` and `org/ORG.md` (10 people, 9 synthetic, §2.2), `brands/` (1 synthetic overlay), `domain/glossary.md`, `domain/rules/royalty.md`, `domain/rules/tenancy.md`, `domain/money.md`, `CONSTRAINTS.md`, `nfr-baseline.md`, `analytics/event-taxonomy.md`, `process/dor.md`, `process/dod.md`, `process/ai-failure-modes.md`, and `decisions/` (empty).
+For the demo, a minimal set seeded from public research only: `constitution.md` (immutable principles, doc 16 §4), `INDEX.md`, `strategy/vision.md`, `strategy/non-goals.md`, `customers/personas/` (5 files), `customers/jobs/` (5 job maps, §2.1), `org/people.json` and `org/ORG.md` (10 people, 9 synthetic, §2.2), `brands/` (1 synthetic overlay), `domain/glossary.md`, `domain/rules/royalty.md`, `domain/rules/tenancy.md`, `domain/money.md`, `domain/api-conventions.md` (added after A9, sourced from the A1 code), `CONSTRAINTS.md`, `nfr-baseline.md`, `analytics/event-taxonomy.md`, `process/dor.md`, `process/dod.md`, `process/ai-failure-modes.md`, and `decisions/` (empty).

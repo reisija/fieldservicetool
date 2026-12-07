@@ -37,6 +37,7 @@ freshness:
   staleIfChanged:
     company-os/domain/rules/royalty.md: [demo-app/src/royalty/**, demo-app/migrations/**]
     company-os/domain/rules/tenancy.md: [demo-app/src/**/tenancy*, demo-app/migrations/**]
+    company-os/domain/api-conventions.md: [demo-app/src/server.ts, demo-app/src/tenancy/**]
     company-os/domain/money.md: [demo-app/src/invoicing/**, demo-app/src/payments/**]
     company-os/semantic/metrics.yaml: [demo-app/src/rollups/**]
 
@@ -67,7 +68,7 @@ seats:
     design: { demo-app: [demo-app/DESIGN.md, company-os/brands/*.design.md], factory: [DESIGN.md] }
     runtime: [intent, referenced job map]
   architect:
-    include: [company-os/CONSTRAINTS.md, company-os/decisions/**, company-os/semantic/entities.yaml, company-os/domain/rules/tenancy.md]
+    include: [company-os/CONSTRAINTS.md, company-os/decisions/**, company-os/semantic/entities.yaml, company-os/domain/rules/tenancy.md, company-os/domain/api-conventions.md]   # K0 packs api-conventions in code (stages.ts)
     runtime: [intent, code index]
   performance-nfr:
     include: [company-os/nfr-baseline.md, company-os/CONSTRAINTS.md, company-os/policies/**]   # policy packs written by another agent
@@ -85,8 +86,8 @@ seats:
     include: [company-os/domain/glossary.md, company-os/domain/rules/**, company-os/semantic/**]
     runtime: [proposal, delta specs]
   spec-writer:
-    include: [company-os/domain/glossary.md, company-os/domain/rules/**, company-os/domain/money.md, company-os/semantic/**, company-os/analytics/event-taxonomy.md, company-os/process/dor.md]
-    runtime: [council outcome, G2 decisions]
+    include: [company-os/domain/glossary.md, company-os/domain/rules/**, company-os/domain/money.md, company-os/domain/api-conventions.md, company-os/semantic/**, company-os/analytics/event-taxonomy.md, company-os/process/dor.md]
+    runtime: [council outcome, G2 decisions, existing frozen acceptance tests the change likely touches (capped)]
   readiness-verifier:
     include: [company-os/process/dor.md, company-os/semantic/metrics.yaml, company-os/domain/glossary.md]
     runtime: [spec, rubric]
@@ -99,7 +100,7 @@ seats:
     design: { demo-app: [demo-app/DESIGN.md, company-os/brands/*.design.md], factory: [DESIGN.md] }   # `ui` changes
     runtime: [spec, tasks, work order, code in worktree]
   reviewers:
-    include: [company-os/CONSTRAINTS.md, company-os/domain/rules/**, company-os/domain/money.md, company-os/process/dod.md, company-os/process/ai-failure-modes.md]
+    include: [company-os/CONSTRAINTS.md, company-os/domain/rules/**, company-os/domain/money.md, company-os/domain/api-conventions.md, company-os/process/dod.md, company-os/process/ai-failure-modes.md]
     design: { demo-app: [demo-app/DESIGN.md, company-os/brands/*.design.md], factory: [DESIGN.md] }   # ux reviewer on `ui` changes
     runtime: [diff, spec]
   qa-validator:

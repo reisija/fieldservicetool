@@ -66,3 +66,15 @@ test('money seat forbids reading the legacy oracle (P9)', () => {
   const p = readFileSync(`${root}seats/money.md`, 'utf8');
   assert.match(p, /never open, read, grep, or quote `demo-app\/legacy\/`/);
 });
+
+test('synthesis agreed items carry origin (and costHint for added scope); spec readiness takes optional contractRisks', () => {
+  const ok = { agreed: [{ text: 'a', origin: 'intent' }, { text: 'b', origin: 'added', costHint: '+1 table' }], open: [] };
+  assert.deepEqual(validateSchema(ok, SEAT_SCHEMAS.synthesis), []);
+  assert.ok(validateSchema({ agreed: ['plain'], open: [] }, SEAT_SCHEMAS.synthesis).length > 0);
+  assert.ok(validateSchema({ agreed: [{ text: 'c', origin: 'council' }], open: [] }, SEAT_SCHEMAS.synthesis).length > 0);
+  const r = (SEAT_SCHEMAS['spec-writer'] as any).properties.readiness;
+  assert.deepEqual(validateSchema({ score: 80, gaps: [] }, r), []);
+  assert.deepEqual(validateSchema({ score: 80, gaps: [], contractRisks: ['changes route set'] }, r), []);
+  const p = readFileSync(`${root}seats/spec-writer.md`, 'utf8');
+  for (const s of ['contractRisks', 'api.case', 'frozen acceptance tests']) assert.ok(p.includes(s), s);
+});

@@ -16,13 +16,14 @@ import { hardCeiling, kernelLabels } from '../policies/policy.ts';
 import { canAfford } from '../budget/ledger.ts';
 import { runSeat, TOOLS } from '../runner/runner.ts';
 import { SEAT_SCHEMAS } from '../../seats/schemas.ts';
-import { changedFiles, commitAll, createWorktree, diffText, removeWorktree, syncBranch } from '../gate-runner/worktree.ts';
+import { changedFiles, commitAll, createWorktree, diffText, removeWorktree, syncBranch, syncBranchKeepConflicts } from '../gate-runner/worktree.ts';
 import { runGate } from '../gate-runner/gate.ts';
 import { verifyHandoff } from '../gate-runner/handoff.ts';
 import { DEFAULT_PROTECTED } from '../gate-runner/scans.ts';
 import { scoreTwins, suggestTwins } from './twins.ts';
 import { checkArtifact } from '../templates/check.ts';
-import { buildContextPack, renderPrompt } from './context.ts';
+import { buildContextPack, companyOsPath, renderPrompt } from './context.ts';
+import { apiCaseGaps } from './api-case.ts';
 import type { PackSection } from './context.ts';
 import { modelFor, reviewerModel } from './models.ts';
 
@@ -116,20 +117,22 @@ function amendmentSections(root: string, id: string): PackSection[] {
  * Merge main into the change's frozen base and replay the change's own commits on top (audited).
  * The change's diff and its locked acceptance tests must be identical afterwards; otherwise it refuses.
  */
-export function syncWithMain(root: string, repo: string, id: string, by: string, mainRef = 'main'): { from: string; to: string } {
+export function syncWithMain(root: string, repo: string, id: string, by: string, mainRef = 'main', keepConflicts = false): { from: string; to: string; conflicts: string[] } {
   if (!by?.trim()) throw new Error('sync: --by is required');
   const c = loadChange(root, id);
   const wt = c.artifacts.worktree, branch = c.artifacts.branch, freeze = c.artifacts.specFreezeRef;
   if (!wt || !branch || !freeze) throw new Error('sync: needs a worktree and a spec freeze (after G3)');
   const locked = readArtifactJson<Record<string, string>>(root, id, 'acceptance-hashes') ?? {};
-  const { newBase } = syncBranch(wt, branch, freeze, mainRef);
+  if (keepConflicts && c.state !== 'build') throw new Error('sync --keep-conflicts: only in build (send the change back to build first), so the builder resolves the markers');
+  const { newBase, conflicts } = keepConflicts ? syncBranchKeepConflicts(wt, branch, freeze, mainRef) : { ...syncBranch(wt, branch, freeze, mainRef), conflicts: [] as string[] };
   const now = hashFiles(wt, Object.keys(locked));
   const drift = Object.keys(locked).filter((f) => locked[f] !== now[f]);
   if (drift.length) throw new Error(`sync: locked acceptance tests differ after sync: ${drift.join(', ')}`);
   setArtifact(root, id, 'specFreezeRef', newBase);
   const actor: Actor = { kind: 'human', name: by };
-  appendAudit(root, id, { type: 'synced', actor, data: { from: freeze, to: newBase, main: git(repo, ['rev-parse', mainRef]).trim() } });
-  return { from: freeze, to: newBase };
+  appendAudit(root, id, { type: 'synced', actor, data: { from: freeze, to: newBase, main: git(repo, ['rev-parse', mainRef]).trim(), conflicts } });
+  if (conflicts.length) addPmNote(root, id, by, `Synced with main; resolve the merge conflict markers in: ${conflicts.join(', ')}. Keep both sides' behaviour (this change and what main added); all existing and locked acceptance tests must pass.`);
+  return { from: freeze, to: newBase, conflicts };
 }
 
 /**
@@ -244,6 +247,60 @@ async function callSeats(root: string, id: string, jobs: SeatJob[], deps: Orches
   return results as SeatResult[];
 }
 
+/** company-os/domain/api-conventions.md for the seats that shape or check the API (architect, spec writer, reviewer). */
+export const API_CONVENTIONS = 'domain/api-conventions.md';
+function apiConventions(deps: OrchestratorDeps, repo: string): PackSection[] {
+  return [{ title: 'API conventions (company-os/domain/api-conventions.md; cite rule IDs)', path: companyOsPath(home(deps), repo, API_CONVENTIONS) }];
+}
+
+/** One agreed council item. Council logs written before origin tagging hold plain strings. */
+export interface AgreedItem { text: string; origin?: 'intent' | 'added'; costHint?: string }
+export function normalizeAgreed(a: unknown): AgreedItem {
+  if (typeof a === 'string') return { text: a };
+  const o = (a ?? {}) as Record<string, unknown>;
+  const origin = o.origin === 'intent' || o.origin === 'added' ? o.origin : undefined;
+  return { text: String(o.text ?? ''), ...(origin ? { origin } : {}), ...(typeof o.costHint === 'string' && o.costHint ? { costHint: o.costHint } : {}) };
+}
+
+export const FROZEN_TESTS_TITLE = 'Existing frozen acceptance tests (must keep passing; to change one, say so in readiness gaps so the PM can authorize an audited amendment)';
+export const FROZEN_MAX_FILES = 8;
+export const FROZEN_MAX_LINES = 120;
+
+/**
+ * Existing acceptance tests in the target that this change will likely touch (deterministic):
+ * route-set tests first, then tests importing a module named in the triage/council text, then tests
+ * importing src/server.ts or src/db.ts. The change's own tests are excluded. Capped in files and lines.
+ */
+export function frozenTestSection(worktree: string, target: string, exclude: string[], hintText: string): PackSection[] {
+  const relDir = [target, 'test', 'acceptance'].filter(Boolean).join('/');
+  const dir = join(worktree, relDir);
+  if (!existsSync(dir)) return [];
+  const skip = new Set(exclude);
+  const hint = hintText.toLowerCase();
+  const ranked: { rel: string; tier: number; text: string }[] = [];
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.acceptance.test.ts')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) {
+    const rel = `${relDir}/${f}`;
+    if (skip.has(rel)) continue;
+    const text = readFileSync(join(dir, f), 'utf8');
+    const imports = [...text.matchAll(/^\s*import\s+(?:[^;'"]*?from\s+)?['"]([^'"]+)['"]/gm)].map((m) => m[1]).filter((m) => m.startsWith('.'));
+    const named = imports.some((m) => { const b = m.split('/').at(-1)!.replace(/\.[jt]s$/, '').toLowerCase(); return b.length > 2 && hint.includes(b); });
+    const core = imports.some((m) => /(^|\/)src\/(server|db)\.ts$/.test(m));
+    const routes = /listRoutes|\bCOVERED\b|route set/i.test(text);
+    const tier = routes ? 0 : named ? 1 : core ? 2 : -1;
+    if (tier >= 0) ranked.push({ rel, tier, text });
+  }
+  ranked.sort((a, b) => a.tier - b.tier);
+  const picked = ranked.slice(0, FROZEN_MAX_FILES);
+  if (!picked.length) return [];
+  const body = picked.map((t) => {
+    const lines = t.text.trimEnd().split('\n');
+    const cut = lines.length > FROZEN_MAX_LINES ? `\n// …[${lines.length - FROZEN_MAX_LINES} more lines]` : '';
+    return `#### ${t.rel}\n\`\`\`ts\n${lines.slice(0, FROZEN_MAX_LINES).join('\n').trimEnd()}${cut}\n\`\`\``;
+  });
+  const more = ranked.length > picked.length ? `\n\n(${ranked.length - picked.length} more relevant frozen tests not shown: ${ranked.slice(FROZEN_MAX_FILES).map((t) => t.rel).join(', ')})` : '';
+  return [{ title: FROZEN_TESTS_TITLE, text: body.join('\n\n') + more }];
+}
+
 function intentPath(root: string, id: string): string {
   return wpath(root, id, loadChange(root, id).artifacts.intent ?? 'intent.md');
 }
@@ -289,7 +346,8 @@ async function council(root: string, repo: string, id: string, deps: Orchestrato
   const job = (seat: string, prior: PackSection[]): SeatJob => ({
     seat, schemaKey: seat, tools: TOOLS.readonly, permissionMode: 'default', cwd: repo,
     model: modelFor(change.profile, seat, change.complexity),
-    prompt: renderPrompt(home(deps), seat, buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior })),
+    prompt: renderPrompt(home(deps), seat, buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior,
+      context: seat === 'architect' ? apiConventions(deps, repo) : [] })),
   });
   const triage = artifactSection(root, id, 'triage', 'Triage');
   const positions: Record<string, any> = {};
@@ -302,14 +360,14 @@ async function council(root: string, repo: string, id: string, deps: Orchestrato
   const synthesize = async (round: number) => {
     const prior: PackSection[] = [...triage, {
       title: `Council positions after round ${round}`, text: JSON.stringify(positions, null, 2),
-    }, { title: 'Synthesis request', text: 'You are synthesizing. Merge the positions into agreed[] and open[]. Each open item names its options and the seats that hold them.' }];
+    }, { title: 'Synthesis request', text: SYNTHESIS_REQUEST }];
     const pmModel = modelFor(change.profile, 'pm', change.complexity);
     const [s] = await callSeats(root, id, [{
       seat: 'pm', schemaKey: 'synthesis', tools: TOOLS.readonly, permissionMode: 'default', cwd: repo, model: pmModel,
       prompt: renderPrompt(home(deps), 'synthesis', buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior })),
       meta: { purpose: 'synthesis', round },
     }], deps);
-    return s.output as { agreed: string[]; open: { id: string; question: string; options: { label: string; heldBy: string[]; argument: string }[] }[] };
+    return s.output as { agreed: AgreedItem[]; open: { id: string; question: string; options: { label: string; heldBy: string[]; argument: string }[] }[] };
   };
 
   let synthesis = await synthesize(1);
@@ -334,6 +392,12 @@ async function council(root: string, repo: string, id: string, deps: Orchestrato
   const open = synthesis.open.length;
   move(root, id, open ? 'open_items' : 'consensus', { openItems: open, randomAudit: deps.randomAudit });
 }
+export const SYNTHESIS_REQUEST = [
+  'You are synthesizing. Merge the positions into agreed[] and open[]. Each open item names its options and the seats that hold them.',
+  "Each agreed item is {text, origin, costHint}. origin is 'intent' when the intent asks for it or it is needed to meet the intent's problem as written;",
+  "otherwise origin is 'added' (scope the council grew: new tables, events, endpoints, audits, perf tests). Every 'added' item carries costHint,",
+  "a short cost such as '+1 table, +3 tests'. Do not relabel added scope as intent; the PM trims added items at G2.",
+].join(' ');
 const loopSafe = (n: number) => Math.max(0, Math.min(Number(n) || 0, 3));
 
 // ---------- spec ----------
@@ -393,6 +457,11 @@ async function spec(root: string, repo: string, id: string, deps: OrchestratorDe
   const g2 = latestGate(root, id, 'G2');
   const g3 = latestGate(root, id, 'G3');
   const g4 = latestGate(root, id, 'G4');
+  const prev = readArtifactJson(root, id, 'spec');
+  const hint = [readArtifactJson(root, id, 'triage'), readArtifactJson(root, id, 'council-log')?.agreed, readArtifactJson(root, id, 'council-log')?.open]
+    .map((x) => JSON.stringify(x ?? '')).join('\n');
+  const ownTests = (prev?.acceptanceFiles ?? []) as string[];
+  const frozen = frozenTestSection(wt.path, targetRoot(change), ownTests, hint);
   const prior: PackSection[] = [
     ...artifactSection(root, id, 'triage', 'Triage'),
     ...artifactSection(root, id, 'council-log', 'Council log'),
@@ -401,17 +470,17 @@ async function spec(root: string, repo: string, id: string, deps: OrchestratorDe
     ...(g4?.decision === 'reject_to_spec' ? [{ title: 'G4 reject-to-spec notes', text: g4.notes ?? '' }] : []),
     ...artifactSection(root, id, 'spec-feedback', 'Previous readiness failure (close these gaps)'),
     ...artifactSection(root, id, 'pm-notes', 'PM notes (binding clarifications)'),
+    ...frozen,
   ];
   const [r] = await callSeats(root, id, [{
     seat: 'spec-writer', schemaKey: 'spec-writer', tools: TOOLS.readonly, permissionMode: 'default', cwd: wt.path, timeoutMs: SPEC_TIMEOUT_MS,
     model: modelFor(change.profile, 'spec-writer', change.complexity),
-    prompt: renderPrompt(home(deps), 'spec-writer', buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior })),
+    prompt: renderPrompt(home(deps), 'spec-writer', buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior, context: apiConventions(deps, repo) })),
   }], deps);
   const out = r.output;
   const name = kebab(out.changeName);
 
   // Clear the previous loop's files so a renamed change or dropped check does not linger.
-  const prev = readArtifactJson(root, id, 'spec');
   if (prev?.changeName) rmSync(join(wt.path, 'openspec', 'changes', prev.changeName), { recursive: true, force: true });
   for (const f of prev?.acceptanceFiles ?? []) rmSync(join(wt.path, f), { force: true });
 
@@ -442,19 +511,20 @@ async function spec(root: string, repo: string, id: string, deps: OrchestratorDe
 
   const validation = runOpenspecValidate(wt.path, name);
   const contract = await mustFailFirst(wt.path, wt.baseRef, acceptanceFiles, deps);
-  const readinessScore = validation.valid && contract.pass ? out.readiness.score : 0;
+  const apiCase = apiCaseGaps(out);   // deterministic `api.case` check (company-os/domain/api-conventions.md)
+  const readinessScore = validation.valid && contract.pass && !apiCase.gaps.length ? out.readiness.score : 0;
   const threshold = loadChange(root, id).profile.qos.readinessThreshold;
   const pass = readinessScore >= threshold;
 
   putArtifact(root, id, 'spec', 'spec.json', {
     changeName: name, worktree: wt.path, openspecDir: `openspec/changes/${name}`, specFiles: specFiles.map((p) => p.slice(wt.path.length + 1)),
     acceptanceFiles, workOrders: out.workOrders, readiness: out.readiness, readinessScore, threshold,
-    validation: { valid: validation.valid, issues: validation.issues }, contract, output: out,
+    validation: { valid: validation.valid, issues: validation.issues }, contract, apiCase: apiCase.gaps, output: out,
   });
   setArtifact(root, id, 'changeName', name);
   if (!pass) {
     putArtifact(root, id, 'spec-feedback', 'spec-feedback.json', {
-      readinessScore, threshold, gaps: out.readiness.gaps, validationIssues: validation.issues,
+      readinessScore, threshold, gaps: [...apiCase.gaps, ...out.readiness.gaps], apiCase: apiCase.gaps, validationIssues: validation.issues,
       contract: { verdict: contract.verdict, detail: (contract.result as any)?.detail ?? contract.note },
     });
   }
@@ -620,7 +690,7 @@ async function review(root: string, repo: string, id: string, deps: Orchestrator
   const s = readArtifactJson(root, id, 'spec');
   const [r] = await callSeats(root, id, [{
     seat: 'reviewer', schemaKey: 'reviewer', tools: TOOLS.readonly, permissionMode: 'default', cwd: wtPath, model,
-    prompt: renderPrompt(home(deps), 'reviewer', buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior }),
+    prompt: renderPrompt(home(deps), 'reviewer', buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior, context: apiConventions(deps, repo) }),
       { workOrder: JSON.stringify(s?.workOrders ?? [], null, 2) }),
     meta: { builderModel, reviewerModel: model, p8: model === builderModel ? 'seat-lineage' : 'model+seat' },
   }], deps);
@@ -797,7 +867,7 @@ function writeDecisionRecord(root: string, id: string, d: GateDecision, deps: Or
     `# ${c.title}`, '',
     '## Context', problem, '',
     '## Decision', `${s?.output?.proposal?.split('\n').find((l: string) => l.trim() && !l.startsWith('#')) ?? ''}`,
-    ...(log?.agreed ?? []).map((a: string) => `- agreed: ${a}`),
+    ...(log?.agreed ?? []).map(normalizeAgreed).map((a: AgreedItem) => `- agreed${a.origin === 'added' ? ' (added by council)' : ''}: ${a.text}`),
     ...Object.entries(g2?.choices ?? {}).map(([k, v]) => `- G2 ${k}: ${v}`), '',
     '## Alternatives considered', '| Option | Why rejected | Held by |', '|---|---|---|', ...alternatives, '',
     '## Consequences', `Merged as ${c.artifacts.mergeCommit}. Spent $${c.budget.spentUsd.toFixed(4)}. Loops s${c.loops.spec}/b${c.loops.build}/r${c.loops.review}.`, '',

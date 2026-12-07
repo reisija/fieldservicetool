@@ -139,12 +139,14 @@ Each gate has a number and a name. Use both at first mention ("G3 Spec freeze").
 | Gate | Name | CLI name | State | The human sees | Decides |
 |---|---|---|---|---|---|
 | **G1** | Framing | `framing` | `G1_framing` | Triage result, problem statement, labels, **cost forecast**, selected profile | approve / revise / reject. Can adjust the profile here. |
-| **G2** | Trade-offs | `trade-offs` | `G2_tradeoffs` | One card per open item: options, which seat holds each, and the arguments | pick an option per item, or write a custom decision |
-| **G3** | Spec freeze | `spec-freeze` | `G3_spec_freeze` | OpenSpec proposal, delta specs, design, tasks, readiness score, events and metrics | approve / revise (with notes) |
+| **G2** | Trade-offs | `trade-offs` | `G2_tradeoffs` | Agreed items in two groups, **In the intent** and **Added by council** (each added item with its `costHint`), then one card per open item: options, which seat holds each, and the arguments | pick an option per item, or write a custom decision; trim added scope with `--notes` |
+| **G3** | Spec freeze | `spec-freeze` | `G3_spec_freeze` | Readiness score, then **Contract risks (check first)** as bullets (the spec writer's `readiness.contractRisks`: API shape changes, frozen or protected test impact, cross-change conflicts, plus any `api-case` findings), then gaps as bullets, then the OpenSpec proposal, delta specs, design, tasks, events and metrics | approve / revise (with notes) |
 | **G4** | Acceptance | `acceptance` | `G4_acceptance` | Scenario checklist, gate results, review findings, diff summary, cost actual vs forecast | accept / reject → build or spec |
 | **G5** | Outcome | `outcome` | `G5_outcome` | Post-release assessment and any experiment readout (doc 11 §3.1) | keep / iterate / roll back / cancel |
 
 Every decision is written to `gates/G<n>.json` and to the event log, together with the approver name and timestamp.
+
+The G2 and G3 brief shapes come from two lost runs of A9: council seats grew the scope without saying so, and a contract risk (snake_case keys against A1's camelCase API and frozen route-coverage test) sat inside a long gaps paragraph and was approved. The CLI prints these briefs (`engine/cli.ts` `gateBrief`); council logs from before origin tagging print under "Agreed (origin not recorded)".
 
 ### 3.1 Gate owners and twin suggestions
 

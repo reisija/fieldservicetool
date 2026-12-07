@@ -30,7 +30,7 @@ const councilStub = () => ({ position: 'stub', concerns: [], proposals: [], obje
 export const CANNED: Record<FakeSeat, (c: FakeCall) => unknown> = {
   triage: () => ({ labels: [], complexity: 'medium', summary: 'Dry-run stub triage. No model was called.', forecastUsd: { expected: 0, max: 0 } }),
   ...(Object.fromEntries(FAKE_COUNCIL_SEATS.map((s) => [s, councilStub])) as Record<FakeCouncilSeat, () => unknown>),
-  synthesis: () => ({ agreed: ['stub'], open: [] }),
+  synthesis: () => ({ agreed: [{ text: 'stub', origin: 'intent' }], open: [] }),
   'spec-writer': () => ({
     changeName: 'dry-run-stub',
     proposal: '## Why\nThis is a dry-run stub proposal. No model was called to write it.\n\n## What Changes\n- Nothing real.\n',
@@ -38,7 +38,7 @@ export const CANNED: Record<FakeSeat, (c: FakeCall) => unknown> = {
     design: '# Design\nStub.\n',
     workOrders: [{ id: 'WO-1', title: 'Stub work order', allowedPaths: ['**'], acceptance: ['stub'] }],
     acceptanceChecks: [{ scenario: 'Stub', testFile: 'stub.test.ts', testCode: "import test from 'node:test';\ntest('stub', () => { throw new Error('dry-run: not implemented'); });\n" }],
-    readiness: { score: 100, gaps: [] },
+    readiness: { score: 100, gaps: [], contractRisks: [] },
   }),
   builder: () => ({
     summary: 'Dry-run stub: no files changed.', filesChanged: [],

@@ -35,8 +35,12 @@ export const council = obj(['position', 'concerns', 'proposals', 'objections', '
   confidence: { type: 'number', minimum: 0, maximum: 1 },
 });
 
+// Each agreed item says whether the intent asked for it or the council added it (scope guard at G2).
+// Council logs written before this hold plain strings; readers use normalizeAgreed (engine/orchestrator/stages.ts).
+export const AGREED_ORIGINS = ['intent', 'added'];
 export const synthesis = obj(['agreed', 'open'], {
-  agreed: strs,
+  agreed: { type: 'array', items: { type: 'object', required: ['text', 'origin'], additionalProperties: false,
+    properties: { text: str, origin: { type: 'string', enum: AGREED_ORIGINS }, costHint: str } } },
   open: {
     type: 'array',
     items: { type: 'object', required: ['id', 'question', 'options'], additionalProperties: false,
@@ -60,7 +64,8 @@ export const specWriter = obj(
     acceptanceChecks: { type: 'array', items: { type: 'object', required: ['scenario', 'testFile', 'testCode'], additionalProperties: false,
       properties: { scenario: str, testFile: str, testCode: str } } },
     readiness: { type: 'object', required: ['score', 'gaps'], additionalProperties: false,
-      properties: { score: { type: 'number', minimum: 0, maximum: 100 }, gaps: strs } },
+      // contractRisks (optional): API shape changes, frozen/protected test impact, cross-change conflicts. Shown first at G3.
+      properties: { score: { type: 'number', minimum: 0, maximum: 100 }, gaps: strs, contractRisks: strs } },
   });
 
 // Builder handoff mirrors templates/handoff.md (doc 14 §3): the engine compares `commands` with its own gate re-run.

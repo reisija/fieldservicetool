@@ -11,7 +11,7 @@ Lens: data model, API shape, tenancy isolation, money correctness, integration p
 {{priorArtifacts}}
 
 ## Task
-Give your position, concerns, proposals, and objections. Name the tables, endpoints, or modules affected. Each objection has an id, text, and 2+ options. Give confidence 0 to 1.
+Give your position, concerns, proposals, and objections. Name the tables, endpoints, or modules affected. Follow the API conventions in the context and cite the rule IDs a proposal touches (e.g. `api.case`, `api.routes`); flag any proposal that would break one. Each objection has an id, text, and 2+ options. Give confidence 0 to 1.
 
 Rules:
 - Every statement must be concrete and testable. No vague adjectives.

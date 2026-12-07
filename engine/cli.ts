@@ -8,7 +8,7 @@ import type { GateDecision, GateId } from './types.ts';
 import { authorizeAmendment, raiseBudget, transition } from './engine.ts';
 import { appendTelemetry, loadChange, readJson, verifyAuditChain, workDir } from './store/store.ts';
 import { newChange } from './orchestrator/intent.ts';
-import { addPmNote, advance, decideGate, respec, syncWithMain, twinsAtGate, FACTORY_HOME, git, isGitRepo, latestGate } from './orchestrator/stages.ts';
+import { addPmNote, advance, decideGate, normalizeAgreed, respec, syncWithMain, twinsAtGate, FACTORY_HOME, git, isGitRepo, latestGate } from './orchestrator/stages.ts';
 import type { OrchestratorDeps } from './orchestrator/stages.ts';
 import { gateOwners, latestTwins, loadPeople, twinBriefLines } from './orchestrator/twins.ts';
 import { makeFakeExecutor } from './orchestrator/fake.ts';
@@ -27,7 +27,7 @@ const USAGE = `factory <command>
   note <id> --by <name> --notes "..."     add a binding PM note for later seats
   amend <id> --path <file> --by <name> --reason "..."   authorize this change to amend one protected acceptance test (audited waiver)
   respec <id> --by <name> --reason "..."  send a blocked build/verify/review change back to spec (resets build work; G3 again)
-  sync <id> --by <name>                   merge main into the change's frozen base and replay its work (audited)
+  sync <id> --by <name> [--keep-conflicts]   merge main into the change's frozen base and replay its work (audited)
   twins <id>                              (re)show twin suggestions for the gate the change waits at (P28: advice only)
   verify-audit <id>                       check the audit hash chain`;
 
@@ -39,7 +39,7 @@ export function parseArgs(argv: string[]): Args {
     const a = argv[i];
     if (!a.startsWith('--')) { out._.push(a); continue; }
     const key = a.slice(2);
-    if (key === 'dry-run' || key === 'keep') { out.flags[key] = true; continue; }
+    if (key === 'dry-run' || key === 'keep' || key === 'keep-conflicts') { out.flags[key] = true; continue; }
     const v = argv[++i];
     if (v === undefined) throw new Error(`--${key} needs a value`);
     if (key === 'choice') {
@@ -73,14 +73,23 @@ export function gateBrief(root: string, id: string, gate: GateId): string {
       `forecast: expected $${t?.forecastUsd?.expected ?? '?'}, max $${t?.forecastUsd?.max ?? '?'} · budget $${c.profile.budget.maxUsd} (ceiling $${c.budget.hardCeilingUsd})`);
   } else if (gate === 'G2') {
     const log = readArt(root, id, 'council-log');
-    lines.push(`agreed: ${(log?.agreed ?? []).join('; ') || '(none)'}`);
+    const agreed = (log?.agreed ?? []).map(normalizeAgreed);
+    const group = (title: string, items: typeof agreed) => (items.length ? [title, ...items.map((a) => `  - ${a.text}${a.costHint ? ` (${a.costHint})` : ''}`)] : []);
+    if (!agreed.length) lines.push('agreed: (none)');
+    lines.push(...group('In the intent:', agreed.filter((a) => a.origin === 'intent')),
+      ...group('Added by council (trim with --notes if unwanted):', agreed.filter((a) => a.origin === 'added')),
+      ...group('Agreed (origin not recorded):', agreed.filter((a) => !a.origin)));
     for (const o of log?.open ?? []) {
       lines.push(`open ${o.id}: ${o.question}`);
       for (const op of o.options) lines.push(`   --choice ${o.id}=${JSON.stringify(op.label)}  (held by ${op.heldBy.join(', ')}): ${op.argument}`);
     }
   } else if (gate === 'G3') {
     const s = readArt(root, id, 'spec');
-    lines.push(`readiness: ${s?.readinessScore ?? '?'} (threshold ${s?.threshold ?? '?'}) · gaps: ${(s?.readiness?.gaps ?? []).join('; ') || 'none'}`,
+    const risks: string[] = [...(s?.readiness?.contractRisks ?? []), ...(s?.apiCase ?? [])];
+    const gaps: string[] = s?.readiness?.gaps ?? [];
+    lines.push(`readiness: ${s?.readinessScore ?? '?'} (threshold ${s?.threshold ?? '?'})`,
+      'Contract risks (check first):', ...(risks.length ? risks.map((x) => `  - ${x}`) : ['  (none listed)']),
+      'Gaps:', ...(gaps.length ? gaps.map((x) => `  - ${x}`) : ['  (none)']),
       `spec: ${c.artifacts.worktree}/${s?.openspecDir}/{proposal.md, design.md, tasks.md}`,
       ...(s?.specFiles ?? []).map((f: string) => `delta: ${c.artifacts.worktree}/${f}`),
       ...(s?.acceptanceFiles ?? []).map((f: string) => `acceptance check: ${c.artifacts.worktree}/${f}`));
@@ -232,8 +241,8 @@ export async function main(argv: string[], io: { log: (s: string) => void; cwd?:
     }
     case 'sync': {
       if (!id) throw new Error('usage: sync <id> --by <name>');
-      const r = syncWithMain(root, repo, id, needBy(a));
-      io.log(`${id}: synced with main; frozen base ${r.from.slice(0, 7)} -> ${r.to.slice(0, 7)} (diff and locked tests unchanged)`);
+      const r = syncWithMain(root, repo, id, needBy(a), 'main', !!a.flags['keep-conflicts']);
+      io.log(`${id}: synced with main; frozen base ${r.from.slice(0, 7)} -> ${r.to.slice(0, 7)}${r.conflicts.length ? `; conflicts left for the builder: ${r.conflicts.join(', ')}` : ' (diff and locked tests unchanged)'}`);
       return 0;
     }
     case 'twins': {

@@ -295,3 +295,25 @@ test('syncBranch: replays the change onto freeze+main; diff vs new base is only 
     removeWorktree(repo, 'c6');
   } finally { rmSync(repo, { recursive: true, force: true }); }
 });
+
+test('syncBranchKeepConflicts: clean sync behaves like syncBranch; conflict leaves markers on newBase for the builder', async () => {
+  const { syncBranchKeepConflicts } = await import('./worktree.ts');
+  const repo = mkRepo();
+  try {
+    const wt = createWorktree(repo, 'c7');
+    writeFileSync(join(wt.path, 'spec.md'), 'spec\n');
+    const freeze = commitAll(wt.path, 'freeze');
+    writeFileSync(join(wt.path, 'src/a.ts'), 'change\n'); commitAll(wt.path, 'build');
+    writeFileSync(join(repo, 'src/a.ts'), 'main\n'); writeFileSync(join(repo, 'src/other.ts'), 'other\n');
+    git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'main');
+    const r = syncBranchKeepConflicts(wt.path, wt.branch, freeze, 'main');
+    assert.deepEqual(r.conflicts, ['src/a.ts']);
+    const { readFileSync } = await import('node:fs');
+    assert.match(readFileSync(join(wt.path, 'src/a.ts'), 'utf8'), /<<<<<<<[\s\S]*main[\s\S]*=======[\s\S]*change[\s\S]*>>>>>>>/);
+    assert.ok(existsSync(join(wt.path, 'src/other.ts')), 'main changes present');
+    assert.ok(existsSync(join(wt.path, 'spec.md')), 'freeze content present');
+    assert.equal(git(wt.path, 'rev-parse', 'HEAD').trim(), r.newBase);
+    assert.equal(git(wt.path, 'rev-parse', '--abbrev-ref', 'HEAD').trim(), wt.branch);
+    removeWorktree(repo, 'c7');
+  } finally { rmSync(repo, { recursive: true, force: true }); }
+});

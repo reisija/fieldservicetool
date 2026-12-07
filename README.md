@@ -137,7 +137,7 @@ make stack-up                              # Forgejo + CI runner + k3d + Argo CD
 
 ## Status
 
-**The K0 kernel is built by hand** (engine, runner, seats, gate, CLI gates, benchmark, negative controls), with the demo-app seed and parity oracle. The first live change, A1 (tenant hierarchy and isolation), was accepted at G4 on 2026-12-06 and merged, at a real cost of $13.28. A9 (location contact details) is in progress. `npm run check:factory` runs 173 tests with no model calls. See [implementation status](docs/IMPLEMENTATION-STATUS.md) for what exists and [deferred items](docs/DEFERRED.md) for what we chose not to build yet. The factory will build itself after a minimal hand-built kernel ([doc 18](docs/18-self-hosting-factory.md)). The build plan, cost estimate (about $25–50 for the must-ship scope), and submission package are in [doc 09](docs/09-implementation-plan.md).
+**The K0 kernel is built by hand** (engine, runner, seats, gate, CLI gates, benchmark, negative controls), with the demo-app seed and parity oracle. The first live change, A1 (tenant hierarchy and isolation), was accepted at G4 on 2026-12-06 and merged, at a real cost of $13.28. A9 (location contact details) is in progress. `npm run check:factory` runs 193 tests with no model calls. See [implementation status](docs/IMPLEMENTATION-STATUS.md) for what exists and [deferred items](docs/DEFERRED.md) for what we chose not to build yet. The factory will build itself after a minimal hand-built kernel ([doc 18](docs/18-self-hosting-factory.md)). The build plan, cost estimate (about $25–50 for the must-ship scope), and submission package are in [doc 09](docs/09-implementation-plan.md).
 
 ## Doc map
 

@@ -72,3 +72,29 @@ export function syncBranch(worktree: string, branch: string, freezeRef: string, 
     throw new Error(`sync conflict with main; branch left unchanged: ${(e as Error).message.split('\n')[0]}`);
   }
 }
+
+/**
+ * Like syncBranch, but on conflict re-applies the change on top of newBase with 3-way merge and leaves
+ * the conflict markers in the working tree (uncommitted) for the builder to resolve. Returns the files in conflict.
+ */
+export function syncBranchKeepConflicts(worktree: string, branch: string, freezeRef: string, mainRef: string): { newBase: string; conflicts: string[] } {
+  try {
+    const r = syncBranch(worktree, branch, freezeRef, mainRef);
+    return { newBase: r.newBase, conflicts: [] };
+  } catch (e) {
+    if (!/sync conflict/.test((e as Error).message)) throw e;
+  }
+  const head = git(worktree, ['rev-parse', 'HEAD']).trim();
+  const main = git(worktree, ['rev-parse', '--verify', `${mainRef}^{commit}`]).trim();
+  git(worktree, ['checkout', '-q', '--detach', freezeRef]);
+  git(worktree, ['merge', '-q', '--no-edit', '-m', `factory: sync base ${freezeRef.slice(0, 7)} with main ${main.slice(0, 7)}`, main], { id: true });
+  const newBase = git(worktree, ['rev-parse', 'HEAD']).trim();
+  git(worktree, ['checkout', '-q', '-B', branch, newBase]);
+  const patch = git(worktree, ['diff', '--binary', freezeRef, head]);
+  try {
+    execFileSync('git', ['apply', '--3way', '--whitespace=nowarn'], { cwd: worktree, input: patch, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
+  } catch { /* conflicts expected; markers are left in the files */ }
+  const conflicts = git(worktree, ['diff', '--name-only', '--diff-filter=U']).split('\n').filter(Boolean);
+  git(worktree, ['reset', '-q']);   // unstage; leave markers in the working tree
+  return { newBase, conflicts };
+}
