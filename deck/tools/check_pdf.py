@@ -29,6 +29,8 @@ for pno, page in enumerate(doc, 1):
         for j in range(i + 1, len(lines)):
             a, b = lines[i][0], lines[j][0]
             ix = a & b
-            if not ix.is_empty and ix.height > 3 and ix.width > 3:
+            # tall faces (Open Sans) set at exact 1.2 em leading have line boxes that touch by ~0.16 em; ignore that
+            tol = max(3, 0.25 * min(lines[i][2], lines[j][2]))
+            if not ix.is_empty and ix.height > tol and ix.width > 3:
                 print(f'{pno}: overlap "{lines[i][1][:30]}" / "{lines[j][1][:30]}"'); bad += 1
 print('issues:', bad)

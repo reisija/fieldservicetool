@@ -70,39 +70,44 @@ def plain(t):
     t = re.sub(r'</?b>|<span[^>]*>|</span>', '', t)
     return re.sub(r'\*\*\*|\*\*|`|(?<![\w*])\*(?=\S)|(?<=\S)\*(?![\w*])', '', t)
 
-# Real Arial metrics when the font files are present (macOS, or set DECK_FONT_DIR); the table above otherwise.
+# Real font metrics when the font files are present (macOS, ~/Library/Fonts, or set DECK_FONT_DIR); the Arial
+# table above otherwise. typography.metric_files in the spec names the files per face (default: Arial).
+_FILES = _t.get('metric_files', {'regular': 'Arial.ttf', 'bold': 'Arial Bold.ttf'})
 _FONT_DIRS = [os.environ.get('DECK_FONT_DIR', ''), '/System/Library/Fonts/Supplemental', '/Library/Fonts',
-              '/usr/share/fonts/truetype/msttcorefonts']
+              os.path.expanduser('~/Library/Fonts'), '/usr/share/fonts/truetype/msttcorefonts']
 _PIL = {}
 try:
     from PIL import ImageFont
     for _d in _FONT_DIRS:
-        if _d and os.path.exists(os.path.join(_d, 'Arial.ttf')):
-            _PIL[False] = ImageFont.truetype(os.path.join(_d, 'Arial.ttf'), 200)
-            _PIL[True] = ImageFont.truetype(os.path.join(_d, 'Arial Bold.ttf'), 200)
+        if _d and os.path.exists(os.path.join(_d, _FILES['regular'])):
+            for _face, _f in _FILES.items():
+                _PIL[_face] = ImageFont.truetype(os.path.join(_d, _f), 200)
+            _PIL[False], _PIL[True] = _PIL['regular'], _PIL['bold']
             break
 except Exception:
     _PIL = {}
+METRICS = bool(_PIL)
 _WCACHE = {}
 
-def text_w(t, size, bold=False, mono=False):
+def text_w(t, size, bold=False, mono=False, face=None):
+    """face: a key of metric_files (e.g. 'light'); otherwise regular or bold."""
     if mono: return len(t) * .6 * size / 72
     if _PIL:
-        k = (t, bold)
-        if k not in _WCACHE: _WCACHE[k] = _PIL[bold].getlength(t) / 200
+        k = (t, face if face in _PIL else bold)
+        if k not in _WCACHE: _WCACHE[k] = _PIL[k[1]].getlength(t) / 200
         return _WCACHE[k] * size / 72 * 1.01
     w = sum(cwid(c) for c in t) * size / 72
     return w * (1.06 if bold else 1.0) * 1.03
 
-def n_lines(text, size, width, bold=False, mono=False):
+def n_lines(text, size, width, bold=False, mono=False, face=None):
     if not bold and ('**' in text or '<b>' in text): width /= 1.03   # inline bold runs are wider
     total = 0
     for para in plain(text).split('\n'):
         words = para.split(' ')
         lines, cur = 1, 0.0
-        sp = text_w(' ', size, bold, mono)
+        sp = text_w(' ', size, bold, mono, face)
         for w in words:
-            ww = text_w(w, size, bold, mono)
+            ww = text_w(w, size, bold, mono, face)
             if cur == 0: cur = ww
             elif cur + sp + ww <= width: cur += sp + ww
             else: lines += 1; cur = ww
@@ -110,6 +115,11 @@ def n_lines(text, size, width, bold=False, mono=False):
     return total
 
 LH = 1.2  # line height factor
+# Line spacing. By default a multiple (1.0 ≈ 1.2 em in Arial). A face with taller ascenders (Open Sans: 1.36 em
+# per single line) would outgrow the measured 1.2 em, so typography.exact_leading sets an exact LH × size instead.
+EXACT = _t.get('exact_leading', False)
+def leading(p, size):
+    p.line_spacing = Pt(size * LH) if EXACT else LH * 0.83
 
 # ------------------------------------------------------------- rich runs
 _TOK = re.compile(r'(<span class="todo">.*?</span>|<b>.*?</b>|\*\*\*.+?\*\*\*|\*\*.+?\*\*|`.+?`|(?<![\w*])\*[^*\s][^*]*?\*(?![\w*]))')
@@ -153,7 +163,7 @@ def textbox(s, x, y, w, h, paras, size=18, color=TEXT, anchor=MSO_ANCHOR.TOP, af
         runs(p, pr['text'], pr.get('size', size), pr.get('color', color), pr.get('bold', False),
              pr.get('italic', False), pr.get('font', FONT))
         p.space_after = Pt(pr.get('after', after))
-        p.line_spacing = LH * 0.83  # pptx line spacing multiple: 1.0 ≈ 1.2 em
+        leading(p, pr.get('size', size))
         al = pr.get('align')
         if al == 'c': p.alignment = PP_ALIGN.CENTER
         elif al == 'r': p.alignment = PP_ALIGN.RIGHT
@@ -186,8 +196,8 @@ def shape_text(r, lines, size, color, bold_first=True, all_bold=False, align='c'
     for k, l in enumerate(lines):
         p = tf.paragraphs[0] if k == 0 else tf.add_paragraph()
         p.alignment = {'c': PP_ALIGN.CENTER, 'l': PP_ALIGN.LEFT}[align]
-        p.line_spacing = LH * 0.83
         sz = sizes[k] if sizes else size
+        leading(p, sz)
         runs(p, l, sz, color, bold=all_bold or (bold_first and k == 0))
 
 def node(s, x, y, w, h, label, kind='box', size=14):
@@ -318,7 +328,7 @@ def table(s, x, y, w, rows, size=14, widths=None, first_col_bold=False):
             c.vertical_anchor = MSO_ANCHOR.MIDDLE
             c.fill.solid(); c.fill.fore_color.rgb = rgb(HDR if ri == 0 else WHITE)
             p = c.text_frame.paragraphs[0]; c.text_frame.word_wrap = True
-            p.line_spacing = LH * 0.83
+            leading(p, size)
             runs(p, txt, size, PRIMARY if ri == 0 else TEXT, bold=(ri == 0))
             set_border(c, bottom=PRIMARY if ri == 0 else BORDER, bottom_w=19050 if ri == 0 else 9525,
                        top=BORDER if ri == 0 else None)
