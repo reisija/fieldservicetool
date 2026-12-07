@@ -39,7 +39,7 @@ export function parseArgs(argv: string[]): Args {
     const a = argv[i];
     if (!a.startsWith('--')) { out._.push(a); continue; }
     const key = a.slice(2);
-    if (key === 'dry-run' || key === 'keep') { out.flags[key] = true; continue; }
+    if (key === 'dry-run' || key === 'keep' || key === 'keep-conflicts') { out.flags[key] = true; continue; }
     const v = argv[++i];
     if (v === undefined) throw new Error(`--${key} needs a value`);
     if (key === 'choice') {
