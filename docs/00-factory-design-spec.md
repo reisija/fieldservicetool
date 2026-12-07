@@ -71,26 +71,26 @@ States are in order. Optional states are marked (opt). Board columns are in doc 
 | # | Stage / state | Pattern | Seats (default model) | Inputs (context pack) | Outputs (template) | Exit / gate criteria | Policies |
 |---|---|---|---|---|---|---|---|
 | 0 | `draft` | human | PM | intent template, profile presets | `intent@v` (with `target: factory \| demo-app`) | passes template field validation → `submit` | `factory-kernel` label if kernel paths are touched (§15) |
-| 1 | `intake` | handoff (fast lane / full depth) | triage (haiku) | intent, constitution, PRODUCT, glossary | `triage@v`, cost forecast | always → G1. Quality below 60 recommends revise. | profile auto-suggest |
+| 1 | `intake` | handoff (fast lane / full depth) | triage (opus) | intent, constitution, PRODUCT, glossary | `triage@v`, cost forecast | always → G1. Quality below 60 recommends revise. | profile auto-suggest |
 | 2 | **G1 Framing** | gate | human | triage, forecast range, profile editor | gate record | approve / revise (→ intake) / reject | P7 audit sampling |
 | 3 | `recover` (opt; `legacy` / `data-migration` labels) | sequential | recovery seat (opus) | `domain/legacy/*`, legacy code and fixtures | recovered-intent doc | reviewed at **G1-recover** before the council | C2 freshness |
 | 4 | `planning` (opt; `planning.enabled`) | sequential | planner (opus) | intent, backlog, decisions, roadmap | `plan@v` (slices, prototype) | single slice → council. Multiple slices → children in `draft`, parent `blocked(waiting-children)`. | parallelism rules (doc 14 §5) |
-| 5 | `council` round 1 | **fan-out** | PM (opus), UX (sonnet), architect (opus), performance/NFR (sonnet), money (sonnet), analytics (sonnet), skeptic (opus), plus privacy (opus) and security (opus) by label (P23) | per-seat pack (C1) | `council-position@v` ×N | all positions returned | seat budgets |
+| 5 | `council` round 1 | **fan-out** | PM (opus), UX (opus), architect (opus), performance/NFR (opus), money (opus), analytics (opus), skeptic (opus), plus privacy (opus) and security (opus) by label (P23; deferred in K0, see Profiles below) | per-seat pack (C1) | `council-position@v` ×N | all positions returned | seat budgets |
 | 6 | `council` rounds 2–N | **group chat with manager** | seats with open objections only. PM synthesizes. | council log, open items | `council-log@v` | consensus (`open[]` empty) or round cap | `council.maxRounds`, early stop |
 | 7 | **G2 Trade-offs** | gate (skippable per profile) | human | `decision-card@v` per open item | decisions | all items resolved | P2 (mandatory for money/tenancy), P7 |
 | 8 | `spec`: draft | sequential | spec writer (opus) | council log, G2 decisions, rules, semantic IDs | OpenSpec proposal, delta specs, design, tasks, `work-order@v` | n/a | S1 semantic references |
 | 9 | `spec`: **clarify** | generator-verifier | skeptic in clarify mode (opus) | proposal, specs, glossary, rules | `## Clarifications` (Q/A/source/date) | each ambiguity answered from Company OS or asked as a PM mini-gate | P11 |
 | 10 | `spec`: validation contract | sequential | validator (opus, ≠ builder model) | scenarios | acceptance tests and QA flows tagged with scenario IDs | every check fails against the current code (none `vacuous`) | P16, P8 |
-| 11 | `spec`: **readiness** | generator-verifier (LLM + rubric) | readiness verifier (sonnet) | spec, `readiness-rubric@v` | score and gaps | score ≥ `qos.readinessThreshold` **and** blocking checks pass. Fail → spec (≤ cap). | P3 caps (spec ≤ 4) |
+| 11 | `spec`: **readiness** | generator-verifier (LLM + rubric) | readiness verifier (opus) | spec, `readiness-rubric@v` | score and gaps | score ≥ `qos.readinessThreshold` **and** blocking checks pass. Fail → spec (≤ cap). | P3 caps (spec ≤ 4) |
 | 12 | **G3 Spec freeze** | gate | human (PM + engineer jointly) | delta specs, design, work orders, validation contract, events and metrics | gate record | approve / revise (→ spec) | P5 (never auto), P2 |
-| 13 | `build` | sequential, **serial work orders** | builder (sonnet → opus by tier) | work order, spec slice, code, constitution (no oracle) | code + unit tests in worktree, `handoff@v` | handoff written per work order | P9, P10, P12, allowed paths |
+| 13 | `build` | sequential, **serial work orders** | builder (opus) | work order, spec slice, code, constitution (no oracle) | code + unit tests in worktree, `handoff@v` | handoff written per work order | P9, P10, P12, allowed paths |
 | 14 | `verify` | **generator-verifier, verifier = code** | gate runner | worktree, base commit | typed verdicts | all pass → review. Fail → build (≤ cap) or blocked. | P6, P9, P10, P13, P17, P23, P25, policy packs |
-| 15 | `review` | **fan-out by risk** | reviewers (sonnet, ≠ author model), QA validator (opus), skeptic | diff, spec, running app | `review-finding@v`, evidence (api-trace, screenshot) | no blocking findings → G4. Blocking → build (≤ cap). | P8, P15, P2 and P23 mandatory reviewers |
+| 15 | `review` | **fan-out by risk** | reviewers (opus, ≠ author seat, P8), QA validator (opus), skeptic | diff, spec, running app | `review-finding@v`, evidence (api-trace, screenshot) | no blocking findings → G4. Blocking → build (≤ cap). | P8, P15, P2 and P23 mandatory reviewers |
 | 16 | **G4 Acceptance** | gate | human | `acceptance@v`: scenarios + evidence, gate results, reviews, cost | merge, OpenSpec archive, `decision-record@v` | accept → retro. Reject → build or spec. | P5, P15, traceability gaps block |
 | 17 | `retro` | sequential | retro seat (opus) | the change's audit, telemetry, traces | `retro@v` tuning proposals → linked `fast` changes | proposals written | benchmark before adoption (doc 14 §9) |
 | 18 | Tier A: `released` | holding | n/a | n/a | n/a | window elapsed → learn, or done | n/a |
 | 18b | Tier B: `merged` → `staging` → **R1 Release** → `released` | **event-driven** (webhooks) | QA validator against staging | PR, CI, Argo CD, smoke results | deploy events | canary passes, healthy prod sync = released. R1 needs ops readiness (doc 15 §10). | P2 (R1 human for money/tenancy), P23, P27, autonomy level |
-| 19 | `learn` (default on; always for feature changes) | sequential | learn seat (sonnet) explains, engine computes | success metric (semantic ID), guardrails, canary record, telemetry after `learn.windowDays` | `outcome-review@v` (+ `experiment@v`) | → G5 | P26, P27 |
+| 19 | `learn` (default on; always for feature changes) | sequential | learn seat (opus) explains, engine computes | success metric (semantic ID), guardrails, canary record, telemetry after `learn.windowDays` | `outcome-review@v` (+ `experiment@v`) | → G5 | P26, P27 |
 | 20 | **G5 Outcome** (mandatory for feature changes) | gate | human | post-release assessment (doc 11 §3.1) | keep / iterate / roll back / cancel | iterate, roll back, and cancel create linked changes | P27 |
 | 21 | `done` / `rejected` | terminal | n/a | n/a | n/a | n/a | n/a |
 | any | `blocked` | holding | human | cause (budget, loop cap, error, policy) | n/a | resume / raise budget (with reason) / reject | P4, P14, P6 |
@@ -118,20 +118,22 @@ The prompt is assembled from: the constitution (first, which also helps prompt c
 
 | Seat | Default model | Tools | Writes |
 |---|---|---|---|
-| triage | haiku | Read, Grep, Glob | nothing (JSON) |
+| triage | opus | Read, Grep, Glob | nothing (JSON) |
 | recovery | opus | Read, Grep, Glob | recovered-intent doc |
 | planner | opus | read-only | plan |
-| PM / UX / architect / performance / money / analytics / skeptic | opus / sonnet / opus / sonnet / sonnet / sonnet / opus | read-only + broker | positions, council log (PM) |
-| privacy / security (by label, P23) | opus / opus | read-only + broker | positions |
+| PM / UX / architect / performance / money / analytics / skeptic | opus | read-only + broker | positions, council log (PM) |
+| privacy / security (by label, P23; in K0 only when the profile or `overrides` lists them) | opus | read-only + broker | positions |
 | spec writer | opus | read + Write to `openspec/changes/<id>/` | OpenSpec change, work orders |
 | validator | opus (≠ builder) | read + Write to acceptance test and QA paths | validation contract |
-| readiness verifier | sonnet | read-only | score and gaps |
-| builder | sonnet → opus | Read, Edit, Write, `Bash(npm test…)` in worktree only, `acceptEdits` | code, unit tests, handoff |
-| reviewers (code, qa, security, privacy, tenancy, money, ux, accessibility, architecture, performance) | sonnet (≠ author) | read-only | findings |
+| readiness verifier | opus | read-only | score and gaps |
+| builder | opus | Read, Edit, Write, `Bash(npm test…)` in worktree only, `acceptEdits` | code, unit tests, handoff |
+| reviewers (code, qa, security, privacy, tenancy, money, ux, accessibility, architecture, performance) | opus (≠ author) | read-only | findings |
 | QA validator | opus | run app, headless browser, read | evidence |
-| retro / learn | opus / sonnet | read-only | proposals / outcome |
+| retro / learn | opus | read-only | proposals / outcome |
 | trace scorers | ≠ author model | read traces | pass / fail / n/a |
 | twin (per gate owner with consent and history, doc 04 §3.1) | opus | none (input built by the engine) | suggested decision, rationale, confidence, cited decisions (advisory, P28) |
+
+**Models in K0.** Every default above is `opus`: all profiles are Opus-only (tiers all `opus`, allowlist `[opus]`, doc 05 §2). Routing seats to other models is a configuration option that is not in use ([DEFERRED](DEFERRED.md) §1). Where a row says ≠ author or ≠ builder, K0 meets it by seat lineage (P8), since builder and reviewer share one model.
 
 Routing by role (doc 14 §6): judgment seats use opus, workers use cost-efficient models, and validators are thorough and skeptical. Models are evaluated in their roles (DiagMtrc2).
 
@@ -227,7 +229,7 @@ Routing by role (doc 14 §6): judgment seats use opus, workers use cost-efficien
 `tenancy`, `money`, `owasp-api`, `observability`, `analytics`, `coding-standards`, `privacy`, `security`, `accessibility`, `performance`, `resilience`. Each is a file in `company-os/policies/<pack>.md` plus `<pack>.checks.json`. Each rule declares the stages it applies to (spec, work order, verify, review). A **violation blocks the stage.** The policy coverage view shows the rules checked per stage (DiagMtrc9).
 
 ### Non-functional review (doc 12 §9)
-Privacy, security, accessibility, performance, and resilience reuse the money and tenancy pattern: a label (`pii`, `security`, `ui`, `perf`, `data-migration`) brings a council seat, a mandatory reviewer, a policy pack, and deterministic checks in verify (P23). The spec must carry the matching design.md section and NFR targets (P24). Tier B adds a backup-and-restore runbook, a monthly restore drill, and an ops-readiness checklist at R1 (doc 15 §10). A control map links SOC 2 and ISO 27001:2022 controls to factory evidence. That is evidence support, not certification.
+Privacy, security, accessibility, performance, and resilience reuse the money and tenancy pattern: a label (`pii`, `security`, `ui`, `perf`, `data-migration`) brings a council seat, a mandatory reviewer, a policy pack, and deterministic checks in verify (P23). In K0 this is designed and deferred: P23 is not wired ([DEFERRED](DEFERRED.md) §1). Seats run when the profile lists them, and an intent can add a seat through `overrides`, as A9 did with privacy. The spec must carry the matching design.md section and NFR targets (P24). Tier B adds a backup-and-restore runbook, a monthly restore drill, and an ops-readiness checklist at R1 (doc 15 §10). A control map links SOC 2 and ISO 27001:2022 controls to factory evidence. That is evidence support, not certification.
 
 ### Release control (doc 12 §10)
 Feature changes ship behind a registered flag (P25) and release through a canary in both tiers: Argo Rollouts in Tier B, and a flag-based canary on synthetic traffic in Tier A (P27). Optional A/B experiments randomize by location, are pre-registered at G3, and get an engine-computed readout (P26). The post-release assessment (doc 11 §3.1) feeds G5, scoring calibration, retro, and the north star.
@@ -259,7 +261,7 @@ Intent → requirement → scenario → work order → commit/files → test/evi
 | Speed | `speed`, `parallelism`, `slaMinutes.<state>` (highlight only, never auto-transition) |
 | Discussion | `council.seats[]`, `maxRounds` (0–3), `earlyStopOnConsensus` |
 | Planning | `planning.enabled`, `maxSlices`, `prototype` (throwaway, never merged) |
-| Models | `complexity` (auto / low / medium / high / critical), `models.tiers` (haiku / sonnet / opus / fable), `seatOverrides`, `fallback` |
+| Models | `complexity` (auto / low / medium / high / critical), `models.tiers` (haiku / sonnet / opus / fable as options; every K0 preset maps all tiers to opus), `seatOverrides`, `fallback` |
 | QoS | `qos.tier`, `readinessThreshold`, `loopCaps`, `reviewers`, `gates.G2`, `requireParity`, `requireTenancyTests` |
 | Learning loop | `retro.enabled`, `learn.enabled` (default on in standard and thorough), `learn.windowDays` |
 | Release | `release.flag` (required / optional), `release.flagMaxAgeDays`, `experiment.enabled` |
@@ -267,7 +269,7 @@ Intent → requirement → scenario → work order → commit/files → test/evi
 | Delivery | `delivery.tier` (A / B) |
 | Templates and adapters | `templates.<artifact> = id@version`, `templates.design` and `templates.design-demo-app` (design system pins, doc 06 §4.1), `adapters[]` |
 
-**Presets:** `fast` ($3, PM + architect + skeptic, 0 rounds), `standard` ($10, + UX, analytics, and performance/NFR, 1 round, learn on), `thorough` ($30, all 7 standing seats, 2 rounds, planning on). Labels add the privacy and security seats in any preset (P23). The resolved profile is **snapshotted at G1** and clamped by the policy rules.
+**Presets:** `fast` ($3, PM + architect + skeptic, 0 rounds), `standard` ($10, + UX, analytics, and performance/NFR, 1 round, learn on), `thorough` ($30, all 7 standing seats, 2 rounds, planning on). By design, labels add the privacy and security seats in any preset (P23). In K0 this is designed and deferred: P23 is not wired ([DEFERRED](DEFERRED.md) §1). Seats run when the profile lists them, and an intent can add a seat through `overrides`, as A9 did with privacy. The resolved profile is **snapshotted at G1** and clamped by the policy rules.
 
 **Degrade ladder** (doc 05 §3): drop extra rounds, then downgrade unpinned seats one tier, then keep only mandatory reviewers, then blocked. Each step is logged as `budget.degraded`.
 

@@ -62,6 +62,8 @@ Each gate or reviewer failure is classified as `implementation` (loops back to t
 | Workers (builder) | Reliable, cost-efficient execution | sonnet, escalating to opus by complexity tier |
 | Validators (validator, QA, reviewers, skeptic, scorers) | Thoroughness and skepticism | opus for skeptic and validator, sonnet for reviewers. Always a different model from the author (P8). |
 
+The Default column is the design target. In K0 every role runs on opus, because all profiles are Opus-only (doc 05 §2, [DEFERRED](DEFERRED.md) §1). P8 is met by seat lineage, since builder and reviewer share one model.
+
 Diagnostic DiagMtrc2 (autonomy by mode) reports M2f and M7b **per role and model**, so a model is judged in the role it plays.
 
 ## 7. Graduated autonomy (autonomy ladder)

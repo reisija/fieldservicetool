@@ -2,7 +2,7 @@
 
 One list of everything we chose **not** to build or decide yet, with the reason and what would make us revisit it. Anything deferred in another doc or in the code is listed here too (AGENTS.md rule). The owner doc stays the source of truth for the details. Stretch items are those that doc 18 §4 doesn't mark as must-ship.
 
-_Last updated: 2026-12-06 (manual)._
+_Last updated: 2026-12-07 (manual)._
 
 ## 1. K0 stubs (hand-built kernel, doc 18 §1)
 
@@ -10,15 +10,15 @@ K0 is the smallest kernel that can run one change through the CLI. These parts o
 
 | Item | Why deferred | Trigger to revisit | Owner doc | Backlog ID |
 |---|---|---|---|---|
-| P23 label-driven council seats are not wired. Labels `pii`, `security`, `ui`, and `perf` do not add the privacy, security, UX, or NFR seat; only the profile's `council.seats` run (`engine/orchestrator/stages.ts` `council()`). The privacy and security prompts exist but run only if a profile lists them. | K0 runs the profile's seat list as-is; label forcing belongs with the rest of the non-functional review | F17 lands, or the first change labelled `pii` or `security` reaches council | doc 12 §9, doc 05 §2, doc 04 §4 (P23) | F17 |
+| P23 label-driven council seats are not wired. Labels `pii`, `security`, `ui`, and `perf` do not add the privacy, security, UX, or NFR seat; only the profile's `council.seats` run (`engine/orchestrator/stages.ts` `council()`). The privacy and security prompts exist but run only if a profile lists them. | K0 runs the profile's seat list as-is; label forcing belongs with the rest of the non-functional review | F17 lands, or the first change labelled `pii` or `security` reaches council. **Trigger met 2026-12-06:** A9 (`pii`) reached council. Its intent added the privacy seat by hand through `overrides`, so the item stays deferred to F17. | doc 12 §9, doc 05 §2, doc 04 §4 (P23) | F17 |
 | No planner seat. Planning always writes a single slice, even when `planning.enabled` is true (`engine/orchestrator/stages.ts`). | K0 seat set is the `fast` council plus spec writer, builder, and one reviewer | The first intent that needs more than one slice, or a retro that blames slicing | doc 18 §1, doc 04 §1 | none yet |
 | No learn seat. `learn.enabled` is forced off at intake, so `released → done` (`engine/orchestrator/intent.ts`). | Learn needs outcome data, which needs the synthetic traffic generator (Q-D3) | F18 lands | doc 11 §3, doc 18 §4 | F18 |
 | No retro seat. The retro artifact says tuning proposals are written by hand. | Tuning automation comes after evidence from real changes | Three changes reach `done`, or F9 is pulled | doc 11 §1, doc 18 §4 | F9 |
 | Mini-gates are replaced by block-on-abstain. A seat that abstains (P11) sends the change to `blocked`, and a human resumes it with `factory resume`. | No UI or question queue in K0 | F2 (gate pages) adds a place to answer questions | doc 04 §4 (P11), doc 14 §4 | F2 |
-| Decision records are written to `work/<id>/decision-record.md`, not `company-os/decisions/`. | Agents never write the vault directly (doc 10 §3). Moving a record needs a reviewed change flow. | Retro proposals can open company-os changes (F9), or the first change reaches `done` | doc 10 §2, doc 12 §7 | F9 |
+| Decision records are written to `work/<id>/decision-record.md`, not `company-os/decisions/`. | Agents never write the vault directly (doc 10 §3). Moving a record needs a reviewed change flow. | Retro proposals can open company-os changes (F9), or the first change reaches `done`. **Trigger met 2026-12-06:** A1 reached `done`; its record is still in `work/A1-tenancy/`. | doc 10 §2, doc 12 §7 | F9 |
 | Work orders run one after another in a single `build` stage, in one worktree. | Parallel worktrees need rate-limit data (Q-B3) and merge rules | Q-B3 answered, and a change with independent work orders shows the wait | doc 14 §5 | none yet |
 | The K0 incident minimum (`factory incident open\|mitigate\|resolve`, post-merge detection, `factory rollback`) is not in the CLI. | The CLI covers the change lifecycle first: `new, submit, run, gate, status, resume, verify-audit` | The Tier A parity-break scenario is demoed, or F12 starts | doc 21 §12 | F12 |
-| `npm run status` (generate IMPLEMENTATION-STATUS from the event stores) doesn't exist. The file is still hand-maintained. | Needs a change to reach `done` first, so there is something to generate from | The first change reaches `done` | IMPLEMENTATION-STATUS §4, doc 13 | none yet |
+| `npm run status` (generate IMPLEMENTATION-STATUS from the event stores) doesn't exist. The file is still hand-maintained. | Needs a change to reach `done` first, so there is something to generate from | The first change reaches `done`. **Trigger met 2026-12-06:** A1 reached `done`. Not yet scheduled. | IMPLEMENTATION-STATUS §4, doc 13 | none yet |
 | Not all of P1–P28 is enforced. K0 enforces the doc 18 §1 core (P1, P3–P6, P8) plus parts of other rules where the code needed them (for example the P9 oracle deny and the P10 acceptance lock). | K0 scope (doc 18 §1). The other rules arrive with the changes that need them. | Each rule's owning backlog item | doc 04 §4, doc 09 Phase 1 | F4, F17, F18 |
 | Every profile is Opus-only (`models.tiers` all map to `opus`, allowlist `[opus]`). Tier routing to haiku, sonnet, or fable is not used. | One model keeps K0 runs comparable while the kernel is new | M11 cost data from the first changes, and Q-B4 (pinned model IDs) | doc 05 §2 | none yet |
 
@@ -37,7 +37,7 @@ K0 is the smallest kernel that can run one change through the CLI. These parts o
 | Work hierarchy (themes, epics, rollups) | Flat changes are enough for the POC backlog | Changes start needing parents | doc 20 | F11 |
 | Incident management (state machine, investigator seat, runbooks, freeze) | Needs Tier B for most scenarios | Tier B, or a real escaped defect | doc 21 | F12 |
 | Inbound triggers, cadence scheduler, live context tools, capability catalog and k8s sandbox | Integration work after the core loop | Q-H1 (a Linear workspace), Tier B for live metrics | doc 22 §7 | F13–F16 |
-| Demo-app backlog items 4–7 (period close, territories, rollups, brand templates and overlays) | Items 0–3 are the must-ship set | Must-ship done before the deadline | doc 08 §3 | A4–A7 |
+| Demo-app backlog items 4–7 (period close, territories, rollups, brand templates and overlays) | Items 0–3 and 8 are the must-ship set. Item 9 (A9) is also stretch but already in flight, so it is not deferred | Must-ship done before the deadline | doc 08 §3 | A4–A7 |
 | Vault sync with Notion or Confluence, Loom-style code-linked memories | Plain files in git are enough for the POC | A team adopts the vault | doc 10 §1 | none yet |
 | Swap the file-based context graph for Loom or DataHub | Scale doesn't demand it | The graph gets too slow or too big for files | doc 17 §6 | none yet |
 
@@ -46,6 +46,8 @@ K0 is the smallest kernel that can run one change through the CLI. These parts o
 | Item | Why deferred | Trigger to revisit | Owner doc | Backlog ID |
 |---|---|---|---|---|
 | Automated axe accessibility scan (`accessibility.axe`) | Needs a headless browser in verify | The QA validator gets a headless browser | doc 12 §9, Q-I4 | F17 (follow-up) |
+| Gate runner: rerun a test file that timed out and flag it `flaky`, instead of failing verify and spending a build loop | K0's gate treats a timeout as a failure. A8 fixes the known cause (the PGlite startup hang), and a rerun policy needs rules on how many reruns are allowed and how a flaky verdict reaches G4 | A1 lost a build loop to a hang (gate run `20261206T131523057Z-20064f40`). Revisit if a timeout recurs after A8, or when F17 adds more checks to verify | doc 14 §11 | none yet |
+| Ledger the cost of a seat call killed by the timeout | A killed `claude -p` returns no JSON, so the runner records $0 although tokens were spent. The ledger under-counts (P4 and the cost-honesty rule). A fix needs the CLI to report partial cost, or a per-call estimate charged on timeout | A8 build loop 0: a builder call was killed after 300 s and debited $0.00 (2026-12-07). Revisit before any change whose budget is tight, or if a second timeout happens | doc 05 §3 | none yet |
 | Real OS sandbox or container for the builder. The CLI's Read tool can't be limited to a path set except through deny rules (`Read(./demo-app/legacy/**)`, which also cover Glob and Grep). | Deny rules plus the worktree cwd pass the negative controls for P9 today | A negative control escapes, or the builder needs broader file access | doc 14 §9, Q-B6 | none yet |
 
 ## 4. Discovery and scoring
@@ -64,7 +66,6 @@ K0 is the smallest kernel that can run one change through the CLI. These parts o
 | WIP limit of 1 factory and 1 demo-app change in build | Need data | Retro shows waiting or starvation | doc 18 §5, Q-E4 | none yet |
 | 7 council seats vs 3–4 (profile A/B) | Need data | The A/B on backlog item 2 | doc 05 §5, Q-F1 | none yet |
 | Weights for composite AI-era effort | Need calibration | After 3 changes | doc 19 §4, Q-S3 | F10 |
-| Axe check in verify | See §3 | See §3 | doc 12 §9, Q-I4 | F17 (follow-up) |
 
 ## 6. Org chart and digital twins
 

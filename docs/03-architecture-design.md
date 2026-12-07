@@ -79,29 +79,31 @@ The runner records model, input and output tokens, cost, duration, exit status, 
 
 | Seat | Default model | Reads | Output |
 |---|---|---|---|
-| Triage | haiku | intent, company-os/PRODUCT.md | classification, complexity, risk labels, cost forecast |
+| Triage | opus | intent, company-os/PRODUCT.md | classification, complexity, risk labels, cost forecast |
 | Planner (optional) | opus | intent, backlog, decisions/ | slices, ordering, child intents |
 | PM | opus | everything in the change | problem framing, scope, success metric, synthesis |
-| UX | sonnet | personas, job maps, pinned design system (`DESIGN.md` or `demo-app/DESIGN.md` plus brand overlays), `policies/accessibility.md`, intent | flows, edge states, mobile and offline concerns |
+| UX | opus | personas, job maps, pinned design system (`DESIGN.md` or `demo-app/DESIGN.md` plus brand overlays), `policies/accessibility.md`, intent | flows, edge states, mobile and offline concerns |
 | Architect | opus | CONSTRAINTS, decisions, code index | data model, interfaces, cost/ease trade-offs, migration |
-| Performance / NFR | sonnet | nfr-baseline, `policies/performance.md`, `policies/resilience.md` | latency, scale, RPO/RTO, backup and rollback, audit, observability requirements |
-| Money-correctness | sonnet | glossary, `domain/money.md`, royalty rules, semantic metrics. Never `demo-app/legacy/` (P9; the runner denies it) | rounding, tax, locked periods, reconciliation cases |
-| Privacy (label `pii`) | opus | nfr-baseline `#privacy`, `policies/privacy.md`, semantic entities | data inventory, purpose and lawful basis, retention, DSAR, consent, residency (doc 12 §9) |
-| Security (label `security`) | opus | `policies/security.md`, `owasp-api`, CONSTRAINTS | STRIDE-lite threat model, authorization, dependency and secret risks (doc 12 §9) |
-| Analytics | sonnet | event-taxonomy, semantic metrics, job maps | events, properties, naming, success metrics, experiment pre-registration (P26), flags (P25) |
+| Performance / NFR | opus | nfr-baseline, `policies/performance.md`, `policies/resilience.md` | latency, scale, RPO/RTO, backup and rollback, audit, observability requirements |
+| Money-correctness | opus | glossary, `domain/money.md`, royalty rules, semantic metrics. Never `demo-app/legacy/` (P9; the runner denies it) | rounding, tax, locked periods, reconciliation cases |
+| Privacy (label `pii`; in K0 only when listed, P23 deferred) | opus | nfr-baseline `#privacy`, `policies/privacy.md`, semantic entities | data inventory, purpose and lawful basis, retention, DSAR, consent, residency (doc 12 §9) |
+| Security (label `security`; in K0 only when listed, P23 deferred) | opus | `policies/security.md`, `owasp-api`, CONSTRAINTS | STRIDE-lite threat model, authorization, dependency and secret risks (doc 12 §9) |
+| Analytics | opus | event-taxonomy, semantic metrics, job maps | events, properties, naming, success metrics, experiment pre-registration (P26), flags (P25) |
 | Skeptic | opus | all positions | failure modes, plausible-but-wrong risks, missing scenarios |
 | Spec writer | opus | council outcome, G2 decisions | OpenSpec change |
-| Readiness verifier | sonnet | spec, rubric | score and gaps |
-| Builder | profile tier (sonnet or opus) | spec, tasks, code | code and tests in a worktree |
-| Reviewers (by risk and label): code, qa, security, privacy, tenancy, money, ux, accessibility, architecture, performance, skeptic | sonnet | diff, spec, the label's policy pack | findings (blocking or non-blocking). P2 and P23 make the label's reviewer mandatory. |
+| Readiness verifier | opus | spec, rubric | score and gaps |
+| Builder | opus (profile tier) | spec, tasks, code | code and tests in a worktree |
+| Reviewers (by risk and label): code, qa, security, privacy, tenancy, money, ux, accessibility, architecture, performance, skeptic | opus | diff, spec, the label's policy pack | findings (blocking or non-blocking). P2 and P23 make the label's reviewer mandatory. |
 | Recovery (optional) | opus | legacy notes, legacy code and fixtures | recovered intent and business rules (doc 12 §6) |
 | Clarifier | opus (skeptic seat, clarify brief) | proposal, delta specs, glossary | ambiguities, answered with citations or raised as PM questions (doc 16 §3) |
 | Validator | opus (never the builder's model) | scenarios, API, existing tests | validation contract: acceptance checks that must fail first (doc 14 §1) |
-| QA validator | sonnet | running app, scenarios | user-path evidence: api-traces, screenshots (doc 14 §2) |
+| QA validator | opus | running app, scenarios | user-path evidence: api-traces, screenshots (doc 14 §2) |
 | Twin (per gate owner with consent and history) | opus | that person's past gate decisions and PM notes only, plus the current gate brief | predicted decision, rationale, confidence 0–1, cited decisions. Advisory only (P28, doc 04 §3.1). |
-| Retro | sonnet | change audit and telemetry, gate results | tuning proposals (doc 11) |
-| Learn (optional) | sonnet | outcome metrics | success-metric verdict for G5 |
-| Trace scorers | sonnet or haiku (≠ author) | sampled traces | pass/fail per dimension (doc 13 §6) |
+| Retro | opus | change audit and telemetry, gate results | tuning proposals (doc 11) |
+| Learn (optional) | opus | outcome metrics | success-metric verdict for G5 |
+| Trace scorers | opus (≠ author) | sampled traces | pass/fail per dimension (doc 13 §6) |
+
+**Models in K0.** Every default above is `opus`: all profiles are Opus-only (tiers all `opus`, allowlist `[opus]`, doc 05 §2). Routing seats to other models is a configuration option that is not in use ([DEFERRED](DEFERRED.md) §1). Where a row says ≠ author or ≠ builder, K0 meets it by seat lineage (P8), since builder and reviewer share one model.
 
 Each seat gets its context through the context broker (`context_pack`, doc 17 §4), not through raw file lists.
 

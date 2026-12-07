@@ -12,10 +12,16 @@ export interface TenantCtx {
 
 const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
 
+// Keep a referenced handle while PGlite starts: without one, startup under node --test hung 4-7/8 runs (A8).
 export async function openDb(dataDir?: string): Promise<Db> {
-  const db = dataDir ? new PGlite(dataDir) : new PGlite();
-  await db.waitReady;
-  return db;
+  const keepAlive = setInterval(() => {}, 1000);
+  try {
+    const db = dataDir ? new PGlite(dataDir) : new PGlite();
+    await db.waitReady;
+    return db;
+  } finally {
+    clearInterval(keepAlive);
+  }
 }
 
 export async function migrate(db: Db, dir: string = MIGRATIONS_DIR): Promise<string[]> {

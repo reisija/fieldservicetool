@@ -144,7 +144,7 @@ export interface GateDecision {
 export interface AuditRecord {
   ts: string;
   changeId: string;
-  type: 'transition' | 'gate.decided' | 'policy.violation' | 'budget.debit' | 'budget.degraded' | 'loop.capped' | 'waiver' | 'created' | 'twin.suggested';
+  type: 'transition' | 'gate.decided' | 'policy.violation' | 'budget.debit' | 'budget.degraded' | 'loop.capped' | 'waiver' | 'created' | 'twin.suggested' | 'synced';
   actor: Actor;
   data: Record<string, unknown>;
   prevHash: string;                             // sha256 hex of the previous line, '0'.repeat(64) for the first
@@ -205,6 +205,7 @@ export interface GateRunInput {
   command: string[];                            // e.g. ['npm', 'run', 'check']
   protectedPaths: string[];                     // globs the diff may not touch (legacy/, acceptance tests, bench/ for kernel changes)
   allowedPaths?: string[];                      // globs the diff must stay within (work-order scope), optional
+  amendedPaths?: string[];                      // exact protected paths a human authorized this change to amend (audited waiver)
   timeoutMs?: number;
 }
 

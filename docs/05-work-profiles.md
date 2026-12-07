@@ -27,7 +27,7 @@ The policy rules in doc 04 §4 always win over profile settings.
 | | `qos.reviewers` (`risk` \| `all` \| list) | Reviewer selection |
 | | `qos.gates.G2` (`always` \| `on-open-items` \| `skip-if-consensus`) | G1, G3, and G4 are never skippable |
 | | `qos.requireParity`, `qos.requireTenancyTests` | Forced on by labels (P2) |
-| **Labels** | `labels[]` (set at triage, confirmed at G1) | `money` and `tenancy` force their reviewer, gates, and checks (P2). `pii`, `security`, `ui`, `perf`, and `data-migration` force their council seat, reviewer, policy pack, and checks (P23, doc 12 §9). A label adds its seat to `council.seats` even when the preset leaves it out, and the degrade ladder never drops it. |
+| **Labels** | `labels[]` (set at triage, confirmed at G1) | `money` and `tenancy` force their reviewer, gates, and checks (P2). `pii`, `security`, `ui`, `perf`, and `data-migration` force their council seat, reviewer, policy pack, and checks (P23, doc 12 §9). By design, a label adds its seat to `council.seats` even when the preset leaves it out, and the degrade ladder never drops it. **K0:** this seat forcing is designed and deferred (P23 is not wired, [DEFERRED](DEFERRED.md) §1). Seats run only when the profile lists them, and an intent can add one through `overrides.council.seats`, as A9 did with `privacy`. |
 | **Release** | `release.flag` (`required` \| `optional`) | Whether a feature change must ship behind a registered flag. Required for feature changes by default (P25). |
 | | `release.flagMaxAgeDays` | Days a flag may stay at 100% before a cleanup change is created. Default 30. |
 | | `experiment.enabled` | Allows the intent's optional `experiment` block (doc 12 §10.3). Off by default. The intent turns it on. |
@@ -60,7 +60,7 @@ The policy rules in doc 04 §4 always win over profile settings.
 
 **K0 note.** The shipped presets in `profiles/*.json` map every complexity tier to `opus`, with `models.allowlist: [opus]`, so all profiles are Opus-only today. The tier column above is the design target (see [DEFERRED](DEFERRED.md)).
 
-In every preset, labels add the privacy and security seats (`pii`, `security`) and the performance/NFR seat (`perf`), per P23. Feature changes always get a canary and a post-release assessment, even under `fast` (P27).
+By design, labels add the privacy and security seats (`pii`, `security`) and the performance/NFR seat (`perf`) in every preset, per P23. In K0 this is deferred ([DEFERRED](DEFERRED.md) §1): seats run when the profile lists them, and an intent adds a seat through `overrides`, for example `council: { seats: [pm, architect, skeptic, ux, analytics, nfr, privacy] }` (A9). Feature changes always get a canary and a post-release assessment, even under `fast` (P27).
 
 Example override inside an intent:
 

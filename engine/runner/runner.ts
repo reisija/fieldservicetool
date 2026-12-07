@@ -57,8 +57,13 @@ export function buildArgs(call: SeatCall): string[] {
   if (call.seat === 'builder') args.push('--disallowedTools', ...BUILDER_DISALLOWED);
   // The money council seat checks parity reasoning but stays oracle-blind too (P9, seats/money.md).
   else if (call.seat === 'money') args.push('--disallowedTools', ...ORACLE_DENY);
+  // --tools takes plain tool names only; command patterns like `Bash(npm test:*)` go to --allowedTools,
+  // which scopes what the named tool may run. Passing a pattern to --tools silently dropped Bash.
+  const names = [...new Set(call.tools.map((t) => t.replace(/\(.*\)$/, '')))];
+  const patterns = call.tools.filter((t) => /\(.*\)$/.test(t));
+  if (patterns.length) args.push('--allowedTools', ...patterns);
   // --tools is variadic; keep it last. `--tools ""` disables all tools.
-  args.push('--tools', ...(call.tools.length ? call.tools : ['']));
+  args.push('--tools', ...(names.length ? names : ['']));
   return args;
 }
 

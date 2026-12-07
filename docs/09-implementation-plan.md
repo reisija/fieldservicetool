@@ -2,7 +2,7 @@
 
 The target is about 6–8 working days for the must-ship scope. Each phase ends with a demoable checkpoint.
 
-> **Sequencing update (doc 18).** The factory is its own first target. Only **Phase 0 and a minimal Phase 1 (kernel K0)** are built by hand. Everything else in Phases 2–6 is delivered **through the factory** as changes F1–F9, interleaved with the demo-app changes A0–A7, in the order in doc 18 §4.
+> **Sequencing update (doc 18).** The factory is its own first target. Only **Phase 0 and a minimal Phase 1 (kernel K0)** are built by hand. Everything else in Phases 2–6 is delivered **through the factory** as changes F1–F9, interleaved with the demo-app changes A0–A9, in the order in doc 18 §4.
 >
 > The phase tables below still describe *what* gets built. Doc 18 §4 governs *when* and *how*.
 >

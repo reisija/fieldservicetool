@@ -65,7 +65,7 @@ At every gate the brief lists the gate's owners from the org chart (`company-os/
 7. **Semantic and context layer.** Each business metric has one definition, and agents get context packs scoped to their seat, with freshness, provenance, and policy attached.
 8. **Autonomy ladder.** Human involvement drops per area only on evidence, demotes automatically on escaped defects, and is never relaxed for money or tenancy.
 9. **Metrics with counter-metrics.** Every core metric is computed from events and paired with a guardrail, so speed can't be bought with quality.
-10. **Non-functional review and release control.** Privacy, security, accessibility, performance, and resilience get the same label → seat → reviewer → deterministic check treatment as money. Every feature change ships behind a flag, releases through a canary, and is judged by a post-release assessment at G5.
+10. **Non-functional review and release control.** Privacy, security, accessibility, performance, and resilience get the same label → seat → reviewer → deterministic check treatment as money (designed; in K0 labels do not add seats yet, see P23 in [DEFERRED](docs/DEFERRED.md)). Every feature change ships behind a flag, releases through a canary, and is judged by a post-release assessment at G5.
 11. **Full delivery path, locally.** Optional Tier B uses Forgejo, Actions CI, k3d, Argo CD, Prometheus, and Alertmanager, so DORA lead time, change failure rate, and MTTR are real numbers.
 12. **The factory learns its humans.** An org chart in the Company OS says who owns which gate. Each owner who consents gets a digital twin built from their own past gate decisions, and the gate brief shows "We think <name>'s twin would say: …". Twins only advise. The human always decides (P28), and the agreement rate is measured before any delegation is considered.
 
@@ -77,7 +77,7 @@ At every gate the brief lists the gate's owners from the org chart (`company-os/
 | Speed | `fast \| balanced \| thorough`, parallelism, SLA per state |
 | Discussion depth | council seats, `maxRounds` (0–3), early stop on consensus |
 | Planning | on or off, max slices, throwaway prototype |
-| Complexity → models | low→haiku, medium→sonnet, high→opus, critical→fable, plus per-seat overrides |
+| Complexity → models | Every preset is Opus-only today: all tiers (low, medium, high, critical) map to `opus` and the allowlist is `[opus]`. Routing tiers to other models, and per-seat overrides, are configuration options that are not in use ([DEFERRED](docs/DEFERRED.md)). |
 | QoS | readiness threshold, loop caps, reviewer breadth, G2 policy |
 | Templates | `id@version` per artifact, or template sets. Design systems are pinned too (`DESIGN.md@1`, `demo-app/DESIGN.md@1`). |
 | Learning loop / delivery | retro, learn window (on by default in `standard` and `thorough`), delivery tier A or B |
@@ -137,7 +137,7 @@ make stack-up                              # Forgejo + CI runner + k3d + Argo CD
 
 ## Status
 
-**The K0 kernel is built by hand** (engine, runner, seats, gate, CLI gates, benchmark, negative controls), with the demo-app seed and parity oracle. The first live change, A1, is in progress. See [implementation status](docs/IMPLEMENTATION-STATUS.md) for what exists and [deferred items](docs/DEFERRED.md) for what we chose not to build yet. The factory will build itself after a minimal hand-built kernel ([doc 18](docs/18-self-hosting-factory.md)). The build plan, cost estimate (about $25–50 for the must-ship scope), and submission package are in [doc 09](docs/09-implementation-plan.md).
+**The K0 kernel is built by hand** (engine, runner, seats, gate, CLI gates, benchmark, negative controls), with the demo-app seed and parity oracle. The first live change, A1 (tenant hierarchy and isolation), was accepted at G4 on 2026-12-06 and merged, at a real cost of $13.28. A9 (location contact details) is in progress. `npm run check:factory` runs 173 tests with no model calls. See [implementation status](docs/IMPLEMENTATION-STATUS.md) for what exists and [deferred items](docs/DEFERRED.md) for what we chose not to build yet. The factory will build itself after a minimal hand-built kernel ([doc 18](docs/18-self-hosting-factory.md)). The build plan, cost estimate (about $25–50 for the must-ship scope), and submission package are in [doc 09](docs/09-implementation-plan.md).
 
 ## Doc map
 

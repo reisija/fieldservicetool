@@ -17,6 +17,7 @@ Lens: turn the decided trade-offs into an OpenSpec change that a builder can imp
   `## ADDED Requirements` (or `## MODIFIED Requirements`), then `### Requirement: <name>`, then one sentence containing SHALL or MUST,
   then one or more `#### Scenario: <name>` (exactly four #), each with bullets `- **WHEN** <condition>` and `- **THEN** <outcome>`.
 - design markdown, work orders (id, title, allowedPaths, acceptance), and one runnable acceptance test per scenario (testFile, testCode).
+- Where tests live: the engine always writes each acceptance test to `<target>/test/acceptance/<changeName>[.<n>].acceptance.test.ts` (for the demo app: `demo-app/test/acceptance/`), whatever `testFile` says. Compute every relative path in `testCode` (imports, a ROOT directory, fixture paths, child-process cwd) from that location. For the demo app, `import.meta.dirname` + `'../..'` is `demo-app/`.
 - readiness score 0 to 100 and the gaps you could not close. Be honest; list gaps rather than inflating the score.
 
 Rules:

@@ -10,13 +10,13 @@ import type { Actor, ChangeState, GateId, Executor, GateDecision, GateRunResult,
 import { debitCall, recordGate, transition } from '../engine.ts';
 import type { EngineResult } from '../engine.ts';
 import type { EngineContext } from '../state-machine/transitions.ts';
-import { loadChange, saveChange, workDir, writeJsonAtomic, readJson, readAudit } from '../store/store.ts';
+import { appendAudit, loadChange, saveChange, workDir, writeJsonAtomic, readJson, readAudit } from '../store/store.ts';
 import { resolveProfile } from '../profiles/resolve.ts';
 import { hardCeiling, kernelLabels } from '../policies/policy.ts';
 import { canAfford } from '../budget/ledger.ts';
 import { runSeat, TOOLS } from '../runner/runner.ts';
 import { SEAT_SCHEMAS } from '../../seats/schemas.ts';
-import { changedFiles, commitAll, createWorktree, diffText, removeWorktree } from '../gate-runner/worktree.ts';
+import { changedFiles, commitAll, createWorktree, diffText, removeWorktree, syncBranch } from '../gate-runner/worktree.ts';
 import { runGate } from '../gate-runner/gate.ts';
 import { verifyHandoff } from '../gate-runner/handoff.ts';
 import { DEFAULT_PROTECTED } from '../gate-runner/scans.ts';
@@ -101,6 +101,56 @@ function artifactSection(root: string, id: string, name: string, title = name): 
   return rel && existsSync(wpath(root, id, rel)) ? [{ title, path: wpath(root, id, rel) }] : [];
 }
 
+/** Protected paths a human authorized this change to amend (audit waivers, kind protected-amendment). */
+export function amendedPathsOf(root: string, id: string): { path: string; reason: string; by: string }[] {
+  return readAudit(root, id).filter((a) => a.type === 'waiver' && a.data.kind === 'protected-amendment')
+    .map((a) => ({ path: String(a.data.path), reason: String(a.data.reason), by: a.actor.kind === 'human' ? a.actor.name : '?' }));
+}
+function amendmentSections(root: string, id: string): PackSection[] {
+  const am = amendedPathsOf(root, id);
+  return am.length ? [{ title: 'Authorized protected-file amendments (only these files; only what the reason allows)',
+    text: am.map((x) => `- ${x.path}: ${x.reason} (authorized by ${x.by})`).join('\n') }] : [];
+}
+
+/**
+ * Merge main into the change's frozen base and replay the change's own commits on top (audited).
+ * The change's diff and its locked acceptance tests must be identical afterwards; otherwise it refuses.
+ */
+export function syncWithMain(root: string, repo: string, id: string, by: string, mainRef = 'main'): { from: string; to: string } {
+  if (!by?.trim()) throw new Error('sync: --by is required');
+  const c = loadChange(root, id);
+  const wt = c.artifacts.worktree, branch = c.artifacts.branch, freeze = c.artifacts.specFreezeRef;
+  if (!wt || !branch || !freeze) throw new Error('sync: needs a worktree and a spec freeze (after G3)');
+  const locked = readArtifactJson<Record<string, string>>(root, id, 'acceptance-hashes') ?? {};
+  const { newBase } = syncBranch(wt, branch, freeze, mainRef);
+  const now = hashFiles(wt, Object.keys(locked));
+  const drift = Object.keys(locked).filter((f) => locked[f] !== now[f]);
+  if (drift.length) throw new Error(`sync: locked acceptance tests differ after sync: ${drift.join(', ')}`);
+  setArtifact(root, id, 'specFreezeRef', newBase);
+  const actor: Actor = { kind: 'human', name: by };
+  appendAudit(root, id, { type: 'synced', actor, data: { from: freeze, to: newBase, main: git(repo, ['rev-parse', mainRef]).trim() } });
+  return { from: freeze, to: newBase };
+}
+
+/**
+ * Human sends a blocked post-freeze change back to spec (a defect in the frozen spec or its locked tests).
+ * Resets the worktree to the spec freeze, discarding build work, so the next G3 freezes a clean spec.
+ */
+export function respec(root: string, id: string, by: string, reason: string): EngineResult {
+  const c = loadChange(root, id);
+  const r = transition(root, id, 'reject_to_spec', { actor: { kind: 'human', name: by }, reason });
+  if (!r.ok) return r;
+  const wt = c.artifacts.worktree, freeze = c.artifacts.specFreezeRef;
+  if (wt && freeze && existsSync(wt)) {
+    git(wt, ['reset', '-q', '--hard', freeze]);
+    git(wt, ['clean', '-qfd']);
+  }
+  const { ['verify-feedback']: _v, ['review-feedback']: _r, ...rest } = loadChange(root, id).artifacts;
+  saveChange(root, { ...loadChange(root, id), artifacts: rest });
+  addPmNote(root, id, by, `Back to spec after freeze: ${reason}`);
+  return { ...r, change: loadChange(root, id) };
+}
+
 /** Appends a PM note (binding clarification) to work/<id>/pm-notes.json. Later spec and build packs include it. */
 export function addPmNote(root: string, id: string, by: string, text: string): void {
   const notes = readArtifactJson<{ by: string; ts: string; state: State; text: string }[]>(root, id, 'pm-notes') ?? [];
@@ -149,7 +199,12 @@ export function projectedCallUsd(root: string, id: string, perCallMaxUsd: number
   return Math.min(perCallMaxUsd, 2 * avg);
 }
 
-interface SeatJob { seat: string; schemaKey: string; prompt: string; tools: string[]; permissionMode: 'default' | 'acceptEdits' | 'dontAsk'; cwd: string; model: ModelAlias; meta?: Record<string, unknown> }
+interface SeatJob { seat: string; schemaKey: string; prompt: string; tools: string[]; permissionMode: 'default' | 'acceptEdits' | 'dontAsk'; cwd: string; model: ModelAlias; meta?: Record<string, unknown>; timeoutMs?: number }
+
+// The builder runs tests now (it has a scoped shell), so it needs longer than a prompt-only seat.
+export const BUILDER_TIMEOUT_MS = 1_200_000;
+// The spec writer emits the whole spec, design and every acceptance test in one structured output.
+export const SPEC_TIMEOUT_MS = 900_000;
 
 /**
  * Budget check → runSeat (parallel) → debit each → error / abstain handling.
@@ -168,7 +223,7 @@ async function callSeats(root: string, id: string, jobs: SeatJob[], deps: Orches
     const out = await Promise.all(batch.map((j) => runSeat({
       changeId: id, seat: j.seat, model: j.model, allowedModels: change.profile.models.allowlist,
       prompt: j.prompt, schema: SEAT_SCHEMAS[j.schemaKey], perCallMaxUsd: per, tools: j.tools,
-      permissionMode: j.permissionMode, cwd: j.cwd, timeoutMs: deps.seatTimeoutMs,
+      permissionMode: j.permissionMode, cwd: j.cwd, timeoutMs: deps.seatTimeoutMs ?? j.timeoutMs,
     }, { executor: deps.executor, traceDir }).catch((e: Error) => e)));
     out.forEach((r, k) => (results[i + k] = r));
   }
@@ -348,7 +403,7 @@ async function spec(root: string, repo: string, id: string, deps: OrchestratorDe
     ...artifactSection(root, id, 'pm-notes', 'PM notes (binding clarifications)'),
   ];
   const [r] = await callSeats(root, id, [{
-    seat: 'spec-writer', schemaKey: 'spec-writer', tools: TOOLS.readonly, permissionMode: 'default', cwd: wt.path,
+    seat: 'spec-writer', schemaKey: 'spec-writer', tools: TOOLS.readonly, permissionMode: 'default', cwd: wt.path, timeoutMs: SPEC_TIMEOUT_MS,
     model: modelFor(change.profile, 'spec-writer', change.complexity),
     prompt: renderPrompt(home(deps), 'spec-writer', buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior })),
   }], deps);
@@ -450,11 +505,13 @@ async function build(root: string, repo: string, id: string, deps: OrchestratorD
       ...(vf ? [{ title: `Previous verify failures (loop ${loop}; typed, fix these)`, path: wpath(root, id, loadChange(root, id).artifacts['verify-feedback']) }] : []),
       ...artifactSection(root, id, 'review-feedback', 'Blocking review findings to fix'),
       ...(g4?.decision === 'reject_to_build' ? [{ title: 'G4 reject-to-build notes', text: g4.notes ?? '' }] : []),
+      ...artifactSection(root, id, 'pm-notes', 'PM notes (binding clarifications)'),
+      ...amendmentSections(root, id),
       { title: 'Attempt', text: `build loop ${loop}; do not repeat a failed approach (P12)` },
     ];
     const woText = JSON.stringify({ ...wo, allowedPaths: wo.allowedPaths }, null, 2);
     const [r] = await callSeats(root, id, [{
-      seat: 'builder', schemaKey: 'builder', tools: TOOLS.builder, permissionMode: 'acceptEdits', cwd: wt.path, model,
+      seat: 'builder', schemaKey: 'builder', tools: TOOLS.builder, permissionMode: 'acceptEdits', cwd: wt.path, model, timeoutMs: BUILDER_TIMEOUT_MS,
       prompt: renderPrompt(home(deps), 'builder', buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior }), { workOrder: woText }),
       meta: { workOrder: wo.id, loop },
     }], deps);
@@ -502,6 +559,7 @@ async function verify(root: string, _repo: string, id: string, deps: Orchestrato
   const g = await runGate({
     worktree: wtPath, baseRef: base, command: checkCommandFor(change, deps),
     protectedPaths: DEFAULT_PROTECTED, allowedPaths: allowedPathsOf(root, id), timeoutMs: deps.gateTimeoutMs,
+    amendedPaths: amendedPathsOf(root, id).map((x) => x.path),
   });
   if (!g.blocking) {
     // P10 (K0): acceptance tests are locked by hash at G3 approve.
@@ -555,6 +613,8 @@ async function review(root: string, repo: string, id: string, deps: Orchestrator
   const prior: PackSection[] = [
     ...specSections(root, id),
     ...artifactSection(root, id, 'gate-run', 'Latest gate run'),
+    ...artifactSection(root, id, 'pm-notes', 'PM notes (binding clarifications)'),
+    ...amendmentSections(root, id).map((x) => ({ ...x, title: `${x.title}. Check that each amended file's diff does exactly what its reason allows and nothing else; anything more is blocking.` })),
     { title: 'Diff vs spec freeze', text: clip(diff, 60_000) },
   ];
   const s = readArtifactJson(root, id, 'spec');

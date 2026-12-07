@@ -9,7 +9,7 @@ export type Guard =
   | 'always' | 'planningEnabled' | 'planningDisabled' | 'notesRequired'
   | 'g2Skippable' | 'g2Required' | 'readinessThreshold'
   | 'loopCap:spec' | 'loopCap:build' | 'loopCap:review'
-  | 'learnEnabled' | 'learnDisabled' | 'previousState';
+  | 'learnEnabled' | 'learnDisabled' | 'previousState' | 'respecAllowed';
 
 export interface Transition { from: State; event: TransitionEvent; to: State | 'previous'; guard: Guard }
 
@@ -56,6 +56,8 @@ export const TRANSITIONS: Transition[] = [
   ...BLOCKABLE_STATES.map((s) => t(s, 'block', 'blocked')),
   t('blocked', 'resume', 'previous', 'previousState'),
   t('blocked', 'reject', 'rejected'),
+  // A spec defect found after the freeze (e.g. a locked test that can't pass): a human sends it back to spec with a reason.
+  t('blocked', 'reject_to_spec', 'spec', 'respecAllowed'),
 ];
 
 export const TERMINAL_STATES: State[] = ['done', 'rejected'];
@@ -87,6 +89,7 @@ function guardPasses(g: Guard, change: ChangeState, ctx: EngineContext, notes: s
     case 'learnEnabled': return change.profile.learn.enabled;
     case 'learnDisabled': return !change.profile.learn.enabled;
     case 'previousState': return !!change.previousState;
+    case 'respecAllowed': return ctx.actor.kind === 'human' && ['build', 'verify', 'review'].includes(change.previousState ?? '') && !!ctx.reason?.trim();
     default: return true;             // loop caps are handled in applyEvent (they redirect, not refuse)
   }
 }
@@ -106,7 +109,7 @@ export function applyEvent(change: ChangeState, event: TransitionEvent, ctx: Eng
   if (rows.length === 0) return refuse(from, 'no-transition', `no transition '${event}' from '${from}'`);
 
   const gateEvent = isGate(from);
-  const humanAllowed = gateEvent || (from === 'blocked' && (event === 'resume' || event === 'reject'));
+  const humanAllowed = gateEvent || (from === 'blocked' && (event === 'resume' || event === 'reject' || event === 'reject_to_spec'));
   if (actor.kind === 'human' && !humanAllowed) {
     return refuse(from, 'P1', `human '${actor.name}' may only decide gates or resume/reject blocked changes`);
   }

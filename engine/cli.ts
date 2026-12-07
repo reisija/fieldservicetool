@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { GATE_STATES, gateLabel, parseGate } from './types.ts';
 import type { GateDecision, GateId } from './types.ts';
-import { raiseBudget, transition } from './engine.ts';
+import { authorizeAmendment, raiseBudget, transition } from './engine.ts';
 import { appendTelemetry, loadChange, readJson, verifyAuditChain, workDir } from './store/store.ts';
 import { newChange } from './orchestrator/intent.ts';
-import { addPmNote, advance, decideGate, twinsAtGate, FACTORY_HOME, git, isGitRepo, latestGate } from './orchestrator/stages.ts';
+import { addPmNote, advance, decideGate, respec, syncWithMain, twinsAtGate, FACTORY_HOME, git, isGitRepo, latestGate } from './orchestrator/stages.ts';
 import type { OrchestratorDeps } from './orchestrator/stages.ts';
 import { gateOwners, latestTwins, loadPeople, twinBriefLines } from './orchestrator/twins.ts';
 import { makeFakeExecutor } from './orchestrator/fake.ts';
@@ -25,6 +25,9 @@ const USAGE = `factory <command>
   resume <id> --by <name> [--notes "..."] blocked -> previous state (notes go to the next seats as PM notes)
   budget <id> --max <usd> --by <name> --reason "..."   raise the budget (P14: reason required, audited)
   note <id> --by <name> --notes "..."     add a binding PM note for later seats
+  amend <id> --path <file> --by <name> --reason "..."   authorize this change to amend one protected acceptance test (audited waiver)
+  respec <id> --by <name> --reason "..."  send a blocked build/verify/review change back to spec (resets build work; G3 again)
+  sync <id> --by <name>                   merge main into the change's frozen base and replay its work (audited)
   twins <id>                              (re)show twin suggestions for the gate the change waits at (P28: advice only)
   verify-audit <id>                       check the audit hash chain`;
 
@@ -210,6 +213,27 @@ export async function main(argv: string[], io: { log: (s: string) => void; cwd?:
       if (!id || typeof a.flags.notes !== 'string' || !a.flags.notes.trim()) throw new Error('usage: note <id> --by <name> --notes "..."');
       addPmNote(root, id, needBy(a), a.flags.notes);
       io.log(`${id}: PM note recorded in work/${id}/pm-notes.json`);
+      return 0;
+    }
+    case 'amend': {
+      if (!id || typeof a.flags.path !== 'string') throw new Error('usage: amend <id> --path <file> --by <name> --reason "..."');
+      const by = needBy(a);
+      authorizeAmendment(root, id, { path: a.flags.path, by, reason: typeof a.flags.reason === 'string' ? a.flags.reason : '' });
+      io.log(`${id}: amendment of ${a.flags.path} authorized by ${by} (audited waiver; honoured only by this change's gate runs)`);
+      return 0;
+    }
+    case 'respec': {
+      if (!id) throw new Error('usage: respec <id> --by <name> --reason "..."');
+      const by = needBy(a);
+      const r = respec(root, id, by, typeof a.flags.reason === 'string' ? a.flags.reason : '');
+      if (!r.ok) { io.log(`refused: ${r.violations.map((v) => `${v.rule}: ${v.message}`).join('; ')}`); return 1; }
+      io.log(`${id}: blocked -> spec (by ${by}); build work discarded, spec freeze must be approved again`);
+      return 0;
+    }
+    case 'sync': {
+      if (!id) throw new Error('usage: sync <id> --by <name>');
+      const r = syncWithMain(root, repo, id, needBy(a));
+      io.log(`${id}: synced with main; frozen base ${r.from.slice(0, 7)} -> ${r.to.slice(0, 7)} (diff and locked tests unchanged)`);
       return 0;
     }
     case 'twins': {

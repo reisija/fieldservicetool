@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { GateDecision } from './types.ts';
-import { debitCall, raiseBudget, recordGate, transition } from './engine.ts';
+import { authorizeAmendment, debitCall, raiseBudget, recordGate, transition } from './engine.ts';
 import { createChange, loadChange, readAudit, readTelemetry, saveChange, verifyAuditChain, workDir } from './store/store.ts';
 import { resolveProfile } from './profiles/resolve.ts';
 
@@ -127,4 +127,24 @@ test('gates can be named: parseGate accepts IDs and names, gateLabel shows both'
   assert.equal(parseGate('acceptance'), 'G4');
   assert.equal(parseGate('nope'), undefined);
   assert.equal(gateLabel('G3'), 'G3 Spec freeze');
+});
+
+test('authorizeAmendment: human, reason, acceptance tests only, never oracle/parity/bench or own locked tests', () => {
+  const root = setup();
+  const p = 'demo-app/test/acceptance/a1.16.acceptance.test.ts';
+  assert.throws(() => authorizeAmendment(root, 'c1', { path: p, by: 'pat', reason: '' }), /reason/);
+  assert.throws(() => authorizeAmendment(root, 'c1', { path: 'demo-app/legacy/royalty-fixtures.json', by: 'pat', reason: 'r' }), /never amendable/);
+  assert.throws(() => authorizeAmendment(root, 'c1', { path: 'demo-app/test/parity/royalty.parity.test.ts', by: 'pat', reason: 'r' }), /never amendable/);
+  assert.throws(() => authorizeAmendment(root, 'c1', { path: 'bench/x.acceptance.test.ts', by: 'pat', reason: 'r' }), /never amendable/);
+  assert.throws(() => authorizeAmendment(root, 'c1', { path: 'demo-app/src/db.ts', by: 'pat', reason: 'r' }), /only acceptance tests/);
+  const c = loadChange(root, 'c1');
+  writeFileSync(join(workDir(root, 'c1'), 'hashes.json'), JSON.stringify({ 'demo-app/test/acceptance/own.acceptance.test.ts': 'h' }));
+  saveChange(root, { ...c, artifacts: { ...c.artifacts, 'acceptance-hashes': 'hashes.json' } });
+  assert.throws(() => authorizeAmendment(root, 'c1', { path: 'demo-app/test/acceptance/own.acceptance.test.ts', by: 'pat', reason: 'r' }), /own locked/);
+  authorizeAmendment(root, 'c1', { path: p, by: 'pat', reason: 'add 3 routes to COVERED' });
+  const last = readAudit(root, 'c1').at(-1)!;
+  assert.equal(last.type, 'waiver');
+  assert.equal(last.data.kind, 'protected-amendment');
+  assert.equal(last.data.path, p);
+  assert.equal(verifyAuditChain(root, 'c1').ok, true);
 });

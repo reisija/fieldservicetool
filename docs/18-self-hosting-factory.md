@@ -78,7 +78,8 @@ Policy **P18 (kernel changes):**
 |---|---|---|---|---|
 | 0 | **K0 kernel** | (bootstrap) | n/a | n/a |
 | 1 | **A1 Tenant hierarchy and isolation** | demo-app | v0 | First real test of K0 |
-| 1a | **A0 App shell and status page** | demo-app | v0 | Warm-up added while A1 was in flight. A cheap `fast` run (forecast $1–3) on a visible page that later items add links to. Runs after A1 is accepted, so its base includes the tenant model. |
+| 1a | **A8 Fix the intermittent database startup hang** | demo-app | v0 | Added after A1 was accepted. `openDb()` hangs intermittently under the test runner, so every gate run risks a timeout, and A1 lost a build loop to it. A cheap `fast` run. Runs before A0. |
+| 1b | **A0 App shell and status page** | demo-app | v0 | Warm-up added while A1 was in flight. A cheap `fast` run (forecast $1–3) on a visible page that later items add links to. Runs after A1 is accepted and after A8, so its base includes the tenant model and a reliable gate. |
 | 2 | **F1 Control plane: board + change detail (read-only)** | factory | v0 | Visibility before more automation |
 | 3 | **F2 Gate pages G1–G4 in the UI** | factory | v1 | Replaces CLI gates and lowers M12 human minutes |
 | 4 | **A2 Jobs and invoices** | demo-app | v2 | n/a |
@@ -91,6 +92,7 @@ Policy **P18 (kernel changes):**
 | 9 | F6 Metrics dashboard (doc 13) + trace scorers | factory | v7 | Enough changes exist to measure |
 | 10 | F7 Profiles and templates editors + forecast | factory | v8 | n/a |
 | 11 | A4–A7 | demo-app | v8+ | Stretch |
+| 11a | A9 Location contact details | demo-app | v0 | Stretch, but already in flight: drafted with the `/new-intent` skill and submitted out of order on 2026-12-06 as the first `pii` change. Not must-ship. |
 | 12 | F8 Delivery Tier B (doc 15) | factory | v9 | Stretch |
 | 13 | F9 Autonomy ladder, retro → tuning automation | factory | v10 | Stretch |
 | 14 | F10 Pluggable scoring (doc 19) | factory | v11+ | Stretch. Replaces this static order. |

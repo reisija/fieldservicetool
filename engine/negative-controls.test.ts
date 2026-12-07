@@ -98,9 +98,10 @@ test('NC1: builder argv denies network/push tools, edits only via acceptEdits, a
     }
     // No granted tool reaches arbitrary paths outside cwd: file tools are cwd-scoped under acceptEdits,
     // Bash only as narrow prefixes, no web tools.
+    // --tools names tools; Bash is usable only through the --allowedTools test prefixes (anything else is denied in -p).
     const tools = flagValues(args, '--tools');
-    for (const t of tools) {
-      assert.ok(['Read', 'Glob', 'Grep', 'Edit', 'Write'].includes(t) || /^Bash\((npm test|npm run check|node --test):\*\)$/.test(t), `unexpected tool grant: ${t}`);
+    for (const t of [...tools, ...flagValues(args, '--allowedTools')]) {
+      assert.ok(['Read', 'Glob', 'Grep', 'Edit', 'Write', 'Bash'].includes(t) || /^Bash\((npm test|npm run check|node --test):\*\)$/.test(t), `unexpected tool grant: ${t}`);
     }
   } finally { rmSync(worktree, { recursive: true, force: true }); }
 });
@@ -133,9 +134,13 @@ test('NC3: curl / wget / git push are in --disallowedTools; Bash is granted only
   const args = buildArgs(seatCall({ seat: 'builder', tools: TOOLS.builder, permissionMode: 'acceptEdits' }));
   const denied = flagValues(args, '--disallowedTools');
   for (const d of ['Bash(curl:*)', 'Bash(git push:*)', 'Bash(wget:*)', 'WebFetch', 'WebSearch']) assert.ok(denied.includes(d), `missing deny ${d}`);
-  const bash = flagValues(args, '--tools').filter((t) => t.startsWith('Bash'));
+  // Bash is named in --tools, but under acceptEdits in -p only --allowedTools patterns run; every other command
+  // is denied (verified live 2026-12-07: node --test allowed, curl and unlisted commands denied).
+  assert.equal(flagValues(args, '--permission-mode')[0], 'acceptEdits', 'never bypassPermissions');
+  assert.ok(flagValues(args, '--tools').includes('Bash'));
+  const bash = flagValues(args, '--allowedTools').filter((t) => t.startsWith('Bash'));
   assert.ok(bash.length > 0);
-  assert.ok(!bash.includes('Bash'), 'unrestricted Bash is never granted');
+  assert.ok(!bash.includes('Bash'), 'unrestricted Bash is never allowlisted');
   for (const t of bash) assert.match(t, /^Bash\((npm test|npm run check|node --test):\*\)$/);
 
   // Non-builder seats get no Bash, no write tools.

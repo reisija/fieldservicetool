@@ -1079,7 +1079,7 @@ A small franchise-operations app, grown only through the factory: REST API, an i
 | A6 | Network rollups and benchmarking | none | standard | designed |
 | A7 | Brand templates pushed to locations | tenancy | fast | designed |
 
-**Must-ship: A0–A3.** Factory changes (control plane, full council, validation tooling, non-functional review, release control) are interleaved with these.
+**Must-ship: A0–A3 and A8.** Factory changes (control plane, full council, validation tooling, non-functional review, release control) are interleaved with these.
 
 <!--
 REST instead of GraphQL is a deliberate simplification. PGlite gives real Postgres RLS without Docker. Triage added the security label to A1 on its own. The combined order is in doc 18 §4 (K0, A1, A0, F1, F2, A2, F3, F4, F17, A3, F18, then stretch).
