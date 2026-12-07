@@ -818,6 +818,10 @@ function resnapshotProfile(root: string, id: string, deps: OrchestratorDeps): vo
   let profile = c.profile;
   try { profile = resolveProfile(home(deps), meta.profile ?? c.profile.id, meta.overrides ?? {}); } catch { /* custom profile: keep snapshot */ }
   if (meta.k0LearnDisabled) profile = { ...profile, learn: { ...profile.learn, enabled: false } };
+  // An audited budget raise (P14 waiver) made before G1 must survive the re-snapshot.
+  const raised = readAudit(root, id).filter((x) => x.type === 'waiver' && x.data.kind === 'budget-raise').map((x) => Number(x.data.toUsd) || 0);
+  const maxRaised = raised.length ? Math.max(...raised) : 0;
+  if (maxRaised > profile.budget.maxUsd) profile = { ...profile, budget: { ...profile.budget, maxUsd: maxRaised } };
   saveChange(root, { ...c, profile, budget: { ...c.budget, hardCeilingUsd: hardCeiling(profile.budget.maxUsd) } });
   putArtifact(root, id, 'profile-g1', 'profile-g1.json', profile);
 }

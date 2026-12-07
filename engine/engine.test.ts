@@ -148,3 +148,12 @@ test('authorizeAmendment: human, reason, acceptance tests only, never oracle/par
   assert.equal(last.data.path, p);
   assert.equal(verifyAuditChain(root, 'c1').ok, true);
 });
+
+test('G1 re-snapshot keeps an audited budget raise', async () => {
+  const { onGateDecided } = await import('./orchestrator/stages.ts');
+  const root = setup();
+  raiseBudget(root, 'c1', { maxUsd: 77, by: 'pat', reason: 'r' });
+  await onGateDecided(root, root, 'c1', gd('G1', 'approve'), { home: ROOT });
+  assert.equal(loadChange(root, 'c1').profile.budget.maxUsd, 77);
+  assert.equal(loadChange(root, 'c1').budget.hardCeilingUsd, 96.25);
+});
