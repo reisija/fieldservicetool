@@ -76,12 +76,12 @@ The technician map `job.technician.complete-job-on-site` (step Conclude, outcome
 ### PM decisions (Alex ze PM, 2026-12-07)
 - **Refunds are in scope for A2**: a recorded refund (integer cents, idempotent, audited) against an issued, paid invoice, recorded in the period it is recorded (royalty rule R4). A3 only reads them.
 - **Portfolio-level callers see aggregates only** (totals per franchisor or franchisee), never job or invoice rows (tenancy rule T4).
-- Credit notes (separate documents). Refunds are in scope (see PM decisions).
+- **No free-text line descriptions** in A2: invoice lines carry an item code and amounts only, so no personal data is stored and the privacy seat isn't needed. Free text is a later `pii` change.
 
 ## Out of scope
 - Any UI. Job and invoice pages are a separate page change later, and no nav links are added in this change.
 - Royalty calculation, royalty plans, and royalty periods (A3). Period close and invoice locking (A4).
-- Refunds and credit notes. A3's royalty base subtracts refunds (R1, R4), so the PM decides before submit whether refund recording moves into this change or into A3.
+- Credit notes (separate documents). Refunds are in scope (see PM decisions).
 - Real payment processing: cards, ACH, wallets, Scan to Pay, PCI scope, and payment provider webhooks (M6).
 - Tax, surcharges, discounts, and multi-currency.
 - End-customer contacts and leads (`e.contact`, A5), scheduling and dispatch, quotes and proposals, checklists, photos, and offline sync.
