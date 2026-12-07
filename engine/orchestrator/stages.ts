@@ -132,6 +132,25 @@ export function syncWithMain(root: string, repo: string, id: string, by: string,
   return { from: freeze, to: newBase };
 }
 
+/**
+ * Human sends a blocked post-freeze change back to spec (a defect in the frozen spec or its locked tests).
+ * Resets the worktree to the spec freeze, discarding build work, so the next G3 freezes a clean spec.
+ */
+export function respec(root: string, id: string, by: string, reason: string): EngineResult {
+  const c = loadChange(root, id);
+  const r = transition(root, id, 'reject_to_spec', { actor: { kind: 'human', name: by }, reason });
+  if (!r.ok) return r;
+  const wt = c.artifacts.worktree, freeze = c.artifacts.specFreezeRef;
+  if (wt && freeze && existsSync(wt)) {
+    git(wt, ['reset', '-q', '--hard', freeze]);
+    git(wt, ['clean', '-qfd']);
+  }
+  const { ['verify-feedback']: _v, ['review-feedback']: _r, ...rest } = loadChange(root, id).artifacts;
+  saveChange(root, { ...loadChange(root, id), artifacts: rest });
+  addPmNote(root, id, by, `Back to spec after freeze: ${reason}`);
+  return { ...r, change: loadChange(root, id) };
+}
+
 /** Appends a PM note (binding clarification) to work/<id>/pm-notes.json. Later spec and build packs include it. */
 export function addPmNote(root: string, id: string, by: string, text: string): void {
   const notes = readArtifactJson<{ by: string; ts: string; state: State; text: string }[]>(root, id, 'pm-notes') ?? [];

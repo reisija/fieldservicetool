@@ -37,6 +37,7 @@ function setup(row: Transition): { change: ChangeState; ctx: EngineContext } {
     case 'learnEnabled': change.profile.learn.enabled = true; break;
     case 'learnDisabled': change.profile.learn.enabled = false; break;
     case 'previousState': change.previousState = 'build'; break;
+    case 'respecAllowed': change.previousState = 'build'; ctx.reason = 'locked test bug'; break;
   }
   return { change, ctx };
 }
@@ -150,4 +151,14 @@ test('block carries reason; resume without previousState is refused', () => {
   assert.equal(applyEvent(mkChange('build'), 'block', { actor: ENGINE, reason: 'budget-ceiling' }).sideEffects.blockedReason, 'budget-ceiling');
   assert.equal(applyEvent(mkChange('G3_spec_freeze'), 'block', { actor: ENGINE }).ok, false);
   assert.equal(applyEvent(mkChange('blocked'), 'resume', { actor: PAT }).ok, false);
+});
+
+test('respec: a human sends a blocked post-freeze change back to spec, only with a reason', async () => {
+  const { applyEvent } = await import('./transitions.ts');
+  const base: any = { state: 'blocked', previousState: 'build', loops: { spec: 0, build: 1, review: 0 }, labels: [], profile: { qos: { loopCaps: { spec: 3, build: 5, review: 3 } } } };
+  const human = { kind: 'human', name: 'pat' } as const;
+  assert.equal(applyEvent(base, 'reject_to_spec', { actor: human, reason: 'locked test has a path bug' }).to, 'spec');
+  assert.equal(applyEvent(base, 'reject_to_spec', { actor: human, reason: ' ' }).ok, false);
+  assert.equal(applyEvent({ ...base, previousState: 'council' }, 'reject_to_spec', { actor: human, reason: 'r' }).ok, false);
+  assert.equal(applyEvent(base, 'reject_to_spec', { actor: { kind: 'engine' }, reason: 'r' } as any).ok, false);
 });
