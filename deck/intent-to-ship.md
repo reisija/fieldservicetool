@@ -1213,7 +1213,7 @@ A small franchise-operations app, grown only through the factory: REST API, an i
 | A6 | Network rollups and benchmarking | none | standard | designed |
 | A7 | Brand templates pushed to locations | tenancy | fast | designed |
 | A8 | Fix the intermittent database startup hang | none | fast | **done**, $4.75 |
-| A9 | Location contact details (via /new-intent) | pii, data-migration, tenancy | standard | in progress |
+| A9 | Location contact details (via /new-intent) | pii, data-migration, tenancy | standard | **done**, $19.98 |
 
 **Must-ship: A0–A3 and A8.** Factory changes (control plane, full council, validation tooling, non-functional review, release control) are interleaved with these.
 
