@@ -24,12 +24,12 @@ export function route(method: string, path: string, handler: Handler): void {
   routes.set(`${method.toUpperCase()} ${path}`, handler);
 }
 
-<<<<<<< ours
 const pages = new Map<string, Handler>();
 /** Registers an HTML/JS page route. Page routes are kept out of listRoutes(). */
 export function page(method: string, path: string, handler: Handler): void {
   pages.set(`${method.toUpperCase()} ${path}`, handler);
-=======
+}
+
 function matchRoute(method: string, pathname: string): { handler: Handler; params: Record<string, string> } | undefined {
   const exact = routes.get(`${method} ${pathname}`);
   if (exact) return { handler: exact, params: {} };
@@ -57,7 +57,6 @@ function matchRoute(method: string, pathname: string): { handler: Handler; param
     if (ok) return { handler, params };
   }
   return undefined;
->>>>>>> theirs
 }
 
 export function sendJson(res: ServerResponse, status: number, body: unknown): void {
@@ -94,14 +93,9 @@ export function createServer({ db }: { db: Db }): Server {
   return httpServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://localhost');
-<<<<<<< ours
-      const key = `${req.method} ${url.pathname}`;
-      const handler = routes.get(key) ?? pages.get(key);
-      if (!handler) return sendJson(res, 404, { error: 'not_found' });
-=======
-      const match = matchRoute(req.method ?? '', url.pathname);
+      const pageHandler = pages.get(`${req.method} ${url.pathname}`);
+      const match = matchRoute(req.method ?? '', url.pathname) ?? (pageHandler && { handler: pageHandler, params: {} });
       if (!match) return sendJson(res, 404, { error: 'not_found' });
->>>>>>> theirs
       let body: unknown;
       try {
         body = await readJson(req);
@@ -110,22 +104,21 @@ export function createServer({ db }: { db: Db }): Server {
       }
       const tenantHeader = req.headers['x-tenant-id'];
       const tenantId = typeof tenantHeader === 'string' && tenantHeader ? tenantHeader : undefined;
-<<<<<<< ours
-      const out = await handler({ db, req, res, tenantId, body });
-      if (out.contentType && typeof out.body === 'string') {
-        res.writeHead(out.status ?? 200, { 'content-type': out.contentType, 'content-length': Buffer.byteLength(out.body) });
-        res.end(out.body);
-        return;
-=======
       const out = await match.handler({ db, req, res, tenantId, body, params: match.params });
       if (out.status === 204) {
         res.writeHead(204);
         return res.end();
->>>>>>> theirs
+      }
+      if (out.contentType && typeof out.body === 'string') {
+        res.writeHead(out.status ?? 200, { 'content-type': out.contentType, 'content-length': Buffer.byteLength(out.body) });
+        res.end(out.body);
+        return;
       }
       sendJson(res, out.status ?? 200, out.body);
     } catch (e) {
-      console.error(e);
+      // Safe summary only: message/detail/where can carry row values (contact PII).
+      const err = (e ?? {}) as { name?: unknown; code?: unknown; constraint?: unknown };
+      console.error('request failed', { name: String(err.name ?? 'Error'), code: err.code ?? null, constraint: err.constraint ?? null });
       sendJson(res, 500, { error: 'internal' });
     }
   });
