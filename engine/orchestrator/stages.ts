@@ -203,6 +203,8 @@ interface SeatJob { seat: string; schemaKey: string; prompt: string; tools: stri
 
 // The builder runs tests now (it has a scoped shell), so it needs longer than a prompt-only seat.
 export const BUILDER_TIMEOUT_MS = 1_200_000;
+// The spec writer emits the whole spec, design and every acceptance test in one structured output.
+export const SPEC_TIMEOUT_MS = 900_000;
 
 /**
  * Budget check → runSeat (parallel) → debit each → error / abstain handling.
@@ -401,7 +403,7 @@ async function spec(root: string, repo: string, id: string, deps: OrchestratorDe
     ...artifactSection(root, id, 'pm-notes', 'PM notes (binding clarifications)'),
   ];
   const [r] = await callSeats(root, id, [{
-    seat: 'spec-writer', schemaKey: 'spec-writer', tools: TOOLS.readonly, permissionMode: 'default', cwd: wt.path,
+    seat: 'spec-writer', schemaKey: 'spec-writer', tools: TOOLS.readonly, permissionMode: 'default', cwd: wt.path, timeoutMs: SPEC_TIMEOUT_MS,
     model: modelFor(change.profile, 'spec-writer', change.complexity),
     prompt: renderPrompt(home(deps), 'spec-writer', buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior })),
   }], deps);
