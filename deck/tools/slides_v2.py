@@ -1,7 +1,7 @@
 """v2 slide specs: native diagram layouts for each Mermaid block in deck/intent-to-ship.md.
 
 Node text and edges come from the md (mdparse.mermaid); this module only decides positions.
-Keyed by the md slide number. Each entry: (height_in_inches, draw(s, g, x, y, w)).
+Keyed by mdparse.signature (the node ids in order). Each entry: (height_in_inches, draw(s, g, x, y, w)).
 """
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR
@@ -149,6 +149,8 @@ def dC(s, g, x, y, w):
         else:
             seg(s, *B(A), *T(Bx))
 
-DIAGRAMS = {3: (0.95, d3), 7: (7 * 0.6 + 6 * 0.17, d7), 8: (0.82 * 2 + 0.5, d8), 14: (1.2, d14),
-            17: (1.15 + 0.75, d17), 23: (0.82 * 2 + 0.18, d23), 28: (0.85 * 2 + 0.6, d28),
-            47: (0.78 * 5 + 0.36 * 4, dC)}
+# keyed by the Mermaid block's node ids in order (mdparse.signature), so inserting slides never breaks the mapping
+DIAGRAMS = {'I,S,D,B,Q,R,M': (0.95, d3), 'L1,L2,L3,L4,L5,L6,L7': (7 * 0.6 + 6 * 0.17, d7),
+            'I,T,FR,C,TO,S,SF,B,AC,R,OC': (0.82 * 2 + 0.5, d8), 'OS,SEM,CP,R': (1.2, d14),
+            'W,B,H,E,R': (1.15 + 0.75, d17), 'T,E,F,S,W': (0.82 * 2 + 0.18, d23), 'F,T,N,A,X': (0.85 * 2 + 0.6, d28),
+            'CP,EN,PM,BF,GR,RN,CTX': (0.78 * 5 + 0.36 * 4, dC)}

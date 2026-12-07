@@ -8,17 +8,30 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml.ns import qn
 from lxml import etree
 
-# DESIGN.md@1 tokens (light)
-PRIMARY, ACCENT, SURFACE, BORDER, HDR = '0B3D5C', '0B7A75', 'F4F6F8', 'C9D3DB', 'E8EEF3'
-TEXT, TEXT2, WHITE = '1A1A1A', '555555', 'FFFFFF'
-SUCCESS, WARNING, DANGER, UNVERIFIED = '1F7A3A', 'A15C00', 'B42318', '6B4FA0'
-TODO = '8A4B00'
-FONT, MONO = 'Arial', 'Courier New'
+# Tokens come from deck/SLIDE.md (the ```yaml slide_spec block), which derives them from DESIGN.md@1 (light).
+import os, yaml
+SPEC_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'SLIDE.md')
+
+def load_spec(path=SPEC_PATH):
+    src = open(path, encoding='utf-8').read()
+    m = re.search(r'```yaml\n(slide_spec:.*?)```', src, re.S)
+    assert m, 'no slide_spec yaml block in SLIDE.md'
+    return yaml.safe_load(m.group(1))['slide_spec']
+
+SPEC = load_spec()
+_c, _t, _l = SPEC['colors'], SPEC['typography'], SPEC['layout']
+PRIMARY, ACCENT, SURFACE, BORDER, HDR = _c['primary'], _c['accent'], _c['surface'], _c['border'], _c['header']
+TEXT, TEXT2, WHITE, BG = _c['text'], _c['text2'], _c['white'], _c['background']
+SUCCESS, WARNING, DANGER, UNVERIFIED = _c['success'], _c['warning'], _c['danger'], _c['unverified']
+TODO = _c['todo']
+FONT, MONO = _t['font'], _t['mono']
+TYPE = _t
 
 rgb = RGBColor.from_string
-SW, SH = 13.333, 7.5
-LM, CW = 0.6, 12.133
-BOT = 7.12
+SW, SH = _l['width_in'], _l['height_in']
+LM = _l['margin_in']; CW = round(SW - 2 * LM, 3)
+BOT = _l['content_bottom_in']
+GUT = _l['gutter_in']
 
 def new_prs():
     prs = Presentation()
@@ -50,12 +63,32 @@ def plain(t):
     t = re.sub(r'</?b>|<span[^>]*>|</span>', '', t)
     return re.sub(r'\*\*\*|\*\*|`|(?<![\w*])\*(?=\S)|(?<=\S)\*(?![\w*])', '', t)
 
+# Real Arial metrics when the font files are present (macOS, or set DECK_FONT_DIR); the table above otherwise.
+_FONT_DIRS = [os.environ.get('DECK_FONT_DIR', ''), '/System/Library/Fonts/Supplemental', '/Library/Fonts',
+              '/usr/share/fonts/truetype/msttcorefonts']
+_PIL = {}
+try:
+    from PIL import ImageFont
+    for _d in _FONT_DIRS:
+        if _d and os.path.exists(os.path.join(_d, 'Arial.ttf')):
+            _PIL[False] = ImageFont.truetype(os.path.join(_d, 'Arial.ttf'), 200)
+            _PIL[True] = ImageFont.truetype(os.path.join(_d, 'Arial Bold.ttf'), 200)
+            break
+except Exception:
+    _PIL = {}
+_WCACHE = {}
+
 def text_w(t, size, bold=False, mono=False):
     if mono: return len(t) * .6 * size / 72
+    if _PIL:
+        k = (t, bold)
+        if k not in _WCACHE: _WCACHE[k] = _PIL[bold].getlength(t) / 200
+        return _WCACHE[k] * size / 72 * 1.01
     w = sum(cwid(c) for c in t) * size / 72
     return w * (1.06 if bold else 1.0) * 1.03
 
 def n_lines(text, size, width, bold=False, mono=False):
+    if not bold and ('**' in text or '<b>' in text): width /= 1.03   # inline bold runs are wider
     total = 0
     for para in plain(text).split('\n'):
         words = para.split(' ')
@@ -197,11 +230,16 @@ def label(s, x, y, w, text, size=14, color=TEXT2, align='c', h=0.3, bold=False, 
                              'bold': bold, 'italic': italic}], size)
 
 # ------------------------------------------------------------- tables
-def set_border(cell):
+def set_border(cell, bottom=BORDER, bottom_w=9525, top=None):
+    """Horizontal rules only (SLIDE.md: Table). Left and right edges get no line."""
     tcPr = cell._tc.get_or_add_tcPr()
-    for tag in ('a:lnL', 'a:lnR', 'a:lnT', 'a:lnB'):
-        ln = etree.SubElement(tcPr, qn(tag)); ln.set('w', '9525')
-        sf = etree.SubElement(ln, qn('a:solidFill')); c = etree.SubElement(sf, qn('a:srgbClr')); c.set('val', BORDER)
+    for tag, col, w in (('a:lnL', None, 0), ('a:lnR', None, 0), ('a:lnT', top, 9525), ('a:lnB', bottom, bottom_w)):
+        ln = etree.SubElement(tcPr, qn(tag))
+        if col:
+            ln.set('w', str(w))
+            sf = etree.SubElement(ln, qn('a:solidFill')); c = etree.SubElement(sf, qn('a:srgbClr')); c.set('val', col)
+        else:
+            ln.set('w', '0'); etree.SubElement(ln, qn('a:noFill'))
     fills = [e for e in tcPr if e.tag in (qn('a:solidFill'), qn('a:noFill'))]
     for f in fills: tcPr.remove(f); tcPr.append(f)
 
@@ -211,7 +249,7 @@ def table_layout(rows, total, size):
     """Choose column widths minimising estimated height. Returns (widths, row_heights)."""
     nc = len(rows[0])
     def minw(ci):
-        return max(max(text_w(wd, size, ri == 0) for wd in plain(r[ci]).split(' ') or ['']) for ri, r in enumerate(rows)) + 2 * PAD['x'] + 0.02
+        return max(max(text_w(wd, size, ri == 0 or r[ci].startswith('**')) for wd in plain(r[ci]).split(' ') or ['']) for ri, r in enumerate(rows)) + 2 * PAD['x'] + 0.14
     mins = [minw(ci) for ci in range(nc)]
     best = None
     lens = [[text_w(plain(r[ci]), size, ri == 0) for ri, r in enumerate(rows)] for ci in range(nc)]
@@ -249,7 +287,7 @@ def table_layout(rows, total, size):
 def row_heights(rows, ws, size):
     hs = []
     for ri, r in enumerate(rows):
-        n = max(n_lines(c, size, ws[ci] - 2 * PAD['x'] - 0.03, bold=(ri == 0 or c.startswith('**'))) for ci, c in enumerate(r))
+        n = max(n_lines(c, size, ws[ci] - 2 * PAD['x'] - 0.1, bold=(ri == 0 or c.startswith('**'))) for ci, c in enumerate(r))
         hs.append(n * size * LH / 72 + 2 * PAD['y'] + PAD['extra'])
     return hs
 
@@ -275,5 +313,6 @@ def table(s, x, y, w, rows, size=14, widths=None, first_col_bold=False):
             p = c.text_frame.paragraphs[0]; c.text_frame.word_wrap = True
             p.line_spacing = LH * 0.83
             runs(p, txt, size, PRIMARY if ri == 0 else TEXT, bold=(ri == 0))
-            set_border(c)
+            set_border(c, bottom=PRIMARY if ri == 0 else BORDER, bottom_w=19050 if ri == 0 else 9525,
+                       top=BORDER if ri == 0 else None)
     return sum(hs)

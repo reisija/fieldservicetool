@@ -1,6 +1,7 @@
 """Parse deck/intent-to-ship.md (Marp) into a list of slide dicts.
 
-slide = {n, lead, title, level, subtitle, here:{act, layers:[(name, active)]}, blocks:[...], notes}
+slide = {n, lead, pattern, title, level, subtitle, here:{act, layers:[(name, active)]}, blocks:[...], notes}
+pattern comes from a `<!-- pattern: name -->` comment (names are defined in deck/SLIDE.md).
 block kinds: bullets(items), table(rows), mermaid(src), code(lang, lines), quote(text), small(text), para(text)
 """
 import re
@@ -24,7 +25,7 @@ def parse(path):
     slides = []
     for ch in chunks:
         lines = ch.strip('\n').split('\n')
-        sl = {'n': len(slides) + 1, 'lead': False, 'title': None, 'level': None, 'subtitle': None,
+        sl = {'n': len(slides) + 1, 'lead': False, 'pattern': None, 'title': None, 'level': None, 'subtitle': None,
               'here': None, 'blocks': [], 'notes': None}
         i = 0
         while i < len(lines):
@@ -34,6 +35,9 @@ def parse(path):
                 i += 1; continue
             if st == '<!-- _class: lead -->':
                 sl['lead'] = True; i += 1; continue
+            m = re.fullmatch(r'<!--\s*pattern:\s*([a-z0-9-]+)\s*-->', st)
+            if m:
+                sl['pattern'] = m.group(1); i += 1; continue
             if st.startswith('<!--'):
                 buf = [st[4:]]
                 while '-->' not in buf[-1]:
@@ -92,6 +96,10 @@ def parse(path):
 # ---------------------------------------------------------------- mermaid
 _NODE = re.compile(r'^([A-Za-z0-9_]+)\s*(?:\[\"(.*?)\"\]|\{\{\"(.*?)\"\}\})?$')
 _ARROW = re.compile(r'\s*(?:--\s*"([^"]*)"\s*-->|-->)\s*')
+
+def signature(src):
+    """Stable key for a Mermaid block: its node ids in order of first use."""
+    return ','.join(mermaid(src)[2])
 
 def mermaid(src):
     """Return (direction, nodes{id:(label, shape)}, edges[(a,b,label)])."""
