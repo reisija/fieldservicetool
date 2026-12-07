@@ -1,7 +1,7 @@
 """Native-shape primitives for the v2 deck. Theme and text helpers follow helpers.py (v1)."""
 import re
 from pptx import Presentation
-from pptx.util import Inches, Pt
+from pptx.util import Inches as _Inches, Pt as _Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
@@ -10,10 +10,12 @@ from lxml import etree
 
 # Tokens come from deck/SLIDE.md (the ```yaml slide_spec block), which derives them from DESIGN.md@1 (light).
 import os, yaml
-SPEC_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'SLIDE.md')
+# DECK_SPEC selects another token file (build_aqua.py sets it to aqua-spec.yaml); the default is SLIDE.md.
+SPEC_PATH = os.environ.get('DECK_SPEC') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'SLIDE.md')
 
 def load_spec(path=SPEC_PATH):
     src = open(path, encoding='utf-8').read()
+    if path.endswith(('.yaml', '.yml')): return yaml.safe_load(src)['slide_spec']
     m = re.search(r'```yaml\n(slide_spec:.*?)```', src, re.S)
     assert m, 'no slide_spec yaml block in SLIDE.md'
     return yaml.safe_load(m.group(1))['slide_spec']
@@ -28,6 +30,11 @@ FONT, MONO = _t['font'], _t['mono']
 TYPE = _t
 
 rgb = RGBColor.from_string
+# Layout is written in a 13.333 x 7.5 in grid. A spec with layout.scale (Aqua: 2) draws the same grid on a larger
+# slide: every length and point size is multiplied on the way out, while text measuring stays in grid units.
+SCALE = _l.get('scale', 1)
+def Inches(v): return _Inches(v * SCALE)
+def Pt(v): return _Pt(v * SCALE)
 SW, SH = _l['width_in'], _l['height_in']
 LM = _l['margin_in']; CW = round(SW - 2 * LM, 3)
 BOT = _l['content_bottom_in']
@@ -236,7 +243,7 @@ def set_border(cell, bottom=BORDER, bottom_w=9525, top=None):
     for tag, col, w in (('a:lnL', None, 0), ('a:lnR', None, 0), ('a:lnT', top, 9525), ('a:lnB', bottom, bottom_w)):
         ln = etree.SubElement(tcPr, qn(tag))
         if col:
-            ln.set('w', str(w))
+            ln.set('w', str(int(w * SCALE)))
             sf = etree.SubElement(ln, qn('a:solidFill')); c = etree.SubElement(sf, qn('a:srgbClr')); c.set('val', col)
         else:
             ln.set('w', '0'); etree.SubElement(ln, qn('a:noFill'))

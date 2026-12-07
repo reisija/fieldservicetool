@@ -29,3 +29,32 @@ To change the look, edit SLIDE.md and rebuild. To change a slide's layout, chang
 ## Credit
 
 The SLIDE.md format (a design system kept apart from layout patterns) and the upstream pattern names listed in SLIDE.md come from [sho-ai-magic/slide.md](https://github.com/sho-ai-magic/slide.md), MIT License, Copyright (c) 2026 sho-ai-magic. Upstream hands its spec to an AI design tool; here a deterministic generator renders it instead. Only the format and the pattern ideas were adapted, in English. No upstream text, fonts, or sample content are included.
+
+## Aqua variant (`build_aqua.py`)
+
+`deck/intent-to-ship-aqua.pptx` is a visual alternative: the same Markdown, the same 59 slides, patterns, text and notes, drawn in the look of the "Aqua Business Plan" PowerPoint template. `intent-to-ship.pptx` is unchanged.
+
+```bash
+.venv/bin/python deck/tools/build_aqua.py                                    # writes deck/intent-to-ship-aqua.pptx
+.venv/bin/python deck/tools/build_aqua.py --template /path/to/aqua.pptx out.pptx
+AQUA_TEMPLATE=/path/to/aqua.pptx .venv/bin/python deck/tools/build_aqua.py
+```
+
+The template is not in the repo. The build reads it from `--template`, then `AQUA_TEMPLATE`, then `~/Downloads/02-Aqua Business Plan.pptx` (file name "02-Aqua Business Plan.pptx", 16:9, 24384000 × 13716000 EMU, 70 example slides, 16 layouts). Its document properties name JafarDesigns as author and company and carry no licence text, so check the terms where you got it before sharing the template itself. The generated deck keeps the template's master, layouts and theme, and drops its example slides, charts and the stock photo. Two unused layouts ("Our Products in iPhone", "in MacBook") still hold device mockup images; no slide uses them.
+
+How it maps:
+
+| Template element | Used for |
+|---|---|
+| Theme colours (accent1 81D2FF … accent6 006AAC, dk2 050A19) | `aqua-spec.yaml`, which replaces the SLIDE.md tokens. Success, warning, danger and to-fill colours stay, since colour carries meaning. |
+| "Default Slide" layout: centred title, subtitle, footer rule, slide number in a circle | Every content slide. The headline goes in the title, the act name in the subtitle. The footer brand "Business Plan" becomes "Intent-to-Ship", in the same two tones. |
+| Footer rule | The "you are here" strip: seven pill chips on the rule, covered layers filled blue. |
+| Cover gradient and open corner brackets (slides 1, 17, 70) | Cover, act dividers and closing slide, on the "Blank Slide" layout. Body text of the cover and closing sits on a white card, so the to-fill colour stays readable. The act rail becomes white pills. The "Full Picture Slide" layout is not used: it holds only a picture placeholder. |
+| Business Process rings on a track (slide 7) | `step-flow`: numbered rings "01"… on one blue track, a tinted card under each. |
+| Company Timeline arrow band, graded blues (slides 4, 11) | `timeline` chevrons and `staircase` bands, graded from 0096F0 to 005A93 so white text stays readable. |
+| Services cards (slides 8, 25): flat tinted boxes, blue band | `card-grid`, `statement` cards, KPI tiles: no outline, a blue rule. |
+| Quote slide (49) | `statement` claim: white text on a blue gradient band. |
+| Problems vs Solutions badge (42) | `paired-rows`: a blue circle with an arrow between the two boxes. |
+| Gantt table header (57) | Tables: blue header row with white text, light rules, every other row tinted. |
+
+The template's typeface is Open Sans Light, which macOS does not ship, so the build swaps it for Arial in the master and layouts and uses Arial throughout. Titles are regular weight, as in the template. The layout grid is the same 13.333 × 7.5 in grid as `build_v2.py`, drawn at scale 2 (`layout.scale` in `aqua-spec.yaml`; `render_v2.py` multiplies lengths and point sizes on the way out). The content area ends higher, above the footer, so on a very full slide (15, 27, 30 today) the build tightens the title spacing before it shrinks body text, and reports it as `compact_frame`.

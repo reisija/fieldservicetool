@@ -8,6 +8,8 @@ PPTX="${1:-$HERE/../intent-to-ship.pptx}"
 OUT="${2:-${TMPDIR:-/tmp}/deck-render}"
 NAME="$(basename "$PPTX" .pptx)"
 rm -rf "$OUT/png" "$OUT/pdf"; mkdir -p "$OUT/png" "$OUT/pdf"
-soffice --headless --convert-to pdf --outdir "$OUT/pdf" "$PPTX" >/dev/null 2>&1
+# a private LibreOffice profile, so a running LibreOffice window does not block the headless run
+PROFILE="${SOFFICE_PROFILE:-${TMPDIR:-/tmp}/deck-soffice-profile}"
+soffice -env:UserInstallation="file://$PROFILE" --headless --convert-to pdf --outdir "$OUT/pdf" "$PPTX" >/dev/null 2>&1
 pdftoppm -r 80 -png "$OUT/pdf/$NAME.pdf" "$OUT/png/s"
 echo "$(ls "$OUT/png" | wc -l | tr -d ' ') pages -> $OUT/png ($OUT/pdf/$NAME.pdf)"

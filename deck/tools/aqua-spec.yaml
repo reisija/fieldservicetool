@@ -1,0 +1,72 @@
+# Tokens for the Aqua rendering of the deck (build_aqua.py). Same keys as the slide_spec block in deck/SLIDE.md,
+# so patterns.py draws unchanged; only the values differ. Colours come from the Aqua template's theme
+# ("02-Business Plan" colour scheme: accent1 81D2FF ... accent6 006AAC, dk2 050A19). The semantic colours
+# (success, warning, danger, unverified, todo) stay as in SLIDE.md, because colour carries meaning.
+slide_spec:
+  version: 1
+  colors:
+    primary: "006AAC"      # theme accent6: card headings, dark nodes, table rules
+    accent: "0081D0"       # theme accent5: step numbers, active strip pills, gates, table header
+    background: "FFFFFF"
+    surface: "F1F8FD"      # a tint of accent1 for cards and panels
+    header: "E1F2FD"       # a deeper tint for light nodes and left boxes
+    border: "BEE3FA"
+    text: "2B2F38"
+    text2: "5D6878"
+    white: "FFFFFF"
+    success: "1F7A3A"
+    warning: "A15C00"
+    danger: "B42318"
+    unverified: "6B4FA0"
+    todo: "8A4B00"
+  aqua:
+    ink: "050A19"          # theme dk2: slide titles
+    ramp: ["64C8FF", "1EAFFF", "0096F0", "0081D0", "006AAC"]   # theme accent2..accent6
+    band_from: "0096F0"    # graded bands with white text start here (contrast >= 3:1 for large bold text)
+    band_to: "005A93"
+  typography:
+    font: "Arial"          # fallback for the template's Open Sans Light, which macOS does not ship
+    mono: "Courier New"
+    cover_title: 60
+    divider_number: 80
+    divider_title: 46
+    title: 28
+    subtitle: 13
+    claim: 24
+    kpi_value: 40
+    body: 18
+    body_max: 20
+    body_min: 14
+    appendix_min: 12
+    footnote: 16
+    strip: 11
+  layout:
+    scale: 2               # the template is 24384000 x 13716000 EMU, twice the 13.333 x 7.5 in grid
+    width_in: 13.333
+    height_in: 7.5
+    margin_in: 0.6
+    content_bottom_in: 6.84
+    gutter_in: 0.25
+    block_gap_in: 0.2
+  patterns:
+    - cover
+    - section-divider
+    - statement
+    - card-grid
+    - step-flow
+    - diagram
+    - layer-stack
+    - staircase
+    - table
+    - kpi-row
+    - timeline
+    - compare
+    - paired-rows
+    - appendix-table
+  acts:
+    - The problem
+    - The idea
+    - Why you can trust it
+    - How the PM runs the work
+    - Beyond code
+    - Proof and plan
