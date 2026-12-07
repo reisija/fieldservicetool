@@ -34,7 +34,7 @@ A proposal and working prototype, written for ServiceMinder
 
 <!--
 Say: this is a proposal from a PM candidate, plus a working prototype of its core. It is not a ServiceMinder project and doesn't speak for the company. The deck goes from simple to complex in six acts: the problem, the idea, why you can trust it, how the PM runs the work, what it covers beyond code, and finally what is real today and how I'd start.
-Note for reviewers: deck/intent-to-ship.pptx is pending regeneration from this Markdown; the previous deck is in deck/archive/.
+Note for reviewers: deck/intent-to-ship.pptx is generated from this Markdown by deck/tools/build_v2.py; the previous deck is in deck/archive/.
 Source: README, docs/00-factory-design-spec.md.
 -->
 
@@ -262,7 +262,7 @@ Source: doc 03 §council protocol, doc 01 §3 (fan-out, group chat with manager)
 | **Framing → Spec freeze** | Three AI roles agree a spec: page works at phone width, badge matches the health check, colors only from the app's **design system** (its approved colors and fonts) |
 | **Build → Acceptance** | The builder writes the page; checks run; the PM ticks each scenario against evidence |
 
-<span class="small">**Forecast, not a result:** $1–3. This change hasn't run yet; it is queued after the first live feature.</span>
+<span class="small">**Real result:** forecast $1.50, actual $3.39 (ledger). Sent back once at Acceptance: a browser check found the header clipped at 360px, which the static tests had missed.</span>
 
 <!--
 Say: this is the simplest possible change, chosen to show the loop end to end. The PM writes one page; the factory turns it into a spec with testable scenarios, then into code, and the PM checks the evidence. The cost is a forecast only. When it runs, the real number comes from the ledger and replaces the forecast here.
@@ -1204,14 +1204,16 @@ A small franchise-operations app, grown only through the factory: REST API, an i
 
 | # | Feature | Labels | Profile | Status |
 |---|---|---|---|---|
-| A0 | App shell and status page (warm-up) | ui | fast | queued after A1, forecast $1–3 |
-| A1 | Tenant hierarchy and isolation | tenancy, security | thorough | **in progress** (at Acceptance) |
+| A0 | App shell and status page (warm-up) | ui | fast | **done**, $3.39 |
+| A1 | Tenant hierarchy and isolation | tenancy, security | thorough | **done**, $13.28 |
 | A2 | Jobs and invoices per location | money, tenancy | standard | designed |
 | A3 | **Royalty calculation with legacy parity** (showcase) | money | thorough | designed |
 | A4 | Period close and invoice locking | money, tenancy | standard | designed |
 | A5 | Territories and lead routing | tenancy | standard | designed |
 | A6 | Network rollups and benchmarking | none | standard | designed |
 | A7 | Brand templates pushed to locations | tenancy | fast | designed |
+| A8 | Fix the intermittent database startup hang | none | fast | **done**, $4.75 |
+| A9 | Location contact details (via /new-intent) | pii, data-migration, tenancy | standard | in progress |
 
 **Must-ship: A0–A3 and A8.** Factory changes (control plane, full council, validation tooling, non-functional review, release control) are interleaved with these.
 
