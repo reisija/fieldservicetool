@@ -1,2 +1,3 @@
 - [Use Opus for subagents](use-opus-for-subagents.md) — Intent-to-Ship build: spawn agents on Opus, not Sonnet
 - [Spend target and credit](frontier-credit-budget.md) — target ~$200 (was $100); $20k credit is headroom; Opus only, ask before Fable
+- [Gate delegation until first version](gate-delegation-first-version.md) — 2026-12-07: Claude decides gates for A10/A2/A3, tagged as delegated; budget raises still need the user
