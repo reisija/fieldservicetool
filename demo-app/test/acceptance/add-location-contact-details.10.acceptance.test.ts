@@ -1,38 +1,49 @@
-// Acceptance check (protected after G3, P10/P16). Scenario: List response is unchanged
+// Acceptance check (protected after G3, P10/P16). Scenario: Validation errors name the field and never echo input
 // Requested path: demo-app/test/acceptance/add-location-contact-details.10.acceptance.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID as u } from 'node:crypto';
+import type { AddressInfo } from 'node:net';
 import { migrate, openDb } from '../../src/db.ts';
 import { createServer } from '../../src/server.ts';
 
-async function setup() {
-  const db = await openDb(); await migrate(db);
-  const [P, P2, A, B, F, G, H] = [u(), u(), u(), u(), u(), u(), u()];
-  await db.query('insert into portfolios (id, name) values ($1, $2), ($3, $4)', [P, 'P', P2, 'P2']);
-  await db.query('insert into franchisors (id, portfolio_id, name) values ($1, $2, $3), ($4, $5, $6)', [A, P, 'A', B, P2, 'B']);
-  await db.query('insert into franchisees (id, franchisor_id, portfolio_id, name) values ($1, $2, $3, $4), ($5, $2, $3, $6), ($7, $8, $9, $10)', [F, A, P, 'F', G, 'G', H, B, P2, 'H']);
-  const srv = createServer({ db }); await new Promise<void>((r) => srv.listen(0, r));
-  const port = (srv.address() as { port: number }).port;
-  const call = async (method: string, path: string, tenant: string, body?: unknown) => {
-    const r = await fetch(`http://localhost:${port}${path}`, { method, headers: { 'x-tenant-id': tenant, 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
-    const text = await r.text();
-    return { status: r.status, text, json: text ? JSON.parse(text) : undefined };
+test('400 bodies carry field and code only and leave the row unchanged', async () => {
+  const db = await openDb();
+  await migrate(db);
+  const [P, A, E] = [u(), u(), u()];
+  await db.query('insert into portfolios (id, name) values ($1, $2)', [P, 'P']);
+  await db.query('insert into franchisors (id, portfolio_id, name) values ($1, $2, $3)', [A, P, 'f']);
+  await db.query('insert into franchisees (id, franchisor_id, portfolio_id, name) values ($1, $2, $3, $4)', [E, A, P, 'e']);
+  const server = createServer({ db });
+  await new Promise<void>((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const patch = async (body: unknown) => {
+    const res = await fetch(`${base}/franchisees/${E}/contact`, { method: 'PATCH', headers: { 'content-type': 'application/json', 'x-tenant-id': E }, body: JSON.stringify(body) });
+    return { status: res.status, text: await res.text() };
   };
-  const close = async () => { await new Promise((r) => srv.close(r)); await db.close(); };
-  return { db, P, P2, A, B, F, G, H, call, close };
-}
-
-test('GET /franchisees items keep the A1 key set', async () => {
-  const s = await setup();
+  const addr = { line1: 'ZZTEST STREET 1', city: 'Plano', region: 'TX', country: 'US' };
   try {
-    await s.db.query("update franchisees set phone = '+15550100777' where id = $1", [s.F]);
-    for (const t of [s.A, s.P, s.F, s.G]) {
-      const r = await s.call('GET', '/franchisees', t);
-      assert.equal(r.status, 200);
-      assert.ok(!r.text.includes('5550100777'));
-      for (const item of r.json as Record<string, unknown>[]) assert.deepEqual(Object.keys(item).sort(), ['franchisor_id', 'id', 'name', 'portfolio_id']);
-    }
-  } finally { await s.close(); }
+    const a = await patch({ address: addr });
+    assert.equal(a.status, 400);
+    assert.deepEqual(JSON.parse(a.text), { errors: [{ field: 'address.postalCode', code: 'required_with_address' }] });
+    assert.ok(!a.text.includes('ZZTEST') && !a.text.includes('Plano'));
+    const p = await patch({ phone: '(972) 555-0100' });
+    assert.equal(p.status, 400);
+    assert.deepEqual(JSON.parse(p.text), { errors: [{ field: 'phone', code: 'e164' }] });
+    for (const s of ['972', '555', '0100']) assert.ok(!p.text.includes(s), s);
+    const long = await patch({ address: { ...addr, postalCode: 'ABCDEFGHIJKLMNOPQ' } });
+    assert.equal(long.status, 400);
+    assert.deepEqual(JSON.parse(long.text), { errors: [{ field: 'address.postalCode', code: 'too_long' }] });
+    assert.ok(!long.text.includes('ABCDEFGH'));
+    const row = (await db.query('select phone, address_line1, address_postal_code, contact_updated_at from franchisees where id = $1', [E])).rows[0];
+    assert.deepEqual(row, { phone: null, address_line1: null, address_postal_code: null, contact_updated_at: null });
+    assert.equal((await db.query<{ n: number }>('select count(*)::int as n from franchisee_contact_audit')).rows[0].n, 0);
+    const ok = await patch({ address: { ...addr, postalCode: '  abcdefghijklmnop  ' } });
+    assert.equal(ok.status, 200);
+    assert.equal(JSON.parse(ok.text).contact.address.postalCode, 'ABCDEFGHIJKLMNOP');
+  } finally {
+    server.close();
+    await db.close();
+  }
 });
 

@@ -1,47 +1,50 @@
-// Acceptance check (protected after G3, P10/P16). Scenario: Invalid phone error does not echo input
+// Acceptance check (protected after G3, P10/P16). Scenario: Clear is complete and idempotent
 // Requested path: demo-app/test/acceptance/add-location-contact-details.11.acceptance.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID as u } from 'node:crypto';
+import type { AddressInfo } from 'node:net';
 import { migrate, openDb } from '../../src/db.ts';
 import { createServer } from '../../src/server.ts';
 
-async function setup() {
-  const db = await openDb(); await migrate(db);
-  const [P, P2, A, B, F, G, H] = [u(), u(), u(), u(), u(), u(), u()];
-  await db.query('insert into portfolios (id, name) values ($1, $2), ($3, $4)', [P, 'P', P2, 'P2']);
-  await db.query('insert into franchisors (id, portfolio_id, name) values ($1, $2, $3), ($4, $5, $6)', [A, P, 'A', B, P2, 'B']);
-  await db.query('insert into franchisees (id, franchisor_id, portfolio_id, name) values ($1, $2, $3, $4), ($5, $2, $3, $6), ($7, $8, $9, $10)', [F, A, P, 'F', G, 'G', H, B, P2, 'H']);
-  const srv = createServer({ db }); await new Promise<void>((r) => srv.listen(0, r));
-  const port = (srv.address() as { port: number }).port;
-  const call = async (method: string, path: string, tenant: string, body?: unknown) => {
-    const r = await fetch(`http://localhost:${port}${path}`, { method, headers: { 'x-tenant-id': tenant, 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
-    const text = await r.text();
-    return { status: r.status, text, json: text ? JSON.parse(text) : undefined };
-  };
-  const close = async () => { await new Promise((r) => srv.close(r)); await db.close(); };
-  return { db, P, P2, A, B, F, G, H, call, close };
-}
+const ALL = ['phone', 'address_line1', 'address_line2', 'address_city', 'address_region', 'address_postal_code', 'address_country'];
+const FULL = { phone: '+15550100777', address: { line1: 'ZZTEST STREET 1', line2: 'Suite 9', city: 'Plano', region: 'TX', postalCode: '75024', country: 'US' } };
 
-test('400 names field and code only; nothing in stdout/stderr', async () => {
-  const s = await setup();
-  const out: string[] = [];
-  const ow = process.stdout.write.bind(process.stdout);
-  const ew = process.stderr.write.bind(process.stderr);
-  process.stdout.write = ((c: unknown) => { out.push(String(c)); return true; }) as typeof process.stdout.write;
-  process.stderr.write = ((c: unknown) => { out.push(String(c)); return true; }) as typeof process.stderr.write;
-  let r;
+test('DELETE contact clears all 7 fields, returns 204 each time and audits each call', async () => {
+  const db = await openDb();
+  await migrate(db);
+  const [P, A, E] = [u(), u(), u()];
+  await db.query('insert into portfolios (id, name) values ($1, $2)', [P, 'P']);
+  await db.query('insert into franchisors (id, portfolio_id, name) values ($1, $2, $3)', [A, P, 'f']);
+  await db.query('insert into franchisees (id, franchisor_id, portfolio_id, name) values ($1, $2, $3, $4)', [E, A, P, 'e']);
+  const server = createServer({ db });
+  await new Promise<void>((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const call = async (method: string, path: string, tenant: string, body?: unknown) => {
+    const res = await fetch(base + path, { method, headers: { 'content-type': 'application/json', 'x-tenant-id': tenant }, body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: res.status, text: await res.text() };
+  };
   try {
-    r = await s.call('PATCH', `/franchisees/${s.F}/contact`, s.F, { phone: '+1555BADNUM', address: { line1: 'ZZTEST STREET', city: 'Plano', region: 'TX', postalCode: '75024', country: 'US' } });
+    assert.equal((await call('PATCH', `/franchisees/${E}/contact`, E, FULL)).status, 200);
+    const d1 = await call('DELETE', `/franchisees/${E}/contact`, A);
+    assert.equal(d1.status, 204);
+    assert.equal(d1.text, '');
+    const g = JSON.parse((await call('GET', `/franchisees/${E}`, E)).text);
+    assert.equal(g.contact.phone, null);
+    assert.equal(g.contact.address, null);
+    assert.equal(typeof g.contact.updatedAt, 'string');
+    const d2 = await call('DELETE', `/franchisees/${E}/contact`, E);
+    assert.equal(d2.status, 204);
+    assert.equal(d2.text, '');
+    const row = (await db.query<Record<string, unknown>>(`select ${ALL.join(', ')} from franchisees where id = $1`, [E])).rows[0];
+    for (const v of Object.values(row)) assert.equal(v, null);
+    const clears = (await db.query<{ actor_tenant_id: string; changed_fields: string[] }>("select actor_tenant_id, changed_fields from franchisee_contact_audit where action = 'clear'")).rows;
+    assert.equal(clears.length, 2);
+    assert.deepEqual(new Set(clears.map((c) => c.actor_tenant_id)), new Set([A, E]));
+    for (const c of clears) assert.deepEqual(c.changed_fields, ALL);
   } finally {
-    process.stdout.write = ow; process.stderr.write = ew;
-    await s.close();
-  }
-  assert.equal(r.status, 400);
-  assert.deepEqual(r.json, { errors: [{ field: 'phone', code: 'e164' }] });
-  for (const v of ['+1555BADNUM', '1555BADNUM', 'ZZTEST STREET']) {
-    assert.ok(!r.text.includes(v));
-    assert.ok(!out.join('').includes(v));
+    server.close();
+    await db.close();
   }
 });
 

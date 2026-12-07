@@ -1,40 +1,42 @@
-// Acceptance check (protected after G3, P10/P16). Scenario: Audit rows hold no values
+// Acceptance check (protected after G3, P10/P16). Scenario: Audit rows are tenant-scoped and append-only
 // Requested path: demo-app/test/acceptance/add-location-contact-details.13.acceptance.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID as u } from 'node:crypto';
-import { migrate, openDb } from '../../src/db.ts';
+import type { AddressInfo } from 'node:net';
+import { migrate, openDb, withTenant } from '../../src/db.ts';
 import { createServer } from '../../src/server.ts';
 
-async function setup() {
-  const db = await openDb(); await migrate(db);
-  const [P, P2, A, B, F, G, H] = [u(), u(), u(), u(), u(), u(), u()];
-  await db.query('insert into portfolios (id, name) values ($1, $2), ($3, $4)', [P, 'P', P2, 'P2']);
-  await db.query('insert into franchisors (id, portfolio_id, name) values ($1, $2, $3), ($4, $5, $6)', [A, P, 'A', B, P2, 'B']);
-  await db.query('insert into franchisees (id, franchisor_id, portfolio_id, name) values ($1, $2, $3, $4), ($5, $2, $3, $6), ($7, $8, $9, $10)', [F, A, P, 'F', G, 'G', H, B, P2, 'H']);
-  const srv = createServer({ db }); await new Promise<void>((r) => srv.listen(0, r));
-  const port = (srv.address() as { port: number }).port;
-  const call = async (method: string, path: string, tenant: string, body?: unknown) => {
-    const r = await fetch(`http://localhost:${port}${path}`, { method, headers: { 'x-tenant-id': tenant, 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
-    const text = await r.text();
-    return { status: r.status, text, json: text ? JSON.parse(text) : undefined };
-  };
-  const close = async () => { await new Promise((r) => srv.close(r)); await db.close(); };
-  return { db, P, P2, A, B, F, G, H, call, close };
-}
-
-test('audit row stores field names only', async () => {
-  const s = await setup();
+test('audit table is visible only in the tree and rejects forged inserts, updates and deletes', async () => {
+  const db = await openDb();
+  await migrate(db);
+  const [P1, P2, A, B, C, A1, A2] = Array.from({ length: 7 }, () => u());
+  await db.query('insert into portfolios (id, name) values ($1, $2), ($3, $4)', [P1, 'P1', P2, 'P2']);
+  for (const [f, p] of [[A, P1], [B, P1], [C, P2]]) await db.query('insert into franchisors (id, portfolio_id, name) values ($1, $2, $3)', [f, p, 'f']);
+  for (const e of [A1, A2]) await db.query('insert into franchisees (id, franchisor_id, portfolio_id, name) values ($1, $2, $3, $4)', [e, A, P1, 'e']);
+  const server = createServer({ db });
+  await new Promise<void>((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try {
-    assert.equal((await s.call('PATCH', `/franchisees/${s.F}/contact`, s.F, { phone: '+15550100777', address: { line1: 'ZZTEST STREET', city: 'Plano', region: 'TX', postalCode: '75024', country: 'US' } })).status, 200);
-    const { rows } = await s.db.query<{ j: string; action: string; changed_fields: string[]; franchisor_id: string; portfolio_id: string }>('select row_to_json(a)::text as j, action, changed_fields, franchisor_id, portfolio_id from franchisee_contact_audit a where franchisee_id = $1', [s.F]);
-    assert.equal(rows.length, 1);
-    assert.equal(rows[0].action, 'set');
-    assert.equal(rows[0].franchisor_id, s.A);
-    assert.equal(rows[0].portfolio_id, s.P);
-    assert.ok(rows[0].changed_fields.includes('phone'));
-    assert.ok(rows[0].changed_fields.includes('address_line1'));
-    for (const v of ['5550100777', 'ZZTEST STREET', 'Plano', '75024']) assert.ok(!rows[0].j.includes(v));
-  } finally { await s.close(); }
+    const res = await fetch(`${base}/franchisees/${A1}/contact`, { method: 'PATCH', headers: { 'content-type': 'application/json', 'x-tenant-id': A1 }, body: JSON.stringify({ phone: '+15550100777' }) });
+    assert.equal(res.status, 200);
+    const seen = (t: string) => withTenant(db, { tenantId: t }, async (tx) => (await tx.query('select id from franchisee_contact_audit')).rows.length);
+    for (const t of [A1, A, P1]) assert.equal(await seen(t), 1, t);
+    for (const t of [A2, B, C, P2]) assert.equal(await seen(t), 0, t);
+    const denied = (e: { code?: string }) => e.code === '42501';
+    const ins = (tenant: string, fr: string, pf: string, actor: string) =>
+      withTenant(db, { tenantId: tenant }, (tx) => tx.query("insert into franchisee_contact_audit (franchisee_id, franchisor_id, portfolio_id, actor_tenant_id, action, changed_fields) values ($1, $2, $3, $4, 'set', '{phone}')", [A1, fr, pf, actor]));
+    await assert.rejects(ins(C, A, P1, C), denied);
+    await assert.rejects(ins(A1, A, P1, A), denied);
+    await assert.rejects(ins(A1, B, P1, A1), denied);
+    await assert.rejects(ins(A1, A, P2, A1), denied);
+    for (const sql of ["update franchisee_contact_audit set action = 'clear'", 'delete from franchisee_contact_audit']) {
+      await assert.rejects(withTenant(db, { tenantId: A1 }, (tx) => tx.query(sql)), denied, sql);
+    }
+    assert.equal((await db.query<{ n: number }>('select count(*)::int as n from franchisee_contact_audit')).rows[0].n, 1);
+  } finally {
+    server.close();
+    await db.close();
+  }
 });
 
