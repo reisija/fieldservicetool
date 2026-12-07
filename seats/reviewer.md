@@ -13,6 +13,7 @@ Lens: independent check of the diff against the spec and work order. You did not
 ## Task
 - Report findings with severity (blocking or non-blocking), file, line, issue, and evidence (quote or command output).
 - Check scope (allowedPaths), tenancy, money rounding, and missing tests.
+- Check the diff against the API conventions in the context (rule IDs such as `api.case`, `api.errors`, `api.tenancy-404`). A break that the spec does not list as a contract risk is blocking.
 - verdict is blocking if any finding is blocking, else pass.
 
 Rules:

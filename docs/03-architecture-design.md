@@ -83,17 +83,17 @@ The runner records model, input and output tokens, cost, duration, exit status, 
 | Planner (optional) | opus | intent, backlog, decisions/ | slices, ordering, child intents |
 | PM | opus | everything in the change | problem framing, scope, success metric, synthesis |
 | UX | opus | personas, job maps, pinned design system (`DESIGN.md` or `demo-app/DESIGN.md` plus brand overlays), `policies/accessibility.md`, intent | flows, edge states, mobile and offline concerns |
-| Architect | opus | CONSTRAINTS, decisions, code index | data model, interfaces, cost/ease trade-offs, migration |
+| Architect | opus | CONSTRAINTS, decisions, `domain/api-conventions.md`, code index | data model, interfaces (citing `api.*` rule IDs), cost/ease trade-offs, migration |
 | Performance / NFR | opus | nfr-baseline, `policies/performance.md`, `policies/resilience.md` | latency, scale, RPO/RTO, backup and rollback, audit, observability requirements |
 | Money-correctness | opus | glossary, `domain/money.md`, royalty rules, semantic metrics. Never `demo-app/legacy/` (P9; the runner denies it) | rounding, tax, locked periods, reconciliation cases |
 | Privacy (label `pii`; in K0 only when listed, P23 deferred) | opus | nfr-baseline `#privacy`, `policies/privacy.md`, semantic entities | data inventory, purpose and lawful basis, retention, DSAR, consent, residency (doc 12 §9) |
 | Security (label `security`; in K0 only when listed, P23 deferred) | opus | `policies/security.md`, `owasp-api`, CONSTRAINTS | STRIDE-lite threat model, authorization, dependency and secret risks (doc 12 §9) |
 | Analytics | opus | event-taxonomy, semantic metrics, job maps | events, properties, naming, success metrics, experiment pre-registration (P26), flags (P25) |
 | Skeptic | opus | all positions | failure modes, plausible-but-wrong risks, missing scenarios |
-| Spec writer | opus | council outcome, G2 decisions | OpenSpec change |
+| Spec writer | opus | council outcome, G2 decisions, `domain/api-conventions.md`, existing frozen acceptance tests the change likely touches | OpenSpec change; readiness `gaps` and `contractRisks` |
 | Readiness verifier | opus | spec, rubric | score and gaps |
 | Builder | opus (profile tier) | spec, tasks, code | code and tests in a worktree |
-| Reviewers (by risk and label): code, qa, security, privacy, tenancy, money, ux, accessibility, architecture, performance, skeptic | opus | diff, spec, the label's policy pack | findings (blocking or non-blocking). P2 and P23 make the label's reviewer mandatory. |
+| Reviewers (by risk and label): code, qa, security, privacy, tenancy, money, ux, accessibility, architecture, performance, skeptic | opus | diff, spec, the label's policy pack, `domain/api-conventions.md` | findings (blocking or non-blocking). P2 and P23 make the label's reviewer mandatory. |
 | Recovery (optional) | opus | legacy notes, legacy code and fixtures | recovered intent and business rules (doc 12 §6) |
 | Clarifier | opus (skeptic seat, clarify brief) | proposal, delta specs, glossary | ambiguities, answered with citations or raised as PM questions (doc 16 §3) |
 | Validator | opus (never the builder's model) | scenarios, API, existing tests | validation contract: acceptance checks that must fail first (doc 14 §1) |
@@ -109,10 +109,15 @@ Each seat gets its context through the context broker (`context_pack`, doc 17 §
 
 In K0, a profile's `council.seats` IDs map one to one to prompt files: `pm`, `architect`, `skeptic`, `ux`, `analytics`, `nfr` (performance/NFR), `money` (money-correctness), `privacy`, `security` (`seats/<id>.md`). Every listed seat runs. A listed seat with no prompt, or one that is not a council seat, blocks the change with an `error:` reason instead of being dropped. K0 has no broker yet, so council seats share one pack (constitution, PRODUCT.md, intent, triage) and read the `company-os/` files their prompt names with read-only tools. The label-driven seats of P23 are not wired yet ([DEFERRED](DEFERRED.md)).
 
+**K0 spec-time guards (hand-built).** Three inputs are packed in code (`engine/orchestrator/stages.ts`), not by the broker:
+- **API conventions.** The architect, spec-writer and reviewer packs include [`company-os/domain/api-conventions.md`](../company-os/domain/api-conventions.md) (rules `api.case`, `api.errors`, `api.tenancy-404`, `api.routes`, ...).
+- **Frozen tests.** The spec-writer pack includes the existing acceptance tests in the target that the change likely touches: tests that assert on `listRoutes`/route sets first, then tests importing a module named in the triage or council text, then tests importing `src/server.ts` or `src/db.ts`. The change's own tests are excluded; at most 8 files, 120 lines each.
+- **`api-case` check.** After the spec writer returns, a deterministic scan of the acceptance test code and delta specs flags snake_case JSON keys (property access, object keys, `Object.keys` key lists, `{a_b, ...}` key lists in prose). SQL and DB-schema lines, DB-row variables, and analytics event payloads (snake_case by design) are excluded. A hit sets readiness to 0 with an `api.case: ...` gap, like a failed OpenSpec validation or must-fail-first contract.
+
 ## 5. Council protocol
 
 1. **Round 1, fan-out.** All active seats run in parallel on the same context pack. Each returns `{position, concerns[], proposals[], objections[], confidence}` and cannot see the others.
-2. **Synthesis.** The PM seat merges the positions into a council log, `agreed[]` plus `open[]`. Each open item names its options and the seats that hold them.
+2. **Synthesis.** The PM seat merges the positions into a council log, `agreed[]` plus `open[]`. Each open item names its options and the seats that hold them. Each agreed item is `{text, origin, costHint?}`: `origin: intent` if the intent asks for it, `added` if the council grew the scope, and added items carry a short `costHint` (`+1 table, +3 tests`). Council logs written before this hold plain strings; readers accept both.
 3. **Rounds 2–N, moderated.** Only seats with open objections are re-invoked. They see the log and the specific open items. The round ends when `open[]` is empty (consensus) or the round cap is reached.
 4. **Escalation.** Remaining `open[]` items become G2 decision cards for the human.
 

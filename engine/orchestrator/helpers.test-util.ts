@@ -77,7 +77,7 @@ export function baseScript(over: FakeScript = {}): FakeScript {
     pm: () => ({ usd: 0.02 }),
     architect: () => ({ usd: 0.02 }),
     skeptic: () => ({ usd: 0.02 }),
-    synthesis: () => ({ usd: 0.03, output: { agreed: ['RLS on every table'], open: [] } }),
+    synthesis: () => ({ usd: 0.03, output: { agreed: [{ text: 'RLS on every table', origin: 'intent' }, { text: 'Audit table for tenant reads', origin: 'added', costHint: '+1 table, +2 tests' }], open: [] } }),
     'spec-writer': () => ({ usd: 0.05, output: SPEC_OUTPUT }),
     builder: (c) => {
       mkdirSync(join(c.cwd, 'demo-app/src'), { recursive: true });

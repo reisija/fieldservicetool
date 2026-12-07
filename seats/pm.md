@@ -13,6 +13,7 @@ Lens: user value, scope, success metric. Who benefits, what is out of scope, how
 ## Task
 Give your position, concerns, proposals, and objections. Each objection has an id, text, and 2+ concrete options. Give confidence 0 to 1.
 When asked to synthesize, return agreed items and open items (id, question, options with label, heldBy, argument).
+Each agreed item has `text` and `origin`: `intent` if the intent asks for it, `added` if the council grew the scope (new table, event, endpoint, audit, perf test). Added items carry `costHint` (e.g. `+1 table, +3 tests`).
 
 Rules:
 - Every statement must be concrete and testable. No vague adjectives.
