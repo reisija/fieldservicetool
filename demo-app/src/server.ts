@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createServer as httpServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -13,11 +14,18 @@ export interface Ctx {
   tenantId: string | undefined;
   body: unknown;
 }
-export type Handler = (ctx: Ctx) => Promise<{ status?: number; body: unknown }> | { status?: number; body: unknown };
+export type HandlerResult = { status?: number; body: unknown; contentType?: string };
+export type Handler = (ctx: Ctx) => Promise<HandlerResult> | HandlerResult;
 
 const routes = new Map<string, Handler>();
 export function route(method: string, path: string, handler: Handler): void {
   routes.set(`${method.toUpperCase()} ${path}`, handler);
+}
+
+const pages = new Map<string, Handler>();
+/** Registers an HTML/JS page route. Page routes are kept out of listRoutes(). */
+export function page(method: string, path: string, handler: Handler): void {
+  pages.set(`${method.toUpperCase()} ${path}`, handler);
 }
 
 export function sendJson(res: ServerResponse, status: number, body: unknown): void {
@@ -39,6 +47,13 @@ route('GET', '/health', async ({ db }) => {
 });
 registerTenancyRoutes(route);
 
+const readWeb = (name: string) => readFileSync(fileURLToPath(new URL(`./web/${name}`, import.meta.url)), 'utf8');
+const indexHtml = readWeb('index.html');
+const badgeJs = readWeb('badge.js');
+page('GET', '/', () => ({ body: indexHtml, contentType: 'text/html; charset=utf-8' }));
+page('GET', '/badge.js', () => ({ body: badgeJs, contentType: 'text/javascript; charset=utf-8' }));
+
+/** Lists JSON API routes (tenant-coverage gate). Page routes are excluded. */
 export function listRoutes(): readonly string[] {
   return [...routes.keys()];
 }
@@ -47,7 +62,8 @@ export function createServer({ db }: { db: Db }): Server {
   return httpServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://localhost');
-      const handler = routes.get(`${req.method} ${url.pathname}`);
+      const key = `${req.method} ${url.pathname}`;
+      const handler = routes.get(key) ?? pages.get(key);
       if (!handler) return sendJson(res, 404, { error: 'not_found' });
       let body: unknown;
       try {
@@ -58,6 +74,11 @@ export function createServer({ db }: { db: Db }): Server {
       const tenantHeader = req.headers['x-tenant-id'];
       const tenantId = typeof tenantHeader === 'string' && tenantHeader ? tenantHeader : undefined;
       const out = await handler({ db, req, res, tenantId, body });
+      if (out.contentType && typeof out.body === 'string') {
+        res.writeHead(out.status ?? 200, { 'content-type': out.contentType, 'content-length': Buffer.byteLength(out.body) });
+        res.end(out.body);
+        return;
+      }
       sendJson(res, out.status ?? 200, out.body);
     } catch (e) {
       console.error(e);
