@@ -78,3 +78,23 @@ K0 has an org chart and twins in suggest mode only (doc 10 §2.2, doc 04 §3.1, 
 | Ingesting message history (Slack, email, meeting notes) into twins | Profiling from communications needs a stronger legal basis, consent scope, and works-council review (doc 12 §9.3). Gate decisions and PM notes are enough to start. | DiagMtrc28 plateaus and a retro blames missing context, and the privacy review approves a source | doc 12 §9.3, `company-os/policies/privacy.md` | none yet |
 | Twin transparency UI: a person can view, correct, and delete their twin and its inputs | No control plane yet. In K0 a person can read their twin's outputs in `work/*/twins/`. | The control plane (F2) exists | doc 07, doc 12 §9.3 | F2 (extension) |
 | A real HR or directory source for the org chart | The 9 synthetic people are a demo stand-in | A real team adopts the factory | doc 10 §2.2 | none yet |
+
+## 7. Demo-app follow-ups named at G4
+
+Each row comes from the notes of a G4 decision in `work/<change>/gates/`. They were accepted as known limits so the first version could ship, and none blocks a later change today.
+
+| Item | Why deferred | Trigger to revisit | Owner doc | Backlog ID |
+|---|---|---|---|---|
+| A0: dark mode was not visually confirmed. Only the CSS tokens are tested. | The G4 browser check ran in light mode only | The automated browser check (`accessibility.axe`, §3) lands, or any dark-mode report | `demo-app/DESIGN.md`, `openspec/changes/archive/2026-12-07-add-app-shell-page/` | none yet |
+| A9: `design.md` says the 500 handler logs the full error, but since the G4 fix it logs only a safe summary (error name, SQLSTATE, constraint) | Doc-only drift found at the live smoke; the code and its privacy test are right | The next change that touches the A9 error path or its design | `openspec/changes/archive/2026-12-07-add-location-contact-details/design.md` | none yet |
+| A9: route lookup lets a `:param` route shadow a page route of the same shape | No collision exists today | A new page route whose path matches an existing `:param` API route | doc 08 §3 (item 9), `demo-app/src/server.ts` | none yet |
+| A10: buttons and the nav link use browser defaults, not `demo-app/DESIGN.md` tokens | Not covered by any acceptance test; it was found in the G4 browser check | The next `ui` change, or A7's brand overlay | `demo-app/DESIGN.md` | none yet |
+| Paging on list endpoints (A10 locations, A2 jobs and invoices). A10 has a G2 waiver with a test that demo data stays under 100 rows per franchisor. | Not needed at demo size; trimmed at G2 to keep the first version small | A franchisor passes 100 rows, or A6 rollups need it | `company-os/domain/api-conventions.md`, doc 08 §3 | A6 |
+| A10: no `franchisee.created` analytics event | Trimmed at G2 with the other event tests | A metric needs location creation counts | `company-os/analytics/event-taxonomy.md` | none yet |
+| A10: no feature-flag registry. A10 ships without a flag. | Flags arrive with release control | F18 lands | doc 12 §10.1 | F18 |
+| A10: no `Cache-Control` header on the A1 and A9 routes, which return tenant and contact data | Trimmed at G2: A10 doesn't change those routes | The next change that touches those routes, or a privacy review | `company-os/policies/privacy.md`, `company-os/domain/api-conventions.md` | none yet |
+| A2: POST bodies are validated after the caller-kind lookup, not before (`api.body` order) | Found by the reviewer at G4; no wrong result, only the order of checks | The next change to the invoicing routes | `company-os/domain/api-conventions.md` | none yet |
+| A2: an idempotency key replayed against an invoice the key has never seen does not return `409 idempotency_key_conflict` | Found by the reviewer at G4; the same-invoice replay and conflict cases work | The next change to payments, or A4 | `company-os/domain/money.md`, `company-os/domain/api-conventions.md` | none yet |
+| A2: the tenant-parent test doesn't assert `refunds.franchisor_id` | Found by the reviewer at G4; the column is set, but the test doesn't check it | The next change to refunds | doc 08 §3 (items 1 and 2) | none yet |
+| A2: a fully refunded paid invoice can't be voided (status stays `paid`, G2 refund-status option 1) | Chosen at G2 to keep the money state machine small | Finance asks to void refunded invoices, or A4 period close needs it | `company-os/domain/money.md` (M10) | none yet |
+| A2: deposits (M5) are not built | Deferred at G2: A3 doesn't need them | A feature or royalty rule needs deposits | `company-os/domain/money.md` (M5) | none yet |

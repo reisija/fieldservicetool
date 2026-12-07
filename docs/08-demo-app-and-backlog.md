@@ -80,14 +80,19 @@ Each item is an intent file under `backlog/` that has not yet been submitted. Th
 | 7 | **Brand templates pushed to locations**: franchisor-defined quote and follow-up templates, and the brand overlay (§1.1), propagate to all franchisees | Brand consistency; repeatable onboarding | `tenancy`, `ui` | fast | Versioning, behavior when a location has overridden a template, overlay contrast (`accessibility.overlay`) |
 | 8 | **Fix the intermittent database startup hang**: `openDb()` sometimes never resolves under the test runner, so a test file hangs until the gate timeout. Keep the event loop alive until PGlite is ready, plus a 20-run startup regression test | A reliable gate. Every gate run hits this, and A1 lost a build loop to it | n/a | fast | No change to `openDb()` callers, no edits to protected test paths, `npm run check` finishes with no timeouts on 5 consecutive runs |
 | 9 | **Location contact details**: optional phone and postal address on a franchisee, readable only inside its tenant tree | Locations the network can reach; contact data for lead routing (item 5) and quotes (item 7) | `pii`, `data-migration`, `tenancy` | standard | Leak tests, a class tag and lawful basis per column (`company-os/policies/privacy.md`), no PII in logs, a migration that applies and rolls back on A1 data |
+| 10 | **Locations page**: a `/locations` page where the acting franchisor lists its locations, adds one, and sets or clears a location's phone and address, through the existing tenant-scoped API only. The A0 nav gets its first link | The first screen a person can click; a tenant-scoped page that later features copy | `ui`, `tenancy`, `pii` | standard | No other tenant's data in the DOM after switching tenant, contact values never in logs, URLs or events, `demo-app/DESIGN.md` tokens, works at 360px, labelled forms with loading, empty and error states |
 
 Items 0–3 and 8 are the **must-ship** set for the submission. Items 4–7 and 9 are stretch goals.
+
+**Status (2026-12-07):** items 0, 1, 2, 8, 9 and 10 are **done** (accepted at G4 and merged through the factory, [IMPLEMENTATION-STATUS](IMPLEMENTATION-STATUS.md) §2). Item 3 is **in progress** (`work/A3-royalty-parity/`). Items 4–7 are designed.
+
+Item 10 was appended on 2026-12-07, when the PM set the first version as A10, A2 and A3. It is not in the original must-ship set. Its intent is `backlog/A10-locations-page.md`. Item 2 ran as change `A2-jobs-invoices-r2`: the first change, `A2-jobs-invoices`, was rejected at G1 because its snapshot held a stale bullet, and was recreated from the fixed intent with `new --id`.
 
 Item 0 is a cheap warm-up that was added after item 1 was already in flight. It shows the whole loop on a small, visible change, so it runs right after item 1 is accepted and its base includes the tenant model (doc 18 §4). Later items add their links to its nav: jobs (item 2), the dashboard (item 6), and the brand overlay (item 7).
 
 Item 8 was added after A1's gate runs. The hang it fixes stalls every gate run, so it is must-ship and runs before item 0 (doc 18 §4). Its intent is `backlog/A8-db-startup-hang.md`.
 
-Item 9 was the first intent drafted with the `/new-intent` skill (`.claude/skills/new-intent/`). It is a stretch item that is already in flight (`work/A9-location-contact/`). Labels don't add seats yet (P23 is deferred, [DEFERRED](DEFERRED.md)), so the intent adds the privacy seat through `overrides`.
+Item 9 was the first intent drafted with the `/new-intent` skill (`.claude/skills/new-intent/`). It is a stretch item, done on 2026-12-07 (`work/A9-location-contact/`). Labels don't add seats yet (P23 is deferred, [DEFERRED](DEFERRED.md)), so the intent adds the privacy seat through `overrides`.
 
 Item 3 is the showcase. It exercises the money-correctness seat, the parity gate, and the "plausible but wrong" failure mode. A typical agent bug is rounding per line instead of per period, and the oracle catches it.
 

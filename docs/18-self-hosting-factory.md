@@ -77,22 +77,23 @@ Policy **P18 (kernel changes):**
 | Order | Item | Target | Built on | Why now |
 |---|---|---|---|---|
 | 0 | **K0 kernel** | (bootstrap) | n/a | n/a |
-| 1 | **A1 Tenant hierarchy and isolation** | demo-app | v0 | First real test of K0 |
-| 1a | **A8 Fix the intermittent database startup hang** | demo-app | v0 | Added after A1 was accepted. `openDb()` hangs intermittently under the test runner, so every gate run risks a timeout, and A1 lost a build loop to it. A cheap `fast` run. Runs before A0. |
-| 1b | **A0 App shell and status page** | demo-app | v0 | Warm-up added while A1 was in flight. A cheap `fast` run (forecast $1–3) on a visible page that later items add links to. Runs after A1 is accepted and after A8, so its base includes the tenant model and a reliable gate. |
+| 1 | **A1 Tenant hierarchy and isolation** | demo-app | v0 | First real test of K0. **Done** 2026-12-06. |
+| 1a | **A8 Fix the intermittent database startup hang** | demo-app | v0 | Added after A1 was accepted. `openDb()` hangs intermittently under the test runner, so every gate run risks a timeout, and A1 lost a build loop to it. A cheap `fast` run. Runs before A0. **Done** 2026-12-07. |
+| 1b | **A0 App shell and status page** | demo-app | v0 | Warm-up added while A1 was in flight. A cheap `fast` run (forecast $1–3) on a visible page that later items add links to. Runs after A1 is accepted and after A8, so its base includes the tenant model and a reliable gate. **Done** 2026-12-07. |
+| 1c | A10 Locations page | demo-app | v0 | Appended 2026-12-07 as the first clickable page, when the PM set the first version as A10, A2 and A3. Not must-ship. **Done** 2026-12-07. |
 | 2 | **F1 Control plane: board + change detail (read-only)** | factory | v0 | Visibility before more automation |
 | 3 | **F2 Gate pages G1–G4 in the UI** | factory | v1 | Replaces CLI gates and lowers M12 human minutes |
-| 4 | **A2 Jobs and invoices** | demo-app | v2 | n/a |
+| 4 | **A2 Jobs and invoices** | demo-app | v2 | Ran early on K0 v0, before F1–F2, as part of the first version. **Done** 2026-12-07 (change `A2-jobs-invoices-r2`). |
 | 5 | **F3 Full council (7 seats, moderated rounds, G2 cards)** | factory | v2 | A2 retro is likely to show missing NFR coverage |
 | 6 | **F4 Clarify + validation contract + oracle blindness (P9, P16)** | factory, `factory-kernel` | v3 | Needed before the money showcase |
 | 6a | **F17 Non-functional review: labels, packs, perf smoke, migration reversibility (doc 12 §9)** | factory | v4 | Cheap Node checks that should guard A3, which adds royalty tables and money endpoints. Deterministic checks first; the privacy and security seats can follow. |
-| 7 | **A3 Royalty calculation with parity** | demo-app | v5 | Showcase |
+| 7 | **A3 Royalty calculation with parity** | demo-app | v5 | Showcase. Pulled forward onto K0 v0 as part of the first version; **in progress** since 2026-12-07. |
 | 7a | **F18 Release control: flags, canary, synthetic traffic generator (Q-D3), post-release assessment, experiments (doc 12 §10, doc 11 §3.1)** | factory | v5 | Canary and post-release assessment are the default for every feature change (P25–P27). Landing right after A3 lets A3's learn window and G5 run on it, which closes the north-star loop for the showcase. The experiment readout is the last part and may slip to stretch. |
 | 8 | F5 Context broker + semantic layer (doc 17) | factory | v6 | Retro data on spec defects should justify it |
 | 9 | F6 Metrics dashboard (doc 13) + trace scorers | factory | v7 | Enough changes exist to measure |
 | 10 | F7 Profiles and templates editors + forecast | factory | v8 | n/a |
 | 11 | A4–A7 | demo-app | v8+ | Stretch |
-| 11a | A9 Location contact details | demo-app | v0 | Stretch, but already in flight: drafted with the `/new-intent` skill and submitted out of order on 2026-12-06 as the first `pii` change. Not must-ship. |
+| 11a | A9 Location contact details | demo-app | v0 | Stretch: drafted with the `/new-intent` skill and submitted out of order on 2026-12-06 as the first `pii` change. Not must-ship. **Done** 2026-12-07. |
 | 12 | F8 Delivery Tier B (doc 15) | factory | v9 | Stretch |
 | 13 | F9 Autonomy ladder, retro → tuning automation | factory | v10 | Stretch |
 | 14 | F10 Pluggable scoring (doc 19) | factory | v11+ | Stretch. Replaces this static order. |

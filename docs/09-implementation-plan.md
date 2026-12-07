@@ -2,11 +2,13 @@
 
 The target is about 6–8 working days for the must-ship scope. Each phase ends with a demoable checkpoint.
 
-> **Sequencing update (doc 18).** The factory is its own first target. Only **Phase 0 and a minimal Phase 1 (kernel K0)** are built by hand. Everything else in Phases 2–6 is delivered **through the factory** as changes F1–F9, interleaved with the demo-app changes A0–A9, in the order in doc 18 §4.
+> **Sequencing update (doc 18).** The factory is its own first target. Only **Phase 0 and a minimal Phase 1 (kernel K0)** are built by hand. Everything else in Phases 2–6 is delivered **through the factory** as changes F1–F9, interleaved with the demo-app changes A0–A10, in the order in doc 18 §4.
 >
 > The phase tables below still describe *what* gets built. Doc 18 §4 governs *when* and *how*.
 >
 > Items added by later docs are scheduled there too: clarify and the validation contract (F4), non-functional review (F17: labels, packs, perf smoke, migration reversibility), release control (F18: flags, canary, synthetic traffic, post-release assessment, experiments), the context broker and semantic layer (F5), the metrics dashboard and scorers (F6), Tier B (F8), and twin delegation and shadow scoring (F19, stretch). The constitution and benchmark seed are part of K0 and Phase 0. The org chart and twins in suggest mode (P28) are K0 scope (doc 18 §1).
+>
+> **Progress (2026-12-07):** A1, A8, A0, A9, A10 (appended) and A2 are done through K0; A3 is in progress. No F item has started, so the demo-app items ran ahead of F1–F4 on K0 v0.
 >
 > Status and actual cost are tracked in [IMPLEMENTATION-STATUS](IMPLEMENTATION-STATUS.md).
 

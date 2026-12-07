@@ -851,7 +851,7 @@ Source: doc 14 §8 (audit, telemetry, traces), engine/budget/ledger.ts, doc 13 �
 ---
 
 <!-- pattern: compare -->
-## Today: a tested kernel, a benchmark, a demo app, and one live feature
+## Today: a tested kernel, a benchmark, a demo app, and six merged features
 
 <span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
 
@@ -860,14 +860,14 @@ Source: doc 14 §8 (audit, telemetry, traces), engine/budget/ledger.ts, doc 13 �
 | Engine, policy rules, budget ledger, audit trail | Control plane web app, inbound triggers, night shift |
 | 14 AI role prompts, command-line gates, twins (suggest only) | Full council, non-functional checks |
 | Checks: tests, tenancy, protected files, secret scan, scope | Flags, canary, experiments, outcome review |
-| Benchmark 5/5, negative controls, **172 tests passing** | Incidents, autonomy levels, context broker, scoring, work hierarchy |
+| Benchmark 5/5, negative controls, **198 tests passing** | Incidents, autonomy levels, context broker, scoring, work hierarchy |
 | Demo franchise app with tenant isolation and a 12-case royalty oracle | Metrics dashboard, optional local delivery stack |
 
-<span class="small">Spend: about $27 for the design and kernel build session (session reading, not the factory ledger). Factory runs so far: see the next slide.</span>
+<span class="small">Spend: about $27 for the design and kernel build session (session reading, not the factory ledger). Factory runs so far: 6 features merged through the factory for $77.51 (ledger); see the next slide.</span>
 
 <!--
 Say: be precise about what is real. The kernel is hand-built by design, because a factory needs a first factory, so its rows are test-evidenced, not gate-evidenced. Everything on the right will be built as changes through the factory itself. Also built: per-call context packs, versioned templates and design systems pinned per change, and profiles snapshotted at Framing. The Company OS (about 40 files) is drafted from public pages and not reviewed.
-Source: docs/IMPLEMENTATION-STATUS.md §1–§3 (cost ledger: $27.03 session /cost reading), npm run check:factory on 2026-12-06 (172 pass, 0 fail), seats/*.md (14), doc 18 §1 (K0), docs/DEFERRED.md.
+Source: docs/IMPLEMENTATION-STATUS.md §1–§3 (cost ledger: $27.03 session /cost reading), npm run check:factory on 2026-12-07 (198 pass, 0 fail), work/*/state.json (six changes done, $77.51 spentUsd), seats/*.md (14), doc 18 §1 (K0), docs/DEFERRED.md.
 -->
 
 ---
@@ -888,7 +888,7 @@ Source: docs/IMPLEMENTATION-STATUS.md §1–§3 (cost ledger: $27.03 session /co
 | Lead time, intent to acceptance | **2 h 48 min** |
 | Time of that spent waiting on a human (gates, pauses) | **124 of 168 minutes** |
 
-<span class="small">No outcome review yet: the kernel has no release stage, so the outcome step was switched off for this run.</span>
+<span class="small">No outcome review yet: the kernel has no release stage, so the outcome step was switched off for this run. Since then, 5 more features merged through the factory (A8, A0, A9, A10, A2), and the royalty showcase (A3) is in progress.</span>
 
 <!--
 Say: these are real ledger and audit numbers; the PM accepted at 13:45 UTC on 2026-12-06 and the change was merged. The cost overran the intake forecast but is inside the plan's $8–15 estimate for this item and under the $15 thorough target. The interesting thing isn't the code: it's that the readiness check, the must-fail tests, the budget pause, and the re-run checks all fired on a real change. Most elapsed time was waiting for a human, which is exactly what a gate queue and the planned UI should reduce. One build loop was lost to a flaky test that hung at database startup, not to the feature's logic; the acceptance note files that as a follow-up, and proposes that the checks re-run a timed-out test and flag it flaky instead of spending a loop.
@@ -1206,20 +1206,21 @@ A small franchise-operations app, grown only through the factory: REST API, an i
 |---|---|---|---|---|
 | A0 | App shell and status page (warm-up) | ui | fast | **done**, $3.39 |
 | A1 | Tenant hierarchy and isolation | tenancy, security | thorough | **done**, $13.28 |
-| A2 | Jobs and invoices per location | money, tenancy | standard | designed |
-| A3 | **Royalty calculation with legacy parity** (showcase) | money | thorough | designed |
+| A2 | Jobs and invoices per location | money, tenancy | standard | **done**, $22.18 |
+| A3 | **Royalty calculation with legacy parity** (showcase) | money | thorough | in progress |
 | A4 | Period close and invoice locking | money, tenancy | standard | designed |
 | A5 | Territories and lead routing | tenancy | standard | designed |
 | A6 | Network rollups and benchmarking | none | standard | designed |
 | A7 | Brand templates pushed to locations | tenancy | fast | designed |
 | A8 | Fix the intermittent database startup hang | none | fast | **done**, $4.75 |
 | A9 | Location contact details (via /new-intent) | pii, data-migration, tenancy | standard | **done**, $19.98 |
+| A10 | Locations page | ui, tenancy, pii | standard | **done**, $13.92 |
 
 **Must-ship: A0–A3 and A8.** Factory changes (control plane, full council, validation tooling, non-functional review, release control) are interleaved with these.
 
 <!--
 REST instead of GraphQL is a deliberate simplification. PGlite gives real Postgres RLS without Docker. Triage added the security label to A1 on its own. The combined order is in doc 18 §4 (K0, A1, A0, F1, F2, A2, F3, F4, F17, A3, F18, then stretch).
-Source: doc 08 §3, doc 18 §4, backlog/A0-app-shell.md.
+Source: doc 08 §3, doc 18 §4, backlog/A0-app-shell.md, work/*/state.json (A2 ran as A2-jobs-invoices-r2; the first A2 change was rejected at G1 for $0.19).
 -->
 
 ---

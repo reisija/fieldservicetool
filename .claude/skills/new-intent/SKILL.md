@@ -33,7 +33,14 @@ Before the real run, tell the PM the profile budget (`profiles/<profile>.json` `
 - Then `run` again.
 
 ## 4. If blocked
-`npm run factory -- status <id>` shows the reason. For a budget pause, ask the PM whether to raise it: `budget <id> --max <usd> --by "<PM name>" --reason "..."` (a written reason is required), then `resume <id> --by "<PM name>" --notes "..."`. Clarifications go in as PM notes (`note <id> ...`); later seats treat them as binding.
+`npm run factory -- status <id>` shows the reason. Ask the PM before any of these; each is an audited human decision with a written reason (doc 04 §2.1):
+- **Budget pause:** `budget <id> --max <usd> --by "<PM name>" --reason "..."`.
+- **Loop cap:** `loops <id> --kind spec|build|review --to <n> --by "<PM name>" --reason "..."`. Never above the P3 hard max (spec 4, build 5, review 3).
+- **A frozen or protected test must change** (for example a route-coverage or nav test that a new feature legitimately extends): `amend <id> --path <test file> --by "<PM name>" --reason "..."`. Say exactly what may change in the reason.
+- **Main moved on since the spec freeze:** `sync <id> --by "<PM name>"`. If there are conflicts, send the change back to build first, then `sync <id> --by "<PM name>" --keep-conflicts` so the builder resolves them, keeping both sides.
+- **The frozen spec itself is wrong** (blocked from build, verify or review): `respec <id> --by "<PM name>" --reason "..."`. Build work is discarded and G3 must approve again.
+
+After a budget or loop raise or an amendment, `resume <id> --by "<PM name>" --notes "..."`; after `respec`, just `run` again. Clarifications go in as PM notes (`note <id> ...`); later seats treat them as binding.
 
 ## 5. After acceptance
 Accept merges into local main (no push). Run `npm run factory -- run <id>` once more to finish retro, then `verify-audit <id>`. Report the final cost from `status`, and update `docs/IMPLEMENTATION-STATUS.md` (status, gate run ID, cost) as AGENTS.md requires.

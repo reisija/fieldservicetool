@@ -93,7 +93,7 @@ States are in order. Optional states are marked (opt). Board columns are in doc 
 | 19 | `learn` (default on; always for feature changes) | sequential | learn seat (opus) explains, engine computes | success metric (semantic ID), guardrails, canary record, telemetry after `learn.windowDays` | `outcome-review@v` (+ `experiment@v`) | → G5 | P26, P27 |
 | 20 | **G5 Outcome** (mandatory for feature changes) | gate | human | post-release assessment (doc 11 §3.1) | keep / iterate / roll back / cancel | iterate, roll back, and cancel create linked changes | P27 |
 | 21 | `done` / `rejected` | terminal | n/a | n/a | n/a | n/a | n/a |
-| any | `blocked` | holding | human | cause (budget, loop cap, error, policy) | n/a | resume / raise budget (with reason) / reject | P4, P14, P6 |
+| any | `blocked` | holding | human | cause (budget, loop cap, error, policy) | n/a | resume / raise budget or loop cap (with reason) / respec back to spec if blocked from build, verify or review (with reason) / reject | P4, P14, P6 |
 
 Transition table: doc 04 §2, extended by doc 11 §3 (retro, learn, G5), doc 12 §6 (recover), doc 14 (validation contract, QA), doc 15 §4 (Tier B states), and doc 16 §3 (clarify).
 

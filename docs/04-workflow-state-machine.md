@@ -98,6 +98,7 @@ stateDiagram-v2
     anyAgent --> blocked : budget, loop cap, or error
     anyAgent --> mini_gate : decision-needed
     blocked --> anyAgent : resume or raise budget (previous state)
+    blocked --> spec : respec (human, reason)
     mini_gate --> anyAgent : answered (previous state)
     blocked --> rejected : reject
 ```
@@ -131,6 +132,24 @@ stateDiagram-v2
 | G4_acceptance | reject | build or spec | the human picks which |
 | * (agent) | budget threshold | blocked or degraded | per `profile.budget.onThreshold` |
 | blocked | resume | previous state | the cause has been addressed |
+| blocked | reject_to_spec (`respec`) | spec | a human, with a written reason, and only when the change was blocked from `build`, `verify` or `review`. The worktree is reset to the spec freeze, build feedback is dropped, and G3 must approve again. |
+
+`blocked → spec` exists because a build can stall on a defect in the frozen spec or its locked tests, which no number of build loops can fix. A8 and A9 both hit this on 2026-12-07. Before it, the only exits were `resume` (another doomed loop) or `reject`, which loses the change.
+
+### 2.1 Human commands outside gates (K0 CLI)
+
+Gates are decided with `gate <id> <gate> <decision>` (§3). The commands below are the other things a human may do. All but `twins` need `--by "<name>"`, and the ones that relax a rule need a written `--reason`. Each is audited, and none lets an agent act.
+
+| Command | What it does | Audit record |
+|---|---|---|
+| `budget <id> --max <usd> --reason "..."` | Raises the change's budget cap, up to the P4 hard ceiling. Then `resume`. Kept across the G1 profile re-snapshot. | `waiver` `budget-raise` (P14) |
+| `loops <id> --kind spec\|build\|review --to <n> --reason "..."` | Raises one loop cap, never above the P3 hard maximum (spec 4, build 5, review 3). Then `resume`. | `waiver` `loop-cap-raise` |
+| `amend <id> --path <file> --reason "..."` | Authorizes this change's builder to edit one protected or frozen acceptance test, as the reason says. Only this change's gate runs honour it (`protected-amendment` check). | `waiver` `protected-amendment` |
+| `sync <id> [--keep-conflicts]` | Rebases the change's frozen base onto current main after G3, and refuses if a locked acceptance test changes. With `--keep-conflicts` (only in `build`), conflict markers are left for the builder and a PM note says to keep both sides. | `synced` |
+| `respec <id> --reason "..."` | The `blocked → spec` transition above. | `transition` `reject_to_spec` |
+| `note <id> --notes "..."`, `resume <id> [--notes "..."]` | Adds a PM note. Later seats treat PM notes as binding. | PM note in `pm-notes.json` |
+| `twins <id>` | Re-runs the twin suggestions for the gate the change is waiting at and reprints the brief. Advice only (P28). | `twin.suggested` |
+| `new <intent.md> --id <id>` | Creates a change under a chosen id, for example to recreate a change from a fixed intent after a G1 reject (`A2-jobs-invoices-r2`). | `created` |
 
 ## 3. Gates
 
