@@ -35,12 +35,15 @@ The SLIDE.md format (a design system kept apart from layout patterns) and the up
 `deck/intent-to-ship-aqua.pptx` is a visual alternative: the same Markdown, the same 59 slides, patterns, text and notes, drawn in the look of the "Aqua Business Plan" PowerPoint template. `intent-to-ship.pptx` is unchanged.
 
 ```bash
-.venv/bin/python deck/tools/build_aqua.py                                    # writes deck/intent-to-ship-aqua.pptx
-.venv/bin/python deck/tools/build_aqua.py --template /path/to/aqua.pptx out.pptx
-AQUA_TEMPLATE=/path/to/aqua.pptx .venv/bin/python deck/tools/build_aqua.py
+.venv/bin/python deck/tools/build_aqua.py /tmp/intent-to-ship-aqua-clean.pptx # preview a clean build
+.venv/bin/python deck/tools/build_aqua.py --template /path/to/aqua.pptx /tmp/aqua-clean.pptx
+AQUA_TEMPLATE=/path/to/aqua.pptx .venv/bin/python deck/tools/build_aqua.py /tmp/aqua-clean.pptx
+.venv/bin/python deck/tools/build_aqua.py --overwrite                         # replaces the edited canonical deck
 ```
 
 The template is not in the repo. The build reads it from `--template`, then `AQUA_TEMPLATE`, then `~/Downloads/02-Aqua Business Plan.pptx` (file name "02-Aqua Business Plan.pptx", 16:9, 24384000 × 13716000 EMU, 70 example slides, 16 layouts). Its document properties name JafarDesigns as author and company and carry no licence text, so check the terms where you got it before sharing the template itself. The generated deck keeps the template's master, layouts and theme, and drops its example slides, charts and the stock photo. Two unused layouts ("Our Products in iPhone", "in MacBook") still hold device mockup images; no slide uses them.
+
+The checked-in Aqua deck has additional manual, per-slide PowerPoint formatting. It is the exact visual reference; those edits are not all represented by the generator tokens. A build to the canonical output path therefore refuses to overwrite an existing deck. Use a different output path to preview a clean generated version. `--overwrite` explicitly replaces the canonical deck and discards the manual formatting.
 
 How it maps:
 

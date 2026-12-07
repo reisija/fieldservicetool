@@ -4,6 +4,7 @@ Business Plan template. A visual alternative to deck/intent-to-ship.pptx (build_
 The template is not in the repo. Pass its path, or set AQUA_TEMPLATE; the default is ~/Downloads/02-Aqua Business Plan.pptx.
 
 usage: v/bin/python build_aqua.py [--template path.pptx] [out.pptx]
+       v/bin/python build_aqua.py --overwrite
 
 How it works
 - Fonts are the template's own: Open Sans Light for headlines and large numbers, Open Sans for everything else
@@ -27,9 +28,14 @@ args = sys.argv[1:]
 TEMPLATE = os.environ.get('AQUA_TEMPLATE', os.path.expanduser('~/Downloads/02-Aqua Business Plan.pptx'))
 if '--template' in args:
     k = args.index('--template'); TEMPLATE = args[k + 1]; del args[k:k + 2]
+OVERWRITE = '--overwrite' in args
+if OVERWRITE: args.remove('--overwrite')
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 MD = f'{REPO}/deck/intent-to-ship.md'
-OUT = args[0] if args else f'{REPO}/deck/intent-to-ship-aqua.pptx'
+DEFAULT_OUT = f'{REPO}/deck/intent-to-ship-aqua.pptx'
+OUT = args[0] if args else DEFAULT_OUT
+if os.path.realpath(OUT) == os.path.realpath(DEFAULT_OUT) and os.path.exists(OUT) and not OVERWRITE:
+    raise SystemExit('Refusing to overwrite the manually formatted Aqua deck. Use --overwrite only for a clean rebuild.')
 sys.argv = sys.argv[:1]          # build_v2 reads sys.argv at import
 
 from pptx import Presentation
@@ -405,7 +411,9 @@ def main():
         report['patterns'].setdefault(pat, []).append(sl['n'])
         if pat == 'section-divider': act = sl['title']; s = divider(prs, sl)
         elif pat == 'cover': s = cover(prs, sl)
-        else: s = content(prs, sl, sl['here']['act'] if sl['here'] else act)
+        else:
+            kicker = sl['here']['act'] if sl['here'] else re.sub(r'^Act ', '', act or '')
+            s = content(prs, sl, kicker)
         s.notes_slide.notes_text_frame.text = sl['notes']
     prs.save(OUT)
     print('saved', OUT, len(slides), 'slides')

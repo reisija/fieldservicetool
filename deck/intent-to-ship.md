@@ -93,7 +93,7 @@ Source: doc 01 §1 (pain point 10, knowledge concentration), doc 11 §1.
 ---
 
 <!-- pattern: statement -->
-## AI made code cheap. Deciding what to build and checking it is now the bottleneck.
+## AI made code cheap, deciding what to build and checking became the bottleneck
 
 - AI agents can now write most of the code and tests
 - ServiceMinder's own job posts say this: agents write most code, and engineers **specify, decide, and review**
@@ -145,7 +145,7 @@ Transition slide only. It adds no new claims.
 ## The idea: the PM writes the intent, AI roles do the work, humans decide at five gates
 
 - **Intent:** a one-page statement of the problem, who has it, the evidence, and what's out of scope
-- **The factory:** a set of specialised AI roles (product, architecture, skeptic, spec writer, builder, reviewer, …) that turn the intent into tested code
+- **The factory:** a set of specialised AI roles (product, architecture, skeptic, spec writer, builder, reviewer, etc) that turn the intent into tested code
 - **Gates:** five named points where a human decides: Framing, Trade-offs, Spec freeze, Acceptance, Outcome
 - **The engine:** plain code, not an AI, moves the work from step to step and enforces the rules
 - Everything the factory knows about the company comes from one shared source: the **Company OS**
@@ -184,7 +184,7 @@ Source: doc 00, doc 03 §1, doc 10 §1, doc 17 §2 (foundation → semantic → 
 <!-- pattern: diagram -->
 ## Every change follows the same path, with five named human decisions
 
-<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › 7 Visibility</span>
+<span class="here">2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › 7 Visibility</span>
 
 ```mermaid
 flowchart LR
@@ -211,7 +211,7 @@ Source: doc 04 §1–§3 (states G1_framing … G5_outcome), P5 (G3/G4 never aut
 <!-- pattern: table -->
 ## Everyone has one clear job, and the process itself is run by code
 
-<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+<span class="here">2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 | Who | Does | Never does |
 |---|---|---|
@@ -233,7 +233,7 @@ Source: doc 03 (DesDcsn2, seats table), doc 11 §1, P1 (agents never transition 
 <!-- pattern: step-flow -->
 ## Several AI roles debate each change; only real disagreements reach a human
 
-<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+<span class="here">2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 - **Round 1:** each role writes its position alone, so nobody anchors on whoever spoke first
 - **Synthesis:** the product role merges them into "agreed" and "still open"
@@ -253,7 +253,7 @@ Source: doc 03 §council protocol, doc 01 §3 (fan-out, group chat with manager)
 <!-- pattern: step-flow -->
 ## A small example: a status page, from a one-page intent to tested code
 
-<span class="here">Act 2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+<span class="here">2 · The idea &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 | Step | What happens |
 |---|---|
@@ -288,7 +288,7 @@ Transition slide only. It adds no new claims.
 <!-- pattern: table -->
 ## Trust starts with what the AI reads: one written source of company truth, the Company OS
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
+<span class="here">3 · Why you can trust it &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
 
 | Area | What it holds | Example |
 |---|---|---|
@@ -313,7 +313,7 @@ Source: doc 10 §1–§4 (form, elements, hygiene rules, seed), doc 10 §2.1 (jo
 <!-- pattern: card-grid -->
 ## The semantic layer gives every business number one definition, so "conversion" means the same thing everywhere
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
+<span class="here">3 · Why you can trust it &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
 
 - **Three small files:** metrics (8 today), entities such as location, invoice, and royalty period (14), and the dimensions you can slice by, such as brand, territory, and month (6)
 - Each definition has a **stable ID**. Intents, specs, experiments, dashboards, and the outcome review all point at the ID, never at their own formula.
@@ -338,9 +338,9 @@ Source: doc 17 §1, §3 (semantic layer, S1, S2), seats/pm.md, seats/money.md, s
 ---
 
 <!-- pattern: diagram -->
-## Context packs decide which AI role reads what, and the stack ends at the role
+## Context packs decide which AI role reads what; the stack ends at the role
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
+<span class="here">3 · Why you can trust it &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
 
 ```mermaid
 flowchart LR
@@ -367,7 +367,7 @@ Source: doc 17 §2 (three layers), §4 (context broker, rules C1–C4), §5 (con
 <!-- pattern: card-grid -->
 ## A rule engine, not an AI, owns the workflow, so no agent can skip a step
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
+<span class="here">3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
 
 - The engine is a **state machine**: a fixed list of steps and the allowed moves between them
 - AI roles only hand back documents. Only the engine moves a change forward.
@@ -385,7 +385,7 @@ Source: doc 04 §1–§4 (P1, P5, P6), doc 06 §1–§4, doc 14 §8 (audit store
 <!-- pattern: step-flow -->
 ## What "correct" means is written, tested, and frozen before any code exists
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+<span class="here">3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 - **Spec:** plain scenarios ("a franchisee asks for another location's data and gets nothing"), in an open spec format
 - **Readiness check:** a separate AI scores the spec; below the bar, it goes back
@@ -405,7 +405,7 @@ Source: doc 16 (OpenSpec, clarify §3), doc 14 §1 (validation contract), P11 (a
 <!-- pattern: diagram -->
 ## The builder works in a sandbox, and the engine re-runs every check itself
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
+<span class="here">3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
 
 ```mermaid
 flowchart LR
@@ -428,7 +428,7 @@ Source: doc 12 §3 (work orders), doc 14 §3 (handoffs are evidence, not proof),
 <!-- pattern: statement -->
 ## The builder never sees the answers, so it cannot fake the royalty math
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
+<span class="here">3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
 
 - A rewrite must match the old system. So we keep the old system's answers as a **parity oracle**: 12 royalty cases with known results.
 - The builder is **blocked from reading** the oracle files
@@ -447,7 +447,7 @@ Source: P9 (oracle blindness), doc 08, demo-app/legacy/ (12 fixtures, RULES.md),
 <!-- pattern: card-grid -->
 ## A different AI reviews the work, and a human accepts it against evidence
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+<span class="here">3 · Why you can trust it &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › <b>4 Work</b> › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 - The reviewer is a separate role in a fresh process. It never reviews its own code.
 - Risky labels add mandatory reviewers: money, tenancy, privacy, security
@@ -465,7 +465,7 @@ Source: P8 (segregation of duties), P15 (unexercised = unverified), doc 14 §2, 
 <!-- pattern: paired-rows -->
 ## The factory itself is tested: it must catch five planted defects
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
+<span class="here">3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
 
 | Planted defect | Caught by |
 |---|---|
@@ -488,7 +488,7 @@ Source: bench/ (5 fixtures), bench/bench.test.ts (5/5), engine/negative-controls
 <!-- pattern: table -->
 ## Rigor matches risk: labels like money or tenancy turn on stricter rules
 
-<span class="here">Act 3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+<span class="here">3 · Why you can trust it &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 | Profile | Budget cap | AI roles discussing | Spec bar | Typical use |
 |---|---|---|---|---|
@@ -523,7 +523,7 @@ Transition slide only. It adds no new claims.
 <!-- pattern: table -->
 ## Work starts where people already are, and nothing enters the factory without the PM's Framing
 
-<span class="here">Act 4 · How the PM runs the work &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+<span class="here">4 · How PM runs the work &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 | Where it starts | What it becomes |
 |---|---|
@@ -548,7 +548,7 @@ Source: doc 22 §1 (inbound triggers, guardrails), doc 03 §6 (adapter interface
 <!-- pattern: diagram -->
 ## Big goals break down into changes the factory can build, and every piece traces back up
 
-<span class="here">Act 4 · How the PM runs the work &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › <b>3 Plan</b> › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
+<span class="here">4 · How PM runs the work &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › <b>3 Plan</b> › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
 
 ```mermaid
 flowchart LR
@@ -577,7 +577,7 @@ Source: doc 20 §1–§9 (hierarchy, per-type rules, capacity allocation §4, P2
 <!-- pattern: table -->
 ## Sizing: the factory forecasts cost up front, and the budget pauses for a human when it runs hot
 
-<span class="here">Act 4 · How the PM runs the work &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+<span class="here">4 · How PM runs the work &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 | Step | What happens | Real example: tenant isolation |
 |---|---|---|
@@ -600,7 +600,7 @@ Source: doc 05 §1–§4 (complexity, budget, threshold, forecast), doc 19 §4 (
 <!-- pattern: table -->
 ## Prioritization: AI proposes the inputs with evidence, the PM confirms them, and code computes the rank
 
-<span class="here">Act 4 · How the PM runs the work &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+<span class="here">4 · How PM runs the work &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 | Scoring model | Good for | Here |
 |---|---|---|
@@ -625,7 +625,7 @@ Source: doc 19 §1–§9 (P19 scores computed not asserted, built-in models §3,
 <!-- pattern: timeline -->
 ## The PM's week: the factory works overnight, and humans clear one sorted decision queue in the morning
 
-<span class="here">Act 4 · How the PM runs the work &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › <b>7 Visibility</b></span>
+<span class="here">4 · How PM runs the work &nbsp;|&nbsp; 1 Context › 2 Rules › <b>3 Plan</b> › 4 Work › <b>5 Decisions</b> › 6 Release › <b>7 Visibility</b></span>
 
 | When | The factory | The PM |
 |---|---|---|
@@ -663,7 +663,7 @@ Transition slide only. It adds no new claims.
 <!-- pattern: table -->
 ## Privacy, security, accessibility, speed, and recovery get the same treatment as money
 
-<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
+<span class="here">5 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › <b>4 Work</b> › 5 Decisions › 6 Release › 7 Visibility</span>
 
 | Label | Extra AI role and reviewer | Automatic check |
 |---|---|---|
@@ -685,7 +685,7 @@ Source: doc 12 §9 (table, §9.1 backup and DR, §9.2 control map), P23, P24, do
 <!-- pattern: diagram -->
 ## Features ship behind a switch, to a few locations first, and roll back on their own
 
-<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › 5 Decisions › <b>6 Release</b> › 7 Visibility</span>
+<span class="here">5 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › 5 Decisions › <b>6 Release</b> › 7 Visibility</span>
 
 ```mermaid
 flowchart LR
@@ -708,7 +708,7 @@ Source: doc 12 §10.1–§10.3, P25 (flags), P26 (pre-registered experiments), P
 <!-- pattern: card-grid -->
 ## A feature counts only once its outcome is measured, and incidents become new work
 
-<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › <b>5 Decisions</b> › <b>6 Release</b> › 7 Visibility</span>
+<span class="here">5 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › <b>5 Decisions</b> › <b>6 Release</b> › 7 Visibility</span>
 
 - **Outcome review:** after a set window, the engine computes metric vs target, guardrails, adoption, defects, and cost
 - The PM decides at the **Outcome** gate: keep, iterate, roll back, or cancel
@@ -728,7 +728,7 @@ Source: doc 11 §3.1 (post-release assessment), doc 04 §3 (G5), P27, doc 21 §1
 <!-- pattern: card-grid -->
 ## The factory knows who decides, and digital twins suggest but never decide
 
-<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+<span class="here">5 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › 2 Rules › 3 Plan › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 - An **org chart** in the Company OS says who owns which gate, by area: e.g. the security lead for tenancy specs
 - A **digital twin** predicts what one person would decide, from their own past gate decisions only
@@ -748,7 +748,7 @@ Source: doc 04 §3.1, P28 (twins advise, never decide), doc 10 §2.2, doc 12 §9
 <!-- pattern: staircase -->
 ## Humans step back only where the numbers prove it is safe, never for money
 
-<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
+<span class="here">5 · Beyond code &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › <b>5 Decisions</b> › 6 Release › 7 Visibility</span>
 
 | Level | What the human stops doing | Earned when (last 5+ changes in that area) |
 |---|---|---|
@@ -769,7 +769,7 @@ Source: doc 14 §7 (autonomy ladder L0–L3), P5, P23, doc 13 (M2f, M7b, M9). Ba
 <!-- pattern: table -->
 ## Everything is pluggable, and each change pins its versions, so nothing shifts under a running change
 
-<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
+<span class="here">5 · Beyond code &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › 4 Work › 5 Decisions › 6 Release › 7 Visibility</span>
 
 | Swappable part | What you change | Example |
 |---|---|---|
@@ -794,9 +794,9 @@ Source: doc 06 §1–§5 (templates, versioning, design systems §4.1, template 
 ---
 
 <!-- pattern: card-grid -->
-## The factory improves itself through the factory, and cannot weaken its own judge
+## The factory improves itself through the factory, and cannot weaken its own judgement
 
-<span class="here">Act 5 · Beyond code &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › 4 Work › 5 Decisions › <b>6 Release</b> › 7 Visibility</span>
+<span class="here">5 · Beyond code &nbsp;|&nbsp; 1 Context › <b>2 Rules</b> › 3 Plan › 4 Work › 5 Decisions › <b>6 Release</b> › 7 Visibility</span>
 
 - Only a small **kernel** was built by hand: the engine, the roles, the checks, and the benchmark
 - Every improvement after that is a change through the same factory, on the same board as product work
@@ -828,7 +828,7 @@ Transition slide only. It adds no new claims.
 <!-- pattern: kpi-row -->
 ## Every decision, AI call, and dollar is recorded, and success is computed from those records
 
-<span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › 5 Decisions › 6 Release › <b>7 Visibility</b></span>
+<span class="here">6 · Proof and plan &nbsp;|&nbsp; 1 Context › 2 Rules › 3 Plan › 4 Work › 5 Decisions › 6 Release › <b>7 Visibility</b></span>
 
 **Records:** a tamper-evident **audit trail** (who decided what, under which rule), **telemetry** (time, loops, cost), **traces** (what each AI call saw and produced), and a **cost ledger** by role. None of it is self-reported by an agent.
 
@@ -853,7 +853,7 @@ Source: doc 14 §8 (audit, telemetry, traces), engine/budget/ledger.ts, doc 13 �
 <!-- pattern: compare -->
 ## Today: a tested kernel, a benchmark, a demo app, and six merged features
 
-<span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
+<span class="here">6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
 
 | Built and tested (by hand, not yet through its own gates) | Designed only |
 |---|---|
@@ -875,7 +875,7 @@ Source: docs/IMPLEMENTATION-STATUS.md §1–§3 (cost ledger: $27.03 session /co
 <!-- pattern: kpi-row -->
 ## The first live feature is accepted and merged, and every control fired on a real change
 
-<span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
+<span class="here">6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
 
 **Tenant hierarchy and isolation** (thorough profile) · **accepted at Acceptance and merged, 2026-12-06**
 
@@ -918,7 +918,7 @@ Source: doc 09 (phases), doc 18 §4 (order: small changes before money), doc 14 
 <!-- pattern: paired-rows -->
 ## The risks are real, and each one has a specific counter
 
-<span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
+<span class="here">6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
 
 | Risk | Counter |
 |---|---|
@@ -938,7 +938,7 @@ Source: doc 09 risks, doc 18 §5, doc 22 §2 (morning gate queue), doc 10 §3 (h
 <!-- pattern: step-flow -->
 ## What I'd do first: one team, one quarter, one low-risk feature, measured
 
-<span class="here">Act 6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
+<span class="here">6 · Proof and plan &nbsp;|&nbsp; <b>1 Context</b> › <b>2 Rules</b> › <b>3 Plan</b> › <b>4 Work</b> › <b>5 Decisions</b> › <b>6 Release</b> › <b>7 Visibility</b></span>
 
 - **Pick one team** and one area with low risk and frequent small changes
 - **Write the context first:** the business rules and definitions the team already argues about
@@ -958,15 +958,10 @@ Source: doc 09, doc 13 §1–§2, doc 14 §7.
 
 # What it taught me
 
-<span class="todo">PLACEHOLDER. The first live feature is accepted; TO FILL by the author:</span> two sentences on what actually happened.
-
-<span class="small">Not written yet on purpose. No lessons are claimed before the run ends.</span>
-
-**Repo:** `<link TO FILL>` · **Walkthrough:** `<recording TO FILL>`
+The main lesson here was that it is possible to automate the product side of the delivery process in an environment that uses software factory set up covering the code delivery part. The goal was to minimise the impact from the shortcomings of the LLMs in the process and maximize the output. This way it was possible to create a synergy between human and machine work to produce efficient result. Repo: https://github.com/reisija/fieldservicetool
 
 <!--
-Say: the posting asks for a link plus two sentences on what it taught you. These get written after the real A1 run, and later A3, not before. Don't improvise lessons here.
-Source: doc 09 (submission package).
+The author's reflection on the first live feature and the public project repository.
 -->
 
 ---
