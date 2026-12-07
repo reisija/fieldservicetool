@@ -15,7 +15,7 @@ import { makeFakeExecutor } from './orchestrator/fake.ts';
 
 const USAGE = `factory <command>
 
-  new <intent.md>                         create a change in draft (id = file stem)
+  new <intent.md> [--id <id>] [--by <name>]   create a change in draft (id = file stem unless --id)
   submit <id> --by <name>                 draft -> intake
   run <id> [--dry-run [--keep]] [--repo <path>]
                                           advance through agent stages until a gate, blocked, or done
@@ -144,7 +144,7 @@ export async function main(argv: string[], io: { log: (s: string) => void; cwd?:
   switch (cmd) {
     case 'new': {
       if (!id) throw new Error('usage: new <intent.md>');
-      const r = newChange(root, FACTORY_HOME, resolve(root, id), { actor: typeof a.flags.by === 'string' ? { kind: 'human', name: a.flags.by } : undefined });
+      const r = newChange(root, FACTORY_HOME, resolve(root, id), { actor: typeof a.flags.by === 'string' ? { kind: 'human', name: a.flags.by } : undefined, ...(typeof a.flags.id === 'string' ? { id: a.flags.id } : {}) });
       r.warnings.forEach((w) => io.log(`note: ${w}`));
       io.log(`created ${r.change.id} (${r.change.target}, profile ${r.change.profile.id}, labels ${r.change.labels.join(',') || '-'}) in draft`);
       return 0;
