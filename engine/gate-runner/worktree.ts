@@ -47,3 +47,28 @@ export function commitAll(worktree: string, message: string): string {
   git(worktree, ['commit', '--allow-empty', '-m', message], { id: true });
   return git(worktree, ['rev-parse', 'HEAD']).trim();
 }
+
+/**
+ * Bring a change branch up to date with main without changing what the change itself did.
+ * newBase = merge(freezeRef, mainRef); the branch's own commits (freezeRef..HEAD) are replayed onto newBase.
+ * On any conflict both steps are aborted and the branch is left exactly as it was. Returns the new base.
+ */
+export function syncBranch(worktree: string, branch: string, freezeRef: string, mainRef: string): { newBase: string; head: string } {
+  commitAll(worktree, 'factory: pre-sync snapshot');
+  const before = git(worktree, ['rev-parse', 'HEAD']).trim();
+  const main = git(worktree, ['rev-parse', '--verify', `${mainRef}^{commit}`]).trim();
+  try {
+    git(worktree, ['checkout', '-q', '--detach', freezeRef]);
+    git(worktree, ['merge', '-q', '--no-edit', '-m', `factory: sync base ${freezeRef.slice(0, 7)} with main ${main.slice(0, 7)}`, main], { id: true });
+    const newBase = git(worktree, ['rev-parse', 'HEAD']).trim();
+    git(worktree, ['checkout', '-q', branch]);
+    git(worktree, ['rebase', '-q', '--onto', newBase, freezeRef, branch], { id: true });
+    return { newBase, head: git(worktree, ['rev-parse', 'HEAD']).trim() };
+  } catch (e) {
+    try { git(worktree, ['merge', '--abort']); } catch { /* not merging */ }
+    try { git(worktree, ['rebase', '--abort']); } catch { /* not rebasing */ }
+    git(worktree, ['checkout', '-q', '-f', branch]);
+    git(worktree, ['reset', '-q', '--hard', before]);
+    throw new Error(`sync conflict with main; branch left unchanged: ${(e as Error).message.split('\n')[0]}`);
+  }
+}

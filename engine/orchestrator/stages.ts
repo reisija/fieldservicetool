@@ -10,13 +10,13 @@ import type { Actor, ChangeState, GateId, Executor, GateDecision, GateRunResult,
 import { debitCall, recordGate, transition } from '../engine.ts';
 import type { EngineResult } from '../engine.ts';
 import type { EngineContext } from '../state-machine/transitions.ts';
-import { loadChange, saveChange, workDir, writeJsonAtomic, readJson, readAudit } from '../store/store.ts';
+import { appendAudit, loadChange, saveChange, workDir, writeJsonAtomic, readJson, readAudit } from '../store/store.ts';
 import { resolveProfile } from '../profiles/resolve.ts';
 import { hardCeiling, kernelLabels } from '../policies/policy.ts';
 import { canAfford } from '../budget/ledger.ts';
 import { runSeat, TOOLS } from '../runner/runner.ts';
 import { SEAT_SCHEMAS } from '../../seats/schemas.ts';
-import { changedFiles, commitAll, createWorktree, diffText, removeWorktree } from '../gate-runner/worktree.ts';
+import { changedFiles, commitAll, createWorktree, diffText, removeWorktree, syncBranch } from '../gate-runner/worktree.ts';
 import { runGate } from '../gate-runner/gate.ts';
 import { verifyHandoff } from '../gate-runner/handoff.ts';
 import { DEFAULT_PROTECTED } from '../gate-runner/scans.ts';
@@ -110,6 +110,26 @@ function amendmentSections(root: string, id: string): PackSection[] {
   const am = amendedPathsOf(root, id);
   return am.length ? [{ title: 'Authorized protected-file amendments (only these files; only what the reason allows)',
     text: am.map((x) => `- ${x.path}: ${x.reason} (authorized by ${x.by})`).join('\n') }] : [];
+}
+
+/**
+ * Merge main into the change's frozen base and replay the change's own commits on top (audited).
+ * The change's diff and its locked acceptance tests must be identical afterwards; otherwise it refuses.
+ */
+export function syncWithMain(root: string, repo: string, id: string, by: string, mainRef = 'main'): { from: string; to: string } {
+  if (!by?.trim()) throw new Error('sync: --by is required');
+  const c = loadChange(root, id);
+  const wt = c.artifacts.worktree, branch = c.artifacts.branch, freeze = c.artifacts.specFreezeRef;
+  if (!wt || !branch || !freeze) throw new Error('sync: needs a worktree and a spec freeze (after G3)');
+  const locked = readArtifactJson<Record<string, string>>(root, id, 'acceptance-hashes') ?? {};
+  const { newBase } = syncBranch(wt, branch, freeze, mainRef);
+  const now = hashFiles(wt, Object.keys(locked));
+  const drift = Object.keys(locked).filter((f) => locked[f] !== now[f]);
+  if (drift.length) throw new Error(`sync: locked acceptance tests differ after sync: ${drift.join(', ')}`);
+  setArtifact(root, id, 'specFreezeRef', newBase);
+  const actor: Actor = { kind: 'human', name: by };
+  appendAudit(root, id, { type: 'synced', actor, data: { from: freeze, to: newBase, main: git(repo, ['rev-parse', mainRef]).trim() } });
+  return { from: freeze, to: newBase };
 }
 
 /** Appends a PM note (binding clarification) to work/<id>/pm-notes.json. Later spec and build packs include it. */

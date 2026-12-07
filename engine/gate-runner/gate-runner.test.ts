@@ -268,3 +268,30 @@ test('authorized amendment: only the named protected file is exempt from protect
     removeWorktree(repo, 'c5');
   } finally { rmSync(repo, { recursive: true, force: true }); }
 });
+
+test('syncBranch: replays the change onto freeze+main; diff vs new base is only the change; conflict leaves branch unchanged', async () => {
+  const { syncBranch } = await import('./worktree.ts');
+  const repo = mkRepo();
+  try {
+    const wt = createWorktree(repo, 'c6');
+    writeFileSync(join(wt.path, 'spec.md'), 'spec\n');
+    const freeze = commitAll(wt.path, 'freeze');
+    writeFileSync(join(wt.path, 'src/feature.ts'), 'feature\n');
+    commitAll(wt.path, 'build');
+    writeFileSync(join(repo, 'src/fix.ts'), 'fix\n'); git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'main fix');
+    const { newBase } = syncBranch(wt.path, wt.branch, freeze, 'main');
+    assert.ok(existsSync(join(wt.path, 'src/fix.ts')), 'main fix present');
+    assert.ok(existsSync(join(wt.path, 'src/feature.ts')), 'change work kept');
+    assert.deepEqual(changedFiles(wt.path, newBase), ['src/feature.ts']);
+    // conflict: main and the change edit the same line
+    writeFileSync(join(wt.path, 'src/a.ts'), 'change\n'); commitAll(wt.path, 'change a');
+    const head = git(wt.path, 'rev-parse', 'HEAD').trim();
+    writeFileSync(join(repo, 'src/a.ts'), 'main\n'); git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'main a');
+    assert.throws(() => syncBranch(wt.path, wt.branch, newBase, 'main'), /sync conflict/);
+    assert.equal(git(wt.path, 'rev-parse', 'HEAD').trim().length, 40);
+    assert.equal(git(wt.path, 'show', 'HEAD:src/a.ts'), 'change\n');
+    assert.equal(git(wt.path, 'rev-parse', '--abbrev-ref', 'HEAD').trim(), wt.branch);
+    void head;
+    removeWorktree(repo, 'c6');
+  } finally { rmSync(repo, { recursive: true, force: true }); }
+});

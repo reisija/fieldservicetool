@@ -144,7 +144,7 @@ export interface GateDecision {
 export interface AuditRecord {
   ts: string;
   changeId: string;
-  type: 'transition' | 'gate.decided' | 'policy.violation' | 'budget.debit' | 'budget.degraded' | 'loop.capped' | 'waiver' | 'created' | 'twin.suggested';
+  type: 'transition' | 'gate.decided' | 'policy.violation' | 'budget.debit' | 'budget.degraded' | 'loop.capped' | 'waiver' | 'created' | 'twin.suggested' | 'synced';
   actor: Actor;
   data: Record<string, unknown>;
   prevHash: string;                             // sha256 hex of the previous line, '0'.repeat(64) for the first
