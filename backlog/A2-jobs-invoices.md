@@ -73,6 +73,11 @@ The technician map `job.technician.complete-job-on-site` (step Conclude, outcome
   - **Status codes.** A state conflict (for example paying a void invoice) has no status code in the conventions yet. The council proposes one (409 or 400) and lists it.
 - **Gate.** `cd demo-app && npm run check` passes, including the tenancy check. The builder never edits protected paths: `demo-app/legacy/`, `demo-app/test/parity/`, existing `test/acceptance/*` files except through an audited amendment, and `bench/`.
 
+### PM decisions (Alex ze PM, 2026-12-07)
+- **Refunds are in scope for A2**: a recorded refund (integer cents, idempotent, audited) against an issued, paid invoice, recorded in the period it is recorded (royalty rule R4). A3 only reads them.
+- **Portfolio-level callers see aggregates only** (totals per franchisor or franchisee), never job or invoice rows (tenancy rule T4).
+- Credit notes (separate documents). Refunds are in scope (see PM decisions).
+
 ## Out of scope
 - Any UI. Job and invoice pages are a separate page change later, and no nav links are added in this change.
 - Royalty calculation, royalty plans, and royalty periods (A3). Period close and invoice locking (A4).

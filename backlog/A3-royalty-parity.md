@@ -64,6 +64,12 @@ Job: `job.franchisor.close-royalty-period` (hypothesis). Steps touched: Define (
   - **Migrations.** A new forward migration (royalty plans, plus periods and lines if the council stores them) with a written rollback. It must apply and roll back on a database that holds A1, A9, and A2 data, and it must not alter A2's tables.
   - **Frozen A2 tests.** A change to A2's read function or tables would touch A2's frozen acceptance tests. Avoid it, or list it.
 
+### PM decisions (Alex ze PM, 2026-12-07)
+- **Royalty rules R1–R7 are confirmed by the PM for the POC** and labelled hypotheses pending a finance review. If the parity gate shows the legacy system behaves differently, that disagreement is a finding for G4, not something to hide.
+- **Parity interface (signature only, no values):** `src/royalty.ts` exports `computeRoyalty({ plan: { rateBps, minimumCents?, capCents? }, invoices: [{ id, amountCents, refundCents?, creditCents? }] }) → { netCents, royaltyCents }`. This is the K0 contract the parity suite calls.
+- **Royalty plan per franchisor, monthly periods** (calendar month by the date the invoice is issued). Per-location overrides and annual minimums are later changes.
+- **Refunds come from A2's records** (A2 owns refund recording); A3 never writes invoicing data.
+
 ## Out of scope
 - Closing a period, locking invoices, and adjustment lines with franchisor approval (A4, R6).
 - Any UI, including royalty statements or a franchisor review page. These are a separate page change later.
