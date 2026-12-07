@@ -1,6 +1,6 @@
-## Fix (`demo-app/src/db.ts`)
+## Fix (WO-1, `demo-app/src/db.ts` only)
 ```ts
-// Referenced timer: without a live handle, PGlite startup under node --test can never settle (A8).
+// Keep a referenced handle while PGlite starts: without one, startup under node --test hung 4-7/8 runs (A8).
 export async function openDb(dataDir?: string): Promise<Db> {
   const keepAlive = setInterval(() => {}, 1000);
   try {
@@ -12,29 +12,22 @@ export async function openDb(dataDir?: string): Promise<Db> {
   }
 }
 ```
-- The timer starts before the constructor. A synchronous throw is inside the try, so the timer is cleared on that path too.
-- The timer is never `unref()`'d.
-- `migrate()` and `withTenant()` are unchanged.
+The timer starts before the constructor runs, so a synchronous throw also clears it. The interval is never `unref()`'d. `migrate()` and `withTenant()` are unchanged.
 
-## Regression test (`demo-app/test/db-startup.test.ts`)
-- `runChild(args)` wraps `child_process.spawn(process.execPath, args, { cwd: demo-app root })`.
-  - A `setTimeout` sends SIGKILL to the child after 10 000 ms.
-  - It resolves to `{ index, status, signal, ms, output }`.
-- `runBatched(n, args, 4)` launches the runs in groups of 4 and awaits each group with `Promise.all`.
-- The parent never waits without a bound.
+## Fixtures and regression test (WO-2)
+- `test/fixtures/db-startup.fixture.ts`: `test('sync', () => {})`, then a test that runs `openDb()` (in-memory), `migrate(db)`, `db.query('select 1')`, and `db.close()`. Imports use `../../src/db.ts`.
+- `test/fixtures/db-startup-reject.fixture.ts`: a sync test, then a test that writes a regular file under `os.tmpdir()` and asserts `await assert.rejects(openDb(join(file, 'sub')))`. It must not catch and re-wrap the error.
+- The `.fixture.ts` suffix keeps both files out of the main `*.test.ts` glob.
+- `test/db-startup.test.ts`: spawns `process.execPath --test <fixture>` with cwd `demo-app/`, 20 runs in batches of 4. Each child is killed with SIGKILL at 10 000 ms. The test asserts `signal === null`, `status === 0` and `ms < 10000`, and names the run index on failure. The parent never waits without a timer.
 
-## Fixtures (`demo-app/test/fixtures/`)
-- The `.fixture.ts` suffix keeps the files out of the `npm test` glob `test/*.test.ts`.
-- The success fixture runs a sync test, then `openDb()`, `migrate(db)` and `query`, then `db.close()`. It uses the in-memory database, so runs share no state.
-- The reject fixture uses a path under a regular file, so the path cannot be a directory.
+## Acceptance tests
+Both acceptance tests live in `demo-app/test/acceptance/`, with ROOT = `import.meta.dirname/../..` = `demo-app/`. The A1 5x smoke is folded into scenario 1 rather than kept as its own test. On its own it passes on base, so it cannot be a standalone contract check.
 
-## Cost
-- A passing run is about 25 children in 7 batches. Wall-clock time is about 7× one cold start.
-- The worst case is about 70 s, or about 80 s including the reject run.
-
-## Red-run evidence (P15)
-- The builder runs the new test against the base `openDb()` and records the output, which must show at least 1 run over 10 s.
-- The red run uses the same batch mode as the green run.
+## Evidence the builder must record (process, not automated)
+- Red run: the regression test against the unpatched `db.ts`, same parallel mode, with at least 1 of 20 runs killed. Record the output.
+- Green run: 20/20 with the fix.
+- 5 gate run IDs where `npm run check` exits 0 with no timeout.
+- Run every test with `--test-timeout=20000` and one file at a time until the fix lands (PM note).
 
 ## Rollback
-Revert `openDb()`. There is no data to roll back.
+Revert `openDb()`. There is no data or schema impact.
