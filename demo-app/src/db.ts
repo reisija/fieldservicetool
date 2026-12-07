@@ -31,7 +31,9 @@ export async function migrate(db: Db, dir: string = MIGRATIONS_DIR): Promise<str
   const done = new Set(
     (await db.query<{ name: string }>('select name from schema_migrations')).rows.map((r) => r.name),
   );
-  const files = readdirSync(dir).filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort();
+  const files = readdirSync(dir)
+    .filter((f) => /^\d{4}_.+\.sql$/.test(f) && !f.endsWith('.down.sql'))
+    .sort();
   const applied: string[] = [];
   for (const f of files) {
     if (done.has(f)) continue;
@@ -42,6 +44,14 @@ export async function migrate(db: Db, dir: string = MIGRATIONS_DIR): Promise<str
     applied.push(f);
   }
   return applied;
+}
+
+/** Revert one applied migration: run <name>.down.sql and forget <name>.sql, in one transaction. */
+export async function migrateDown(db: Db, name: string, dir: string = MIGRATIONS_DIR): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.exec(readFileSync(join(dir, `${name}.down.sql`), 'utf8'));
+    await tx.query('delete from schema_migrations where name = $1', [`${name}.sql`]);
+  });
 }
 
 /**

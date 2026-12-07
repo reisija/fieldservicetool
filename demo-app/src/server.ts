@@ -13,6 +13,8 @@ export interface Ctx {
   /** Tenant id from the `x-tenant-id` header. PLACEHOLDER for real auth; replace when auth lands. */
   tenantId: string | undefined;
   body: unknown;
+  /** Values bound from `:param` path segments; empty for exact routes. */
+  params: Record<string, string>;
 }
 export type HandlerResult = { status?: number; body: unknown; contentType?: string };
 export type Handler = (ctx: Ctx) => Promise<HandlerResult> | HandlerResult;
@@ -22,10 +24,40 @@ export function route(method: string, path: string, handler: Handler): void {
   routes.set(`${method.toUpperCase()} ${path}`, handler);
 }
 
+<<<<<<< ours
 const pages = new Map<string, Handler>();
 /** Registers an HTML/JS page route. Page routes are kept out of listRoutes(). */
 export function page(method: string, path: string, handler: Handler): void {
   pages.set(`${method.toUpperCase()} ${path}`, handler);
+=======
+function matchRoute(method: string, pathname: string): { handler: Handler; params: Record<string, string> } | undefined {
+  const exact = routes.get(`${method} ${pathname}`);
+  if (exact) return { handler: exact, params: {} };
+  const parts = pathname.split('/');
+  for (const [key, handler] of routes) {
+    const space = key.indexOf(' ');
+    if (key.slice(0, space) !== method) continue;
+    const pattern = key.slice(space + 1).split('/');
+    if (pattern.length !== parts.length || !pattern.some((seg) => seg.startsWith(':'))) continue;
+    const params: Record<string, string> = {};
+    let ok = true;
+    for (let i = 0; i < pattern.length && ok; i++) {
+      if (!pattern[i].startsWith(':')) {
+        ok = pattern[i] === parts[i];
+      } else if (parts[i] === '') {
+        ok = false;
+      } else {
+        try {
+          params[pattern[i].slice(1)] = decodeURIComponent(parts[i]);
+        } catch {
+          ok = false; // malformed %-escape: treat as no match (404), not 500
+        }
+      }
+    }
+    if (ok) return { handler, params };
+  }
+  return undefined;
+>>>>>>> theirs
 }
 
 export function sendJson(res: ServerResponse, status: number, body: unknown): void {
@@ -62,9 +94,14 @@ export function createServer({ db }: { db: Db }): Server {
   return httpServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://localhost');
+<<<<<<< ours
       const key = `${req.method} ${url.pathname}`;
       const handler = routes.get(key) ?? pages.get(key);
       if (!handler) return sendJson(res, 404, { error: 'not_found' });
+=======
+      const match = matchRoute(req.method ?? '', url.pathname);
+      if (!match) return sendJson(res, 404, { error: 'not_found' });
+>>>>>>> theirs
       let body: unknown;
       try {
         body = await readJson(req);
@@ -73,11 +110,18 @@ export function createServer({ db }: { db: Db }): Server {
       }
       const tenantHeader = req.headers['x-tenant-id'];
       const tenantId = typeof tenantHeader === 'string' && tenantHeader ? tenantHeader : undefined;
+<<<<<<< ours
       const out = await handler({ db, req, res, tenantId, body });
       if (out.contentType && typeof out.body === 'string') {
         res.writeHead(out.status ?? 200, { 'content-type': out.contentType, 'content-length': Buffer.byteLength(out.body) });
         res.end(out.body);
         return;
+=======
+      const out = await match.handler({ db, req, res, tenantId, body, params: match.params });
+      if (out.status === 204) {
+        res.writeHead(204);
+        return res.end();
+>>>>>>> theirs
       }
       sendJson(res, out.status ?? 200, out.body);
     } catch (e) {

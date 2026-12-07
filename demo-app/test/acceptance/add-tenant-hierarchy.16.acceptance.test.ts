@@ -7,7 +7,15 @@ import type { AddressInfo } from 'node:net';
 import { migrate, openDb } from '../../src/db.ts';
 import { createServer, listRoutes } from '../../src/server.ts';
 
-const COVERED = ['GET /franchisors', 'POST /franchisors', 'GET /franchisees', 'POST /franchisees'];
+const COVERED = [
+  'GET /franchisors',
+  'POST /franchisors',
+  'GET /franchisees',
+  'POST /franchisees',
+  'GET /franchisees/:id',
+  'PATCH /franchisees/:id/contact',
+  'DELETE /franchisees/:id/contact',
+];
 
 test('listRoutes minus GET /health equals the covered set', () => {
   const routes = listRoutes();
@@ -33,6 +41,12 @@ test('each covered route answers its happy path with a status other than 404', a
     assert.equal(await call('POST', '/franchisors', P1, { name: 'N', portfolioId: P1 }), 201);
     assert.equal(await call('GET', '/franchisees', A), 200);
     assert.equal(await call('POST', '/franchisees', A, { name: 'N', franchisorId: A }), 201);
+    const created = await fetch(base + '/franchisees', { method: 'POST', headers: { 'content-type': 'application/json', 'x-tenant-id': A }, body: JSON.stringify({ name: 'C', franchisorId: A }) });
+    assert.equal(created.status, 201);
+    const { id } = (await created.json()) as { id: string };
+    assert.equal(await call('GET', `/franchisees/${id}`, A), 200);
+    assert.equal(await call('PATCH', `/franchisees/${id}/contact`, A, { phone: '+15550100000' }), 200);
+    assert.equal(await call('DELETE', `/franchisees/${id}/contact`, A), 204);
   } finally {
     server.close();
     await db.close();
