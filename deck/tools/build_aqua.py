@@ -6,6 +6,8 @@ The template is not in the repo. Pass its path, or set AQUA_TEMPLATE; the defaul
 usage: v/bin/python build_aqua.py [--template path.pptx] [out.pptx]
 
 How it works
+- Fonts are the template's own: Open Sans Light for headlines and large numbers, Open Sans for everything else
+  (bold runs: Open Sans Bold), Courier New for code. Text is measured with the Open Sans files, which must be installed.
 - Tokens come from aqua-spec.yaml (theme colours of the template) instead of SLIDE.md; render_v2 reads it through
   DECK_SPEC and draws the usual 13.333 x 7.5 in grid at scale 2, the template's EMU size.
 - The template is opened as is. Its 70 example slides are removed (relationship and part), its master, layouts and
@@ -41,6 +43,9 @@ from patterns import CP, RULE, SLACK, lh, _card_text_h
 import build_v2 as B
 
 assert rv.SCALE == 2, 'aqua-spec.yaml must set layout.scale: 2'
+assert rv.METRICS and 'light' in rv._PIL, ('Open Sans metrics not found: install OpenSans-Regular/Bold/Light.ttf '
+                                           '(fonts.google.com/specimen/Open+Sans) or set DECK_FONT_DIR')
+LIGHT = TYPE['light']
 AQ = SPEC['aqua']
 INK = AQ['ink']; RAMP = AQ['ramp']
 ACTS = SPEC['acts']
@@ -64,16 +69,20 @@ def open_template(path):
         prs.part.drop_rel(sid.rId); lst.remove(sid)
     for lay in list(prs.slide_layouts) + [prs.slide_masters[0]]:
         for el in lay.element.iter():
-            # the template's font, Open Sans Light, is not on macOS; Arial everywhere, no letter spacing
-            if el.tag in (qn('a:latin'), qn('a:ea'), qn('a:cs')) and el.get('typeface') == 'Open Sans Light':
+            # the template's own Open Sans Light stays; its Roboto body levels become Open Sans; no letter spacing
+            if el.tag in (qn('a:latin'), qn('a:ea'), qn('a:cs')) and el.get('typeface') == 'Roboto':
                 el.set('typeface', FONT); el.attrib.pop('panose', None)
             if el.tag in (qn('a:defRPr'), qn('a:rPr')) and el.get('spc') == '100': el.set('spc', '0')
         for t in lay.element.iter(qn('a:t')):  # the footer brand "Business Plan" becomes the deck name, same two tones
             if t.text == 'Business ': t.text = 'Intent-to-'
             elif t.text == 'Plan': t.text = 'Ship'
     for part in prs.part.package.iter_parts():  # extended properties still list the 70 example titles and the vendor
-        if str(part.partname).startswith('/ppt/theme/') and b'02-Business Plan' in part.blob:
-            part._blob = part.blob.replace(b'name="02-Business Plan"', b'name="Aqua"')   # colour scheme name
+        if str(part.partname).startswith('/ppt/theme/'):
+            b = part.blob.replace(b'name="02-Business Plan"', b'name="Aqua"')   # colour scheme name
+            # theme fonts (Calibri Light / Calibri) become the template's actual faces
+            b = re.sub(rb'<a:latin typeface="Calibri Light"[^>]*/>', b'<a:latin typeface="Open Sans Light"/>', b)
+            b = re.sub(rb'<a:latin typeface="Calibri"[^>]*/>', b'<a:latin typeface="Open Sans"/>', b)
+            part._blob = b
         if str(part.partname) == '/docProps/app.xml':
             part._blob = (b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.'
                           b'openxmlformats.org/officeDocument/2006/extended-properties"><Application>python-pptx'
@@ -152,7 +161,7 @@ def kpis_draw(self, s, cfg, x, y, w):
             rect(s, tx, y, tw, th, SURFACE, None)
             rect(s, tx, y, RULE, th, ACCENT, None)
             paras = [{'text': lab, 'size': ls, 'color': TEXT2, 'bold': True, 'after': 4},
-                     {'text': plain(val), 'size': vs, 'color': ACCENT, 'bold': True, 'after': 4 if note else 0}]
+                     {'text': plain(val), 'size': vs, 'color': ACCENT, 'font': LIGHT, 'after': 4 if note else 0}]
             if note: paras.append({'text': note, 'size': ls, 'color': TEXT2, 'after': 0})
             textbox(s, tx + 0.22, y + 0.16, tw - 0.36, th - 0.3, paras, ls)
         y += th + GUT
@@ -238,6 +247,13 @@ def aqua_table(s, x, y, w, rows, size=14, widths=None, first_col_bold=False):
     return h
 P.table = aqua_table
 
+import slides_v2
+_node = rv.node
+def aqua_node(s, x, y, w, h, label, kind='box', size=14):
+    """Diagram boxes keep their positions; Open Sans is about 7% wider than Arial, so node text is one point smaller."""
+    return _node(s, x, y, w, h, label, kind, size - 1)
+slides_v2.node = aqua_node
+
 # ------------------------------------------------------------- frame
 TITLE_PT, SUB_PT = TYPE['title'], TYPE['subtitle']
 
@@ -256,18 +272,18 @@ FRAMES = [(TITLE_PT, 0.32, 0.24), (TITLE_PT, 0.24, 0.12), (TITLE_PT - 2, 0.22, 0
 
 def frame_top(sl, fr):
     size, ty, gap = fr
-    return ty + n_lines(sl['title'], size, CW) * size * LH / 72 + 0.05 + 0.06 + 0.26 + gap
+    return ty + n_lines(sl['title'], size, CW, face='light') * size * LH / 72 + 0.05 + 0.06 + 0.26 + gap
 
 def frame(s, sl, kicker, fr):
     size, ty, gap = fr
     t = s.shapes.title
-    lines = n_lines(sl['title'], size, CW)
+    lines = n_lines(sl['title'], size, CW, face='light')
     th = lines * size * LH / 72 + 0.05
     t.left, t.top, t.width, t.height = Inches(LM), Inches(ty), Inches(CW), Inches(th)
     tf = t.text_frame; tf.word_wrap = True; tf.vertical_anchor = MSO_ANCHOR.TOP
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
-    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER; p.line_spacing = LH * 0.83
-    runs(p, sl['title'], size, INK)
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER; leading(p, size)
+    runs(p, sl['title'], size, INK, font=LIGHT)
     sub = [ph for ph in s.placeholders if ph.placeholder_format.idx == 10][0]
     sy = ty + th + 0.06
     sub.left, sub.top, sub.width, sub.height = Inches(LM), Inches(sy), Inches(CW), Inches(0.26)
@@ -302,16 +318,19 @@ def content(prs, sl, kicker):
     return s
 
 # ------------------------------------------------------------- lead slides
-def para_h(text, size, w, bold=False): return n_lines(text, size, w, bold) * size * LH / 72
+def para_h(text, size, w, bold=False, light=False):
+    return n_lines(text, size, w, bold, face='light' if light else None) * size * LH / 72
 
-def centered(s, text, y, size, color=WHITE, w=11.0, bold=False):
-    h = para_h(text, size, w, bold) + 0.08
-    textbox(s, (SW - w) / 2, y, w, h, [{'text': text, 'size': size, 'color': color, 'bold': bold, 'after': 0, 'align': 'c'}], size)
+def centered(s, text, y, size, color=WHITE, w=11.0, bold=False, light=False):
+    h = para_h(text, size, w, bold, light) + 0.08
+    textbox(s, (SW - w) / 2, y, w, h, [{'text': text, 'size': size, 'color': color, 'bold': bold, 'after': 0, 'align': 'c',
+                                        'font': LIGHT if light else FONT}], size)
     return h
 
-def span(text, size, w):
+def span(text, size, w, light=False):
     """Width of the widest line of a centred text block, for a bracket that hugs it."""
-    return min(w, text_w(plain(text), size)) if n_lines(text, size, w) == 1 else w
+    face = 'light' if light else None
+    return min(w, text_w(plain(text), size, face=face)) if n_lines(text, size, w, face=face) == 1 else w
 
 def cover(prs, sl):
     """Cover and closing: the template's gradient, the title inside corner brackets, the body on a white card."""
@@ -320,11 +339,11 @@ def cover(prs, sl):
     size = TYPE['cover_title'] if first else TYPE['divider_title']
     w = 10.6; x = (SW - w) / 2
     y = 0.95 if first else 1.35
-    th = centered(s, sl['title'], y, size, w=w)
+    th = centered(s, sl['title'], y, size, w=w, light=True)
     yy = y + th
     if sl['subtitle']:
         yy += 0.12; yy += centered(s, sl['subtitle'], yy, 24, w=w - 0.6)
-    bw = max(span(sl['title'], size, w), span(sl['subtitle'] or '', 24, w - 0.6)) + 1.2
+    bw = max(span(sl['title'], size, w, True), span(sl['subtitle'] or '', 24, w - 0.6)) + 1.2
     bracket(s, (SW - bw) / 2, y - 0.3, (SW + bw) / 2, yy + 0.25)
     yy += 0.75
     smalls = [b for b in sl['blocks'] if b['kind'] == 'small']
@@ -350,16 +369,16 @@ def divider(prs, sl):
         head, name = title.split(' · ', 1); act = int(head.split()[1]); title = name
     w = 10.0; x = (SW - w) / 2
     paras = [b['text'] for b in sl['blocks'] if b['kind'] in ('para', 'small')]
-    th = para_h(title, TYPE['divider_title'], w) + 0.08
+    th = para_h(title, TYPE['divider_title'], w, light=True) + 0.08
     ph = sum(para_h(t, 22, w) + 0.12 for t in paras)
     num_h = TYPE['divider_number'] * LH / 72 if act else 0
     total = num_h + th + (0.25 + ph if paras else 0)
     y = (SH - total) / 2 - (0.35 if act else 0)
     if act:
-        centered(s, f'{act:02d}', y, TYPE['divider_number'], w=4); y += num_h
+        centered(s, f'{act:02d}', y, TYPE['divider_number'], w=4, light=True); y += num_h
     ty = y
-    y += centered(s, title, y, TYPE['divider_title'], w=w)
-    bw = max(span(title, TYPE['divider_title'], w), 3.2) + 1.4
+    y += centered(s, title, y, TYPE['divider_title'], w=w, light=True)
+    bw = max(span(title, TYPE['divider_title'], w, True), 3.2) + 1.4
     bracket(s, (SW - bw) / 2, ty - 0.2, (SW + bw) / 2, y + 0.12, arm=1.2, leg=0.55)
     y += 0.4
     for t in paras:
