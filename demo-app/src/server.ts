@@ -83,6 +83,10 @@ const indexHtml = readWeb('index.html');
 const badgeJs = readWeb('badge.js');
 page('GET', '/', () => ({ body: indexHtml, contentType: 'text/html; charset=utf-8' }));
 page('GET', '/badge.js', () => ({ body: badgeJs, contentType: 'text/javascript; charset=utf-8' }));
+// Locations page files are read per request so the server starts before they exist.
+page('GET', '/locations', () => ({ body: readWeb('locations.html'), contentType: 'text/html; charset=utf-8' }));
+page('GET', '/locations.js', () => ({ body: readWeb('locations.js'), contentType: 'text/javascript; charset=utf-8' }));
+page('GET', '/locations-view.js', () => ({ body: readWeb('locations-view.js'), contentType: 'text/javascript; charset=utf-8' }));
 
 /** Lists JSON API routes (tenant-coverage gate). Page routes are excluded. */
 export function listRoutes(): readonly string[] {

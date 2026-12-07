@@ -20,12 +20,9 @@ test('GET / serves the static shell as one html response', async () => {
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('content-type'), 'text/html; charset=utf-8');
     const html = await res.text();
-    for (const s of ['<html lang="en"', '<meta name="viewport" content="width=device-width, initial-scale=1">', '<main', '<nav></nav>', 'Mini franchise ops', 'Not signed in', 'data-state="unknown"', 'status unknown']) {
+    for (const s of ['<html lang="en"', '<meta name="viewport" content="width=device-width, initial-scale=1">', '<main', '<nav><a href="/locations">Locations</a></nav>', 'Mini franchise ops', 'Not signed in', 'data-state="unknown"', 'status unknown']) {
       assert.ok(html.includes(s), `missing ${s}`);
     }
-    const nav = html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/);
-    assert.ok(nav);
-    assert.ok(!nav[1].includes('<a'));
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(errors.length, 0);
   } finally {
