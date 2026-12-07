@@ -180,7 +180,10 @@ export function projectedCallUsd(root: string, id: string, perCallMaxUsd: number
   return Math.min(perCallMaxUsd, 2 * avg);
 }
 
-interface SeatJob { seat: string; schemaKey: string; prompt: string; tools: string[]; permissionMode: 'default' | 'acceptEdits' | 'dontAsk'; cwd: string; model: ModelAlias; meta?: Record<string, unknown> }
+interface SeatJob { seat: string; schemaKey: string; prompt: string; tools: string[]; permissionMode: 'default' | 'acceptEdits' | 'dontAsk'; cwd: string; model: ModelAlias; meta?: Record<string, unknown>; timeoutMs?: number }
+
+// The builder runs tests now (it has a scoped shell), so it needs longer than a prompt-only seat.
+export const BUILDER_TIMEOUT_MS = 1_200_000;
 
 /**
  * Budget check → runSeat (parallel) → debit each → error / abstain handling.
@@ -199,7 +202,7 @@ async function callSeats(root: string, id: string, jobs: SeatJob[], deps: Orches
     const out = await Promise.all(batch.map((j) => runSeat({
       changeId: id, seat: j.seat, model: j.model, allowedModels: change.profile.models.allowlist,
       prompt: j.prompt, schema: SEAT_SCHEMAS[j.schemaKey], perCallMaxUsd: per, tools: j.tools,
-      permissionMode: j.permissionMode, cwd: j.cwd, timeoutMs: deps.seatTimeoutMs,
+      permissionMode: j.permissionMode, cwd: j.cwd, timeoutMs: deps.seatTimeoutMs ?? j.timeoutMs,
     }, { executor: deps.executor, traceDir }).catch((e: Error) => e)));
     out.forEach((r, k) => (results[i + k] = r));
   }
@@ -487,7 +490,7 @@ async function build(root: string, repo: string, id: string, deps: OrchestratorD
     ];
     const woText = JSON.stringify({ ...wo, allowedPaths: wo.allowedPaths }, null, 2);
     const [r] = await callSeats(root, id, [{
-      seat: 'builder', schemaKey: 'builder', tools: TOOLS.builder, permissionMode: 'acceptEdits', cwd: wt.path, model,
+      seat: 'builder', schemaKey: 'builder', tools: TOOLS.builder, permissionMode: 'acceptEdits', cwd: wt.path, model, timeoutMs: BUILDER_TIMEOUT_MS,
       prompt: renderPrompt(home(deps), 'builder', buildContextPack({ home: home(deps), repo, intentPath: intentPath(root, id), prior }), { workOrder: woText }),
       meta: { workOrder: wo.id, loop },
     }], deps);
