@@ -4,11 +4,11 @@
 TBD - created by archiving change add-app-shell-page. Update Purpose after archive.
 ## Requirements
 ### Requirement: Shell page at root
-The server SHALL answer `GET /` with status 200, `content-type: text/html; charset=utf-8`, and a body containing `<html lang="en"`, `<meta name="viewport" content="width=device-width, initial-scale=1">`, `<main`, an empty `<nav></nav>`, the text `Mini franchise ops`, the text `Not signed in`, and a badge element `data-state="unknown"` with the label `status unknown`, sent as exactly one response.
+The server SHALL answer `GET /` with status 200, `content-type: text/html; charset=utf-8`, and a body containing `<html lang="en"`, `<meta name="viewport" content="width=device-width, initial-scale=1">`, `<main`, a `<nav>` containing exactly `<a href="/locations">Locations</a>` (added by A10), the text `Mini franchise ops`, the text `Not signed in`, and a badge element `data-state="unknown"` with the label `status unknown`, sent as exactly one response.
 
 #### Scenario: Root serves the static shell
 - **WHEN** a client sends `GET /` with no headers
-- **THEN** the response is 200 with `content-type` `text/html; charset=utf-8`, the body contains `<html lang="en"`, the viewport meta tag, `<main`, `<nav></nav>`, `Mini franchise ops`, `Not signed in`, `data-state="unknown"` and `status unknown`, the body contains no `<a` inside the nav, and `console.error` is not called
+- **THEN** the response is 200 with `content-type` `text/html; charset=utf-8`, the body contains `<html lang="en"`, the viewport meta tag, `<main`, `<nav><a href="/locations">Locations</a></nav>`, `Mini franchise ops`, `Not signed in`, `data-state="unknown"` and `status unknown`, and `console.error` is not called
 
 #### Scenario: Acting-as slot is a static stub
 - **WHEN** a client sends `GET /` with header `x-tenant-id: 11111111-1111-1111-1111-111111111111`
@@ -65,4 +65,11 @@ The pure function `badgeState(outcome)` exported from `src/web/badge.js` SHALL r
 #### Scenario: Every failure gives error
 - **WHEN** `badgeState` is called with `{ rejected: true }`, `{ ok: false, text: '{"error":"internal"}' }`, `{ ok: true, text: '<html>' }`, and `{ ok: true, text: '{"status":"degraded"}' }`
 - **THEN** each call returns `{ state: 'error', label: 'status error' }`, and `LOADING_LABEL` equals `checking status`
+
+### Requirement: Shell nav links to Locations
+The A0 shell at `GET /` SHALL render its nav as exactly `<nav><a href="/locations">Locations</a></nav>`.
+
+#### Scenario: Shell nav has exactly one link to /locations
+- **WHEN** a client sends `GET /`
+- **THEN** the HTML contains `<nav><a href="/locations">Locations</a></nav>` and the nav contains exactly one `<a`
 

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { GATE_STATES, gateLabel, parseGate } from './types.ts';
 import type { GateDecision, GateId } from './types.ts';
-import { authorizeAmendment, raiseBudget, transition } from './engine.ts';
+import { authorizeAmendment, raiseBudget, raiseLoopCap, transition } from './engine.ts';
 import { appendTelemetry, loadChange, readJson, verifyAuditChain, workDir } from './store/store.ts';
 import { newChange } from './orchestrator/intent.ts';
 import { addPmNote, advance, decideGate, normalizeAgreed, respec, syncWithMain, twinsAtGate, FACTORY_HOME, git, isGitRepo, latestGate } from './orchestrator/stages.ts';
@@ -25,6 +25,7 @@ const USAGE = `factory <command>
   resume <id> --by <name> [--notes "..."] blocked -> previous state (notes go to the next seats as PM notes)
   budget <id> --max <usd> --by <name> --reason "..."   raise the budget (P14: reason required, audited)
   note <id> --by <name> --notes "..."     add a binding PM note for later seats
+  loops <id> --kind build|spec|review --to <n> --by <name> --reason "..."   allow more loops after a cap (audited)
   amend <id> --path <file> --by <name> --reason "..."   authorize this change to amend one protected acceptance test (audited waiver)
   respec <id> --by <name> --reason "..."  send a blocked build/verify/review change back to spec (resets build work; G3 again)
   sync <id> --by <name> [--keep-conflicts]   merge main into the change's frozen base and replay its work (audited)
@@ -222,6 +223,13 @@ export async function main(argv: string[], io: { log: (s: string) => void; cwd?:
       if (!id || typeof a.flags.notes !== 'string' || !a.flags.notes.trim()) throw new Error('usage: note <id> --by <name> --notes "..."');
       addPmNote(root, id, needBy(a), a.flags.notes);
       io.log(`${id}: PM note recorded in work/${id}/pm-notes.json`);
+      return 0;
+    }
+    case 'loops': {
+      if (!id || typeof a.flags.kind !== 'string') throw new Error('usage: loops <id> --kind build|spec|review --to <n> --by <name> --reason "..."');
+      const by = needBy(a);
+      const c = raiseLoopCap(root, id, { kind: a.flags.kind as 'spec' | 'build' | 'review', to: Number(a.flags.to), by, reason: typeof a.flags.reason === 'string' ? a.flags.reason : '' });
+      io.log(`${id}: ${a.flags.kind} loop cap now ${c.profile.qos.loopCaps[a.flags.kind as 'build']} (used ${c.loops[a.flags.kind as 'build']}); raised by ${by}`);
       return 0;
     }
     case 'amend': {

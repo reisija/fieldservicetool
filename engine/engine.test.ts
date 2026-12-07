@@ -157,3 +157,18 @@ test('G1 re-snapshot keeps an audited budget raise', async () => {
   assert.equal(loadChange(root, 'c1').profile.budget.maxUsd, 77);
   assert.equal(loadChange(root, 'c1').budget.hardCeilingUsd, 96.25);
 });
+
+test('raiseLoopCap: human, reason, above current, within hard max; audited waiver', async () => {
+  const { raiseLoopCap } = await import('./engine.ts');
+  const root = setup();
+  const cap = loadChange(root, 'c1').profile.qos.loopCaps.build;
+  assert.throws(() => raiseLoopCap(root, 'c1', { kind: 'build', to: cap + 1, by: 'pat', reason: '' }), /reason/);
+  assert.throws(() => raiseLoopCap(root, 'c1', { kind: 'build', to: cap, by: 'pat', reason: 'r' }), /must exceed/);
+  assert.throws(() => raiseLoopCap(root, 'c1', { kind: 'build', to: 999, by: 'pat', reason: 'r' }), /hard maximum/);
+  const c = raiseLoopCap(root, 'c1', { kind: 'build', to: cap + 1, by: 'pat', reason: 'one more try' });
+  assert.equal(c.profile.qos.loopCaps.build, cap + 1);
+  const last = readAudit(root, 'c1').at(-1)!;
+  assert.equal(last.type, 'waiver');
+  assert.equal(last.data.kind, 'loop-cap-raise');
+  assert.equal(verifyAuditChain(root, 'c1').ok, true);
+});

@@ -4,7 +4,7 @@ import type { Actor, ChangeState, GateDecision, TransitionEvent } from './types.
 import { applyEvent } from './state-machine/transitions.ts';
 import type { EngineContext, Result } from './state-machine/transitions.ts';
 import { canAfford, debit, degradeStep } from './budget/ledger.ts';
-import { hardCeiling } from './policies/policy.ts';
+import { LOOP_HARD_MAX, hardCeiling } from './policies/policy.ts';
 import { matchesAny } from './gate-runner/scans.ts';
 import { actorLabel, appendAudit, appendTelemetry, loadChange, saveChange, workDir, writeGate } from './store/store.ts';
 import { readFileSync } from 'node:fs';
@@ -137,4 +137,25 @@ export function authorizeAmendment(root: string, id: string, a: { path: string; 
   const data = { kind: 'protected-amendment', path, reason: a.reason };
   appendAudit(root, id, { type: 'waiver', actor, data });
   appendTelemetry(root, id, { name: 'protected.amendment.authorized', actor: actorLabel(actor), props: data }, change);
+}
+
+/**
+ * Human-only: allow more spec/build/review loops after a loop cap (audited waiver, like a budget raise).
+ * Raises profile.qos.loopCaps[kind] (never above LOOP_HARD_MAX). Follow with `resume`.
+ */
+export function raiseLoopCap(root: string, id: string, a: { kind: 'spec' | 'build' | 'review'; to: number; by: string; reason: string }): ChangeState {
+  if (!a.by?.trim()) throw new Error('loops: approver is required');
+  if (!a.reason?.trim()) throw new Error('loops: a written reason is required');
+  const change = loadChange(root, id);
+  const from = change.profile.qos.loopCaps[a.kind];
+  if (!(a.to > from)) throw new Error(`loops: new ${a.kind} cap ${a.to} must exceed current ${from}`);
+  if (a.to > LOOP_HARD_MAX[a.kind]) throw new Error(`loops: ${a.kind} cap ${a.to} exceeds the hard maximum ${LOOP_HARD_MAX[a.kind]}`);
+  const next: ChangeState = structuredClone(change);
+  next.profile.qos.loopCaps[a.kind] = a.to;
+  const saved = saveChange(root, next);
+  const actor: Actor = { kind: 'human', name: a.by };
+  const data = { kind: 'loop-cap-raise', loop: a.kind, from, to: a.to, loops: saved.loops[a.kind], reason: a.reason };
+  appendAudit(root, id, { type: 'waiver', actor, data });
+  appendTelemetry(root, id, { name: 'loop.cap.raised', actor: actorLabel(actor), props: data }, saved);
+  return saved;
 }

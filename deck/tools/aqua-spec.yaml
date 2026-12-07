@@ -25,8 +25,14 @@ slide_spec:
     band_from: "0096F0"    # graded bands with white text start here (contrast >= 3:1 for large bold text)
     band_to: "005A93"
   typography:
-    font: "Arial"          # fallback for the template's Open Sans Light, which macOS does not ship
+    font: "Open Sans"            # body, tables, cards, strip; bold runs are Open Sans with b=1 (Open Sans Bold)
+    light: "Open Sans Light"     # headlines, cover and divider titles, act numbers, KPI values (as in the template)
     mono: "Courier New"
+    exact_leading: true         # Open Sans lines are 1.36 em tall at single spacing; fix them at 1.2 em
+    metric_files:                # measured with the real files (OFL-1.1, installed in ~/Library/Fonts or DECK_FONT_DIR)
+      regular: "OpenSans-Regular.ttf"
+      bold: "OpenSans-Bold.ttf"
+      light: "OpenSans-Light.ttf"
     cover_title: 60
     divider_number: 80
     divider_title: 46

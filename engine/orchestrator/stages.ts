@@ -24,6 +24,7 @@ import { scoreTwins, suggestTwins } from './twins.ts';
 import { checkArtifact } from '../templates/check.ts';
 import { buildContextPack, companyOsPath, renderPrompt } from './context.ts';
 import { apiCaseGaps } from './api-case.ts';
+import { deltaGaps } from './delta-check.ts';
 import type { PackSection } from './context.ts';
 import { modelFor, reviewerModel } from './models.ts';
 
@@ -512,6 +513,9 @@ async function spec(root: string, repo: string, id: string, deps: OrchestratorDe
   const validation = runOpenspecValidate(wt.path, name);
   const contract = await mustFailFirst(wt.path, wt.baseRef, acceptanceFiles, deps);
   const apiCase = apiCaseGaps(out);   // deterministic `api.case` check (company-os/domain/api-conventions.md)
+  // deterministic: deltas must apply to the base specs, or `openspec archive` fails after the merge
+  const delta = out.specs.flatMap((sp: any) => deltaGaps(wt.path, kebab(sp.capability), sp.delta));
+  apiCase.gaps.push(...delta);
   const readinessScore = validation.valid && contract.pass && !apiCase.gaps.length ? out.readiness.score : 0;
   const threshold = loadChange(root, id).profile.qos.readinessThreshold;
   const pass = readinessScore >= threshold;
