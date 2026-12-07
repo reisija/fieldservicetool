@@ -39,7 +39,8 @@ test('buildArgs builder snapshot', () => {
   assert.deepEqual(a.slice(a.indexOf('--permission-mode')), [
     '--permission-mode', 'acceptEdits',
     '--disallowedTools', 'Bash(curl:*)', 'Bash(wget:*)', 'Bash(git push:*)', 'WebFetch', 'WebSearch', 'Read(./demo-app/legacy/**)', 'Read(./demo-app/test/parity/**)',
-    '--tools', 'Read', 'Glob', 'Grep', 'Edit', 'Write', 'Bash(npm test:*)', 'Bash(npm run check:*)', 'Bash(node --test:*)',
+    '--allowedTools', 'Bash(npm test:*)', 'Bash(npm run check:*)', 'Bash(node --test:*)',
+    '--tools', 'Read', 'Glob', 'Grep', 'Edit', 'Write', 'Bash',
   ]);
   assert.ok(!a.includes('hello'));
 });
