@@ -4,7 +4,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isTenantId = (s) => typeof s === 'string' && UUID.test(s);
 
 /** Exactly one row and it is the acting tenant itself. */
-export const isSelfFranchisee = (rows, id) => rows.length === 1 && rows[0].id === id;
+export function isSelfFranchisee(rows, id) {
+  return rows.length === 1 && rows[0].id === id;
+}
 
 /** A row owned by another franchisor, except the franchisee self-row. */
 export const isUnsupportedList = (rows, id) =>
